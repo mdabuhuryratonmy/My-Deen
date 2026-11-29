@@ -16,7 +16,10 @@ import java.util.concurrent.TimeUnit;
  * replay. Both call sites use playOnce() — DuroodUnlockReceiver on
  * USER_PRESENT and DuroodPlayReceiver on the ✅ action — so there is
  * exactly one player, one set of audio attributes and one counting
- * rule, and the durood can never play twice from a single unlock.
+ * rule. Fix #63: the durood can never play twice from a single unlock
+ * even though the receiver now exists in two processes (manifest +
+ * dynamic) — playOnce() holds a cross-process file lock for one
+ * playback (see below).
  *
  * The playback pattern is the one proven by the old unlock receiver
  * (Fix #3 / Build #19 / Fix #6): explicit notification audio
@@ -28,6 +31,18 @@ import java.util.concurrent.TimeUnit;
  * channel, and the chosen tone (reminder 2.2 s, istighfar 1.0 s) never
  * overlaps the durood itself. The count is incremented only once
  * playback actually starts.
+ *
+ * Fix #63 (29 Nov 2026): the cross-process play lock. The service now
+ * registers DuroodUnlockReceiver dynamically in its own ":keepalive"
+ * process AND the manifest receiver still exists — so one unlock can
+ * fire the receiver twice (once per process), and without a guard the
+ * durood would play twice, overlapping. playOnce() therefore takes an
+ * exclusive file lock (durood-play.lock, kernel-level, released by
+ * the OS if the process dies) before starting and holds it until the
+ * clip finishes; the second caller gets false immediately and only
+ * posts its reminder notification. A lock failure never blocks audio:
+ * if the lock file cannot be opened, playback proceeds (the old
+ * behaviour).
  */
 public final class DuroodPlayer {
     private DuroodPlayer() {}
@@ -46,8 +61,12 @@ public final class DuroodPlayer {
         by one — the "last play" timestamp stays honest, which is
         what the diagnostic relies on.) */
     public static boolean playOnce(Context context) {
+        // Fix #63: cross-process play lock (see the class note) — the
+        // second receiver of one unlock returns false here and only
+        // posts its reminder notification.
+        if (!acquirePlayLock(context)) return false;
         MediaPlayer mp = createPlayer(context);
-        if (mp == null) return false;
+        if (mp == null) { releasePlayLock(); return false; }
         CountDownLatch done = new CountDownLatch(1);
         final boolean[] errored = {false};
         mp.setOnCompletionListener(m -> done.countDown());
@@ -56,14 +75,45 @@ public final class DuroodPlayer {
             mp.start();
         } catch (Exception e) {
             safeRelease(mp);
+            releasePlayLock();
             return false;
         }
-        if (errored[0]) { safeRelease(mp); return false; }
+        if (errored[0]) { safeRelease(mp); releasePlayLock(); return false; }
         DuroodUnlockReceiver.incrementCount(context);
         try { done.await(10, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
         try { if (mp.isPlaying()) mp.stop(); } catch (Exception ignored) {}
         safeRelease(mp);
+        releasePlayLock();
         return !errored[0];
+    }
+
+    /* Fix #63: exclusive file lock, held for one playback. The lock is
+       kernel-level (FileChannel.tryLock), so it works across the two
+       processes that can play the durood (main + ":keepalive"). The
+       fields are per-process, but the LOCK is on the file — a second
+       process's tryLock() returns null while the first holds it, and
+       the OS releases it if the holding process dies. A lock-file
+       failure returns true (play anyway) so audio is never blocked by
+       the lock itself. */
+    private static java.nio.channels.FileLock sPlayLock;
+    private static java.io.FileOutputStream sPlayLockStream;
+
+    private static boolean acquirePlayLock(Context context) {
+        try {
+            java.io.File f = new java.io.File(context.getFilesDir(), "durood-play.lock");
+            sPlayLockStream = new java.io.FileOutputStream(f);
+            sPlayLock = sPlayLockStream.getChannel().tryLock();
+            return sPlayLock != null;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private static void releasePlayLock() {
+        try { if (sPlayLock != null) sPlayLock.release(); } catch (Exception ignored) {}
+        try { if (sPlayLockStream != null) sPlayLockStream.close(); } catch (Exception ignored) {}
+        sPlayLock = null;
+        sPlayLockStream = null;
     }
 
     /** Same explicit player as the old unlock receiver (Fix #6):

@@ -44,6 +44,21 @@ import androidx.core.app.NotificationCompat;
  * the notification simply stays silent (visual only). The sounding
  * azan-v2 channel no longer exists (AlarmScheduler deletes it).
  *
+ * Fix #63 (29 Nov 2026): the service plays ANY bundled clip, not only
+ * the azan — the user wants NO permissions, so the prayer-time voice
+ * announcement and the durood/istighfar reminders must also play as
+ * foreground-service media (a notification-channel sound needs the
+ * notification permission, which is off on his phone). AlarmReceiver
+ * passes a "clip" extra ("azan" | "reminder_<waqt>" | "durood" |
+ * "istighfar"); the default is the azan, so the old call is unchanged.
+ * The foreground notification stays on the silent channel for every
+ * clip — the sound comes from the MediaPlayer only, never the channel.
+ * Starting this service from AlarmReceiver is covered by the Android
+ * foreground-service exemption for an exact alarm that just fired
+ * (developer.android.com — "Your app invokes an exact alarm to
+ * complete an action that the user requests"); the azan already uses
+ * this exact path on his phone, and the clips use the identical call.
+ *
  * Audio focus: AUDIOFOCUS_GAIN. A transient duck request (an incoming
  * notification ding) is deliberately NOT ducked — the user asked for
  * the azan to keep playing. A transient loss (e.g. a phone call) pauses
@@ -73,6 +88,25 @@ public class AzanPlaybackService extends Service {
     private static final int FOCUS_ATTEMPTS = 2;
     private static final long FOCUS_RETRY_WAIT_MS = 500;
     private volatile int playbackGeneration = 0;
+    // Fix #63: which bundled clip this start plays ("azan" by default).
+    private int clipResId = R.raw.azan;
+
+    /** Map a clip name (AlarmReceiver "clip" extra) to its raw resource. */
+    private static int clipResId(String clip) {
+        if (clip == null) return R.raw.azan;
+        switch (clip) {
+            case "reminder_fajr": return R.raw.reminder_fajr;
+            case "reminder_dhuhr": return R.raw.reminder_dhuhr;
+            case "reminder_asr": return R.raw.reminder_asr;
+            case "reminder_maghrib": return R.raw.reminder_maghrib;
+            case "reminder_isha": return R.raw.reminder_isha;
+            case "reminder_jumuah": return R.raw.reminder_jumuah;
+            case "durood": return R.raw.durood;
+            case "istighfar": return R.raw.istighfar;
+            case "reminder": return R.raw.reminder; // fallback for an unknown pre-azan type (never the azan)
+            default: return R.raw.azan;
+        }
+    }
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -88,6 +122,8 @@ public class AzanPlaybackService extends Service {
         int id = intent.getIntExtra("id", 0);
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
+        // Fix #63: the clip to play (default azan — the old call passes none).
+        clipResId = clipResId(intent.getStringExtra("clip"));
         // A second azan while one is playing: restart with the new one.
         stopPlayback();
         AlarmScheduler.ensureChannels(this);
@@ -230,21 +266,22 @@ public class AzanPlaybackService extends Service {
         }
     }
 
-    /** Build the azan player (same explicit pattern as
+    /** Build the player for this start's clip (Fix #63: the clip, not
+        always the azan — same explicit pattern as
         DuroodUnlockReceiver.createPlayer), with a MediaPlayer.create()
         fallback if the explicit setup fails. */
     private MediaPlayer createPlayer(AudioAttributes attrs) {
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(attrs);
-            Uri uri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.azan);
+            Uri uri = Uri.parse("android.resource://" + getPackageName() + "/" + clipResId);
             mp.setDataSource(this, uri);
             mp.setVolume(1.0f, 1.0f);
             mp.prepare();
             return mp;
         } catch (Exception ignored) {
             try {
-                MediaPlayer mp = MediaPlayer.create(this, R.raw.azan);
+                MediaPlayer mp = MediaPlayer.create(this, clipResId);
                 if (mp != null) mp.setVolume(1.0f, 1.0f);
                 return mp;
             } catch (Exception ignored2) {

@@ -2019,11 +2019,11 @@ function fmtTime(hhmm){ if(!hhmm) return "—"; const m = hhmm.match(/(\d+):(\d+
 function fmtTimeNoSuffix(hhmm){ if(!hhmm) return "—"; const m = hhmm.match(/(\d+):(\d+)/); if(!m) return hhmm;
   const h=+m[1], mm=m[2]; const h12 = h%12===0?12:h%12;
   return `${num(h12)}:${num(mm)}`; }
-/* Compact 24-hour time with locale digits — used by the Nafl card, whose
-   design (like the reference) shows plain HH:MM values. */
-function fmt24(mins){ if (mins==null || !isFinite(mins)) return "—";
-  const m = ((Math.round(mins) % 1440) + 1440) % 1440;
-  return `${num(pad2(Math.floor(m/60)))}:${num(pad2(m%60))}`; }
+/* Fix #63 (29 Nov 2026): fmt24 (24-hour clock times) is GONE — every
+   user-visible clock time is 12-hour now (fmtTimeNoSuffix for the
+   prayer list / Nafl card / Sehri-Iftar strip, fmtTime elsewhere).
+   Countdown durations (e.g. ০৮:৪২:৪০ remaining) are NOT clock times
+   and still use pad2 directly. */
 /* Built-in coordinates for well-known cities (factual reference data).
    A city-name location normally gets its coordinates from the Aladhan /
    Nominatim responses — but inside browsers that block those calls the
@@ -2509,6 +2509,7 @@ function naflRotateName(now=locNow()){
   const names = [Lb("ইশরাক", "Ishraq"), Lb("চাশত", "Chasht"), Lb("দুহা", "Duha")];
   return names[Math.floor(now.getTime()/2000)%3];
 }
+
 function renderPrayers(){
   const list = $("#prayer-list");
   if(!timings){
@@ -2520,9 +2521,10 @@ function renderPrayers(){
     }
     return;
   }
-  const now = locNow(); const nx = nextPrayer(now);
+  const now = locNow();
   const pc = $("#prayer-city"); if (pc) pc.textContent = hasLocation() ? `${settings.city}, ${settings.country}` : "—";
   renderHomeLocation();
+  const nx = nextPrayer(now);
   list.innerHTML = PRAYER_IDS.map(pid=>{
     const p = PRAYERS.find(x=>x.id===pid);
     const isNext = pid===nx.id && !nx.tomorrow;
@@ -2531,7 +2533,9 @@ function renderPrayers(){
     const name = pname(pid);
     const end = prayerWindowEnd(pid, now);
     const endStr = end==null ? null : `${pad2(Math.floor((end%1440)/60))}:${pad2(end%60)}`;
-    const range = endStr ? `${num(timings[pid])} - ${num(endStr)}` : num(timings[pid]);
+    /* Fix #63 (29 Nov 2026): 12-hour times like the sunrise/sunset chip —
+       the list showed 24-hour "১৩:০৪ - ১৬:২৭"; now "১:০৪ - ৪:২৭". */
+    const range = endStr ? `${fmtTimeNoSuffix(timings[pid])} - ${fmtTimeNoSuffix(endStr)}` : fmtTimeNoSuffix(timings[pid]);
     const dot = (isNext || off!==0) ? `<span class="orange-dot" aria-hidden="true"></span>` : "";
     return `<div class="prayer-row ${isNext?"next":""} tappable" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
       <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}</span>
@@ -2670,11 +2674,13 @@ function renderNafl(){
        (the noon forbidden window) starts — the row used to say
        dhuhr−10, six minutes short of both naflWindow()'s period end
        and forbiddenWindows()' noon start. */
-    {icon:"sun", name:nt("duha"), val:`${fmt24(sunrise+15)} - ${fmt24(dhuhr-4)}`},
-    {icon:"mosque", name:nt("zawal"), val:fmt24(dhuhr)},
-    {icon:"cloudsun", name:nt("awwabin"), val:`${nt("afterMaghrib")} - ${fmt24(isha)}`},
-    {icon:"moon", name:nt("tahajjud"), val:`${nt("afterIsha")} - ${fmt24(fajr)}`,
-     sub: lastThird!=null ? `${nt("lastThirdStart")}: ${fmt24(lastThird)}` : ""}
+    /* Fix #63 (29 Nov 2026): 12-hour times (was 24-hour fmt24) — the
+       Nafl card showed "১৩:০৪" like the prayer list; now "১:০৪". */
+    {icon:"sun", name:nt("duha"), val:`${fmtTimeNoSuffix(minsToHHMM(sunrise+15))} - ${fmtTimeNoSuffix(minsToHHMM(dhuhr-4))}`},
+    {icon:"mosque", name:nt("zawal"), val:fmtTimeNoSuffix(minsToHHMM(dhuhr))},
+    {icon:"cloudsun", name:nt("awwabin"), val:`${nt("afterMaghrib")} - ${fmtTimeNoSuffix(minsToHHMM(isha))}`},
+    {icon:"moon", name:nt("tahajjud"), val:`${nt("afterIsha")} - ${fmtTimeNoSuffix(minsToHHMM(fajr))}`,
+     sub: lastThird!=null ? `${nt("lastThirdStart")}: ${fmtTimeNoSuffix(minsToHHMM(lastThird))}` : ""}
   ];
   $("#nafl-rows").innerHTML = rows.map((r,i)=>`<div class="nafl-row" style="--i:${i}">
       <span class="nafl-ic">${NAFL_ICONS[r.icon]}</span>
@@ -2693,8 +2699,9 @@ function updateNaflStrip(){
   const sehriEl = $("#nafl-sehri"); if (!sehriEl) return;
   const fajr = toMin(timings.Fajr), maghrib = toMin(timings.Maghrib);
   if (fajr==null || maghrib==null) return;
-  sehriEl.textContent = fmt24(fajr);
-  $("#nafl-iftar").textContent = fmt24(maghrib);
+  /* Fix #63: 12-hour times like the prayer list (was 24-hour fmt24). */
+  sehriEl.textContent = fmtTimeNoSuffix(minsToHHMM(fajr));
+  $("#nafl-iftar").textContent = fmtTimeNoSuffix(minsToHHMM(maghrib));
   const now = locNow();
   const nowMin = now.getHours()*60 + now.getMinutes();
   let targetMin, label;
@@ -4296,8 +4303,11 @@ const AUDIO_DIAG = { attempts: [] }; // last 4 {at, sound, note}
    actually managed to arm (or the error it hit). The try/catch in
    that function used to swallow every failure, so a reminder that was
    never scheduled looked identical to one that was scheduled but
-   plays silently. */
-let dhikrScheduleState = { durood: 0, istighfar: 0, at: 0, error: null };
+   plays silently. Fix #63: also records WHICH channel each kind was
+   scheduled on (+ its sound switch) — the sounding channel vs its
+   silent twin is the difference between a reminder that plays and
+   one that arrives mute. */
+let dhikrScheduleState = { durood: 0, istighfar: 0, at: 0, error: null, duroodChannel: "", istighfarChannel: "", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 };
 let audioState = null; // last getAudioState() result (native) or null
 let audioStateTick = 0; // throttle the native audio-state read (1 s tick)
 function fmtDurSec(s){
@@ -4344,7 +4354,25 @@ function audioDiagText(){
      the same on the phone; this line tells them apart. */
   if (dhikrScheduleState.at){
     if (dhikrScheduleState.error) lines.push(Lb("রিমাইন্ডার সেট হয়নি: ", "Reminders not set: ") + dhikrScheduleState.error);
+    else if (dhikrScheduleState.duroodChannel === "native-fgs" || dhikrScheduleState.istighfarChannel === "native-fgs"){
+      /* Fix #63: native alarms — one rolling alarm per kind; the count
+         is armed (1) or off (0), and the next fire time is shown
+         (the old "২৪টি" slot count belonged to the LN schedule). */
+      const _fmtNext = ms => { if (!ms) return ""; const d = new Date(ms); return fmtTime(pad2(d.getHours()) + ":" + pad2(d.getMinutes())); };
+      const _dLine = dhikrScheduleState.durood > 0 ? Lb("দরুদ চালু (পরেরটি ", "Durood on (next ") + _fmtNext(dhikrScheduleState.duroodNext) + ")" : Lb("দরুদ বন্ধ", "Durood off");
+      const _iLine = dhikrScheduleState.istighfar > 0 ? Lb("ইস্তিগফার চালু (পরেরটি ", "Istighfar on (next ") + _fmtNext(dhikrScheduleState.istighfarNext) + ")" : Lb("ইস্তিগফার বন্ধ", "Istighfar off");
+      lines.push(Lb("রিমাইন্ডার সেট: ", "Reminders set: ") + _dLine + " • " + _iLine);
+    }
     else lines.push(Lb("রিমাইন্ডার সেট: দরুদ ", "Reminders set: durood ") + bnNum(dhikrScheduleState.durood) + Lb("টি • ইস্তিগফার ", " • istighfar ") + bnNum(dhikrScheduleState.istighfar) + Lb("টি", ""));
+    /* Fix #63: which channel each reminder rides on — the sounding
+       channel vs its silent twin is the difference between a reminder
+       that plays and one that arrives mute (Build 34's silent
+       reminders could not be told apart from this line). A native
+       alarm plays as media, so it has no channel — it says so. */
+    if (dhikrScheduleState.duroodChannel === "native-fgs") lines.push(Lb("দরুদ: নেটিভ অ্যালার্ম — মিডিয়ায় বাজবে (অনুমতি লাগে না)", "Durood: native alarm — plays as media (no permission needed)"));
+    else if (dhikrScheduleState.duroodChannel) lines.push(Lb("দরুদ চ্যানেল: ", "Durood channel: ") + dhikrScheduleState.duroodChannel + (dhikrScheduleState.duroodSound === false ? Lb(" (সাউন্ড বন্ধ)", " (sound off)") : ""));
+    if (dhikrScheduleState.istighfarChannel === "native-fgs") lines.push(Lb("ইস্তিগফার: নেটিভ অ্যালার্ম — মিডিয়ায় বাজবে (অনুমতি লাগে না)", "Istighfar: native alarm — plays as media (no permission needed)"));
+    else if (dhikrScheduleState.istighfarChannel) lines.push(Lb("ইস্তিগফার চ্যানেল: ", "Istighfar channel: ") + dhikrScheduleState.istighfarChannel + (dhikrScheduleState.istighfarSound === false ? Lb(" (সাউন্ড বন্ধ)", " (sound off)") : ""));
   }
   if (typeof alarmStatus !== "undefined" && alarmStatus.checked){
     lines.push(Lb("নামাজের অ্যালার্ম: ", "Prayer alarms: ") + bnNum(alarmStatus.scheduled) + Lb("টি সেট", " set") + (alarmStatus.skipped ? " • " + bnNum(alarmStatus.skipped) + Lb("টি বাদ", " skipped") : ""));
@@ -4355,9 +4383,44 @@ function audioDiagText(){
   });
   return lines.join("\n");
 }
+/* Fix #63 (29 Nov 2026): the user ordered the Settings writings removed —
+   the per-sound explainer line + the whole "অডিও পরীক্ষা" diagnostic
+   ("এগুলো কে লিখতো বলেছে এখানে"). They are hidden in normal use and
+   only appear in developer mode: tap the Settings → About version line
+   5 times (within 3 s) to toggle it. The diagnostic itself still runs
+   (renderAudioDiag / refreshAudioState keep updating the hidden
+   elements) so the info is there when needed. Session-only: every
+   fresh app open starts hidden again. */
+let devDiagOn = false;
+let aboutTapTimes = [];
+function renderDiagVisibility(){
+  const show = devDiagOn;
+  ["detail-sound-explain", "audio-diag", "audio-state"].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.style.display = show ? "" : "none";
+  });
+}
+function toggleDevDiag(){
+  devDiagOn = !devDiagOn;
+  renderDiagVisibility();
+  toast(devDiagOn ? Lb("ডেভেলপার তথ্য চালু হয়েছে", "Developer info on") : Lb("ডেভেলপার তথ্য বন্ধ হয়েছে", "Developer info off"));
+}
+function wireAboutDevTap(){
+  const el = document.getElementById("about-version");
+  if (!el || el._devTapWired) return;
+  el._devTapWired = true;
+  el.style.cursor = "pointer";
+  el.onclick = ()=>{
+    const now = Date.now();
+    aboutTapTimes = aboutTapTimes.filter(t=>now - t < 3000);
+    aboutTapTimes.push(now);
+    if (aboutTapTimes.length >= 5){ aboutTapTimes = []; toggleDevDiag(); }
+  };
+}
 function renderAudioDiag(){
   const el = $("#audio-diag"); if (!el) return;
   el.textContent = audioDiagText();
+  renderDiagVisibility(); // Fix #63: hidden unless developer mode is on
 }
 function logAudioEvent(sound, note){
   AUDIO_DIAG.attempts.push({at: fmtClockShort(new Date()), sound: sound, note: note});
@@ -4763,7 +4826,7 @@ async function refreshAudioState(){
     if (!P || !P.getAudioState || !row){ if (row) row.style.display = "none"; return; }
     audioState = await P.getAudioState();
     row.innerHTML = audioStateText(audioState);
-    row.style.display = "";
+    renderDiagVisibility(); // Fix #63: the state line stays hidden unless developer mode is on
   } catch(e){ if (row) row.style.display = "none"; }
 }
 /* Fix #56: "দরুদ পরীক্ষা করুন" — plays the durood immediately
@@ -4954,8 +5017,45 @@ async function scheduleNativeDhikr(){
   /* Fix #61: counts for the diagnostic (declared before the try so the
      catch can still report a partial schedule). */
   let _dCount = 0, _iCount = 0;
+  let _dNext = 0, _iNext = 0; // Fix #63: next fire (epoch ms) for the diagnostic
+  /* Fix #63: the channels the reminders ride on (single source of truth
+     for the jobs below + the diagnostic state) — the sounding channel
+     vs its silent twin decides whether a reminder plays or arrives
+     mute, and on Build 34 the diagnostic could not tell them apart. */
+  const _dChan = settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent";
+  const _iChan = settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent";
   try {
     if (typeof window.Capacitor === "undefined" || !window.Capacitor.Plugins) return;
+    const PA = window.Capacitor.Plugins.PrayerAlarm;
+    /* Fix #63: native alarms + foreground-service media — NO permission
+       needed. The user wants no permissions, and the old LN schedule
+       (24 slots on the dhikr channels) needs the notification
+       permission to sound. One rolling alarm per kind; AlarmReceiver
+       plays the clip as media and re-arms the next. Stale LN schedules
+       from older builds are cancelled first so they cannot double-fire.
+       The web build has no PrayerAlarm plugin and keeps the LN
+       schedule below. */
+    if (PA && PA.setDhikrReminders) {
+      const LN0 = window.Capacitor.Plugins.LocalNotifications;
+      if (LN0) { try { await LN0.cancel({ notifications: [...dhikrIds(DUROOD_REM_BASE), ...dhikrIds(ASTAGH_REM_BASE)].map(id=>({id})) }); } catch(e){} }
+      const r = await PA.setDhikrReminders({
+        duroodOn: !!settings.duroodRemOn, duroodMin: clampDhikrMin(settings.duroodRemMin || 30),
+        duroodSound: settings.duroodRemSound !== false,
+        duroodTitle: "My Deen — " + Lb("দরুদ শরিফ", "Durood Sharif"),
+        duroodBody: DUROOD_AR + " — " + Lb("দরুদ পড়ুন", "Recite Durood upon the Prophet ﷺ"),
+        astaghOn: !!settings.astaghRemOn, astaghMin: clampDhikrMin(settings.astaghRemMin || 30),
+        astaghSound: settings.astaghRemSound !== false,
+        astaghTitle: "My Deen — " + Lb("ইস্তিগফার", "Istighfar"),
+        astaghBody: ASTAGH_AR + " — " + Lb("আস্তাগফিরুল্লাহ পড়ুন, আল্লাহর কাছে ক্ষমা চান", "Recite Astaghfirullah — seek Allah's forgiveness") });
+      _dCount = r.duroodArmed ? 1 : 0; _iCount = r.astaghArmed ? 1 : 0;
+      _dNext = r.duroodNext || 0; _iNext = r.astaghNext || 0;
+      dhikrScheduleState = { durood: _dCount, istighfar: _iCount, at: Date.now(), error: null,
+        duroodChannel: "native-fgs", istighfarChannel: "native-fgs",
+        duroodSound: settings.duroodRemSound !== false, istighfarSound: settings.astaghRemSound !== false,
+        duroodNext: _dNext, istighfarNext: _iNext };
+      renderAudioDiag();
+      return;
+    }
     const LN = window.Capacitor.Plugins.LocalNotifications; if (!LN) return;
     // Fix #4 §6: a dhikr reminder notification also PLAYS its audio —
     // each kind gets its own channel with its own sound (durood.mp3 /
@@ -5006,12 +5106,12 @@ async function scheduleNativeDhikr(){
     // also backs up his settings, prayer log and Quran progress.
     const jobs = [
       { on: settings.duroodRemOn, min: settings.duroodRemMin || 30, base: DUROOD_REM_BASE,
-        channelId: settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent",
+        channelId: _dChan,
         sound: settings.duroodRemSound !== false ? "durood.mp3" : undefined,
         title: "My Deen — " + Lb("দরুদ শরিফ", "Durood Sharif"),
         body: DUROOD_AR + " — " + Lb("দরুদ পড়ুন", "Recite Durood upon the Prophet ﷺ") },
       { on: settings.astaghRemOn, min: settings.astaghRemMin || 30, base: ASTAGH_REM_BASE,
-        channelId: settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent",
+        channelId: _iChan,
         sound: settings.astaghRemSound !== false ? "istighfar.mp3" : undefined,
         title: "My Deen — " + Lb("ইস্তিগফার", "Istighfar"),
         body: ASTAGH_AR + " — " + Lb("আস্তাগফিরুল্লাহ পড়ুন, আল্লাহর কাছে ক্ষমা চান", "Recite Astaghfirullah — seek Allah's forgiveness") }
@@ -5027,12 +5127,19 @@ async function scheduleNativeDhikr(){
           smallIcon: NOTIF_SMALL_ICON, largeIcon: NOTIF_LARGE_ICON });
       }
       if (list.length) await LN.schedule({ notifications: list });
-      if (j.base === DUROOD_REM_BASE) _dCount = list.length; else _iCount = list.length;
+      if (j.base === DUROOD_REM_BASE) { _dCount = list.length; _dNext = list.length ? now + j.min * 60000 : 0; }
+      else { _iCount = list.length; _iNext = list.length ? now + j.min * 60000 : 0; }
     }
-    dhikrScheduleState = { durood: _dCount, istighfar: _iCount, at: Date.now(), error: null };
+    dhikrScheduleState = { durood: _dCount, istighfar: _iCount, at: Date.now(), error: null,
+      duroodChannel: _dChan, istighfarChannel: _iChan,
+      duroodSound: settings.duroodRemSound !== false, istighfarSound: settings.astaghRemSound !== false,
+      duroodNext: _dNext, istighfarNext: _iNext };
     renderAudioDiag();
   } catch(e){ /* native-only; never break the web app */
-    dhikrScheduleState = { durood: _dCount, istighfar: _iCount, at: Date.now(), error: String((e && e.message) || e) };
+    dhikrScheduleState = { durood: _dCount, istighfar: _iCount, at: Date.now(), error: String((e && e.message) || e),
+      duroodChannel: _dChan, istighfarChannel: _iChan,
+      duroodSound: settings.duroodRemSound !== false, istighfarSound: settings.astaghRemSound !== false,
+      duroodNext: _dNext, istighfarNext: _iNext };
     renderAudioDiag();
   }
 }
@@ -5558,11 +5665,9 @@ function nextAzanInfo(){
 }
 /* Fix #41 Step 2 (user 24 Nov 22:47): the Home alarm warning is GONE —
    no "আজানের অ্যালার্ম সেট হয়নি" banner or nag ever appears on Home.
-   Permissions are asked once at first launch (runPermChain, location
-   first); if the user declines, the fallback is the Settings "সব অনুমতি
-   দিন" button. The Alarm page keeps a neutral status line: the positive
-   state when alarms are on, and a pointer to Settings when they are not
-   (the old text pointed at the removed Home banner). */
+   Fix #63 (29 Nov 2026): the permission-asking flow is gone (the user
+   wants no permissions), so the Alarm page status line states the fact
+   only — it no longer points at the removed "সব অনুমতি দিন" button. */
 function renderAlarmStatus(){
   const s = $("#alarm-status");
   if (!s) return;
@@ -5570,7 +5675,7 @@ function renderAlarmStatus(){
     const next = nextAzanInfo();
     s.innerHTML = `✓ ${Lb("আজানের অ্যালার্ম চালু আছে", "Azan alarms are on")} (${num(alarmStatus.scheduled)})${next ? " — " + next : ""}`;
   } else if (alarmStatus.checked){
-    s.innerHTML = `⚠ ${Lb("আজানের অ্যালার্ম সেট হয়নি", "Azan alarms are not set")} — ${Lb("Settings থেকে “সব অনুমতি দিন” চাপুন", "Tap “Grant all permissions” in Settings")}`;
+    s.innerHTML = `⚠ ${Lb("আজানের অ্যালার্ম সেট হয়নি", "Azan alarms are not set")}`;
   } else {
     s.innerHTML = "";
   }
@@ -6007,224 +6112,20 @@ function showView(v){
   window.scrollTo(0,0);
 }
 
-/* First-launch permission flow (Fix #4 §5): the app takes every
-   permission it needs from the phone — location (asked by the setup
-   screen), notifications, and exact alarms (Android 12+: a Settings
-   page the user switches on once). The Settings button re-runs it any
-   time. Fix #61 (28 Nov 2026): the old `if (settings.onboarded)
-   return;` gate was the bug behind the user's complaint — the chain
-   ran ONCE on the very first install and never again, so a permission
-   added later, a step he backed out of, or a grant revoked since was
-   never re-asked. The gate is dropped: every launch runs the chain,
-   and it only ever opens UI for a step that is BOTH ungranted AND
-   never asked (the chain already skips granted steps and steps asked
-   before — a decline is still never nagged on launch; a declined
-   step is re-asked only from the Settings status rows, on his tap). */
-function maybeAskPermissions(){
-  // First launch (Fix #32): ask for the permissions directly, the way
-  // any normal app does — the phone's own dialogs/pages, no in-app modal,
-  // no steps, no skip buttons. A short delay so the language chooser /
-  // location setup (also first-run) is not covered by it.
-  setTimeout(()=>runPermChain(), 2500);
-}
-
-// ---- Fix #32: direct system permission requests (no in-app modal) ----
-// The user (21:59) does not want the 4-step onboarding modal (ধাপ 1/4,
-// dots, "এড়িয়ে যান / পরে করব", explanations). When the app opens it
-// just asks for each permission the way normal apps do: the phone's own
-// dialog for location, notifications and battery, the phone's own
-// Settings page for exact alarms and the app-settings page (Android
-// allows those ONLY as toggles on a system page — no app can grant them
-// from inside itself). The chain runs ONCE (first launch) and then marks onboarded
-// even if the user declines something — a decline is never re-asked on
-// every launch. Fix #41 Step 2 (user 24 Nov 22:47): the Fix #19 home
-// banner is GONE — it is no longer the fallback; the Settings "সব
-// অনুমতি দিন" button re-runs the chain for what is missing. Location
-// is the first step, so a fresh install asks for everything at once.
-const PERM_STEPS = ["location", "notifications", "exact", "battery", "appsettings"];
-/* Build #19, Fix #3 — why the chain re-prompted / stalled, and the repair:
-   (a) The chain only marked onboarded at the very END. Any interruption
-       — the app killed while the user is on a Settings page (some phones
-       kill background apps aggressively), or a plugin promise that
-       never settles (the permission dialog's activity result is lost
-       when the activity is recreated) — restarted the WHOLE chain on
-       the next launch, re-opening pages the user already saw. The
-       app-settings step can never be detected as done, so it re-opened
-       EVERY time until the chain completed.
-   (b) The fix: every step is recorded the moment it is ASKED
-       (settings.permStepsAsked, saved at once) and the auto chain never
-       asks the same step twice. A kill mid-chain resumes from the next
-       unasked step on the next launch; a decline is never re-asked
-       (the Fix #19 home banner stays the fallback).
-   (c) Stall guard: every step's request races a timeout (90 s for the
-       user-paced notification dialog, 30 s for the rest, which resolve
-       as soon as their page opens) — a promise that never settles can
-       no longer hang the chain forever; the step is marked asked and
-       the chain moves on and still marks onboarded.
-   The Settings "সব অনুমতি দিন" button re-runs with force=true: it
-   re-asks whatever is still missing by real status, ignoring the
-   asked flags — the user tapped it on purpose. */
-let permChainRunning = false, permChainWaiting = false, permChainIdx = 0;
-function permStepsAsked(){ return settings.permStepsAsked || (settings.permStepsAsked = {}); }
-function permMarkAsked(id){ permStepsAsked()[id] = true; saveSettings(); }
-function permTimeout(promise, ms){
-  let timer = null;
-  return Promise.race([promise, new Promise(r=>{ timer = setTimeout(()=>r("timeout"), ms); })])
-    .finally(()=>{ if (timer) clearTimeout(timer); });
-}
+/* Fix #63 (29 Nov 2026): the permission-asking flow is GONE — the user
+   said "চাই না তো কোন পারমিশন" (I don't want any permissions). The
+   first-launch chain, the Settings
+   "সব অনুমতি দিন" button, the #perm-status rows and the per-row
+   "চালু করুন" buttons are all removed. Sounds must play WITHOUT any
+   permission: the azan and the prayer-time voice announcement play as
+   foreground-service media (AzanPlaybackService, started by
+   AlarmReceiver), the unlock durood plays via DuroodPlayer, and the
+   dhikr reminders are native alarms that play their clip the same way
+   — a notification banner posts only as a bonus when the system
+   permission happens to already be granted, and is never asked for.
+   permPA() stays: it is only the PrayerAlarm plugin accessor (used by
+   the alarm scheduler + native-only rows), not a permission ask. */
 function permPA(){ return (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins) ? window.Capacitor.Plugins.PrayerAlarm : null; }
-async function permStatus(){
-  const PA = permPA();
-  const locGranted = (await locPermStatus()) === "granted"; // Fix #41 Step 2: location is a first-run step too
-  if (PA && PA.getStatus){ try { const s = await PA.getStatus();
-    return { location: locGranted, notifications: !!s.notificationsGranted, exact: !!s.exactAlarmGranted, battery: !!s.batteryExempt, appsettings: false /* undetectable */ };
-  } catch(e){} }
-  return { location: locGranted, notifications: (typeof Notification !== "undefined" && Notification.permission === "granted"), exact: true, battery: true, appsettings: true }; // web: only notifications exist
-}
-async function permRequestStep(id){
-  /* Fix #41 Step 2: location is the first first-run step. An explicit
-     tap (auto=false): it may ask once when the status is "prompt" and
-     never when "denied" (detectLocation handles both). */
-  if (id === "location"){
-    const ok = await detectLocation(false);
-    return {opened:false, granted:!!ok, skipped:false};
-  }
-  const PA = permPA();
-  if (PA && PA.requestStep){ try { return await PA.requestStep({ step: id }); } catch(e){} return null; }
-  if (id === "notifications" && typeof Notification !== "undefined" && Notification.requestPermission){ try { await Notification.requestPermission(); } catch(e){} }
-  return null;
-}
-async function runPermChain(force){
-  if (permChainRunning) return;
-  permChainRunning = true; permChainWaiting = false;
-  await permChainFrom(0, !!force);
-}
-/* Fix #61: one plain-Bengali line before each system prompt, so the
-   sequence reads as ONE setup, not random popups — the user knows WHY
-   each prompt appears. Called fresh each time (never precomputed) so
-   a language switch is respected. Deliberately Bengali-only, with no
-   English phrase that could collide with the manual-path toast. */
-function permStepExplain(id){
-  if (id === "location") return Lb("অবস্থানের অনুমতি দিন — তাহলে আপনার জায়গার সঠিক নামাজের সময় দেখাবে", "Allow location — so prayer times are shown for your place");
-  if (id === "notifications") return Lb("নোটিফিকেশন চালু করুন — তাহলে নামাজের সময় জানতে পারবেন", "Turn notifications on — so you are told at prayer time");
-  if (id === "exact") return Lb("সঠিক সময়ে আজান বাজাতে পরের পেজে অনুমতি চালু করুন", "Turn the permission on on the next page, so the azan rings on time");
-  if (id === "battery") return Lb("ব্যাটারি সাশ্রয় বন্ধ করুন — ফোন ঘুমালেও আজান বাজবে", "Turn battery saving off — so the azan rings even while the phone sleeps");
-  if (id === "appsettings") return Lb("অটোস্টার্ট চালু করুন — আনলক করলেই দরুদ বাজবে", "Turn autostart on — so the durood plays on unlock");
-  return "";
-}
-async function permChainFrom(idx, force){
-  /* Fix #61: a manual-path toast (the exact/appsettings page failed to
-     open) is the important message — later one-liners must not
-     overwrite it in the same run, or the user never sees how to fix
-     it by hand. (resumePermChain starts a fresh run, so the flag
-     resets there — the paused exact step never set it.) */
-  let _manualToasted = false;
-  for (let i = idx; i < PERM_STEPS.length; i++){
-    const id = PERM_STEPS[i];
-    if (!force && permStepsAsked()[id]) continue; // asked once already — never auto-ask again
-    const st = await permTimeout(permStatus(), 10000);
-    if (st && st !== "timeout" && st[id]) { permMarkAsked(id); continue; } // already granted (or N/A on web)
-    // Mark asked BEFORE awaiting the request: if the app is killed
-    // while the user is on the Settings page (or the promise never
-    // settles), the next launch does not re-open this page.
-    permMarkAsked(id);
-    if (!_manualToasted) toast(permStepExplain(id)); // Fix #61: one line saying WHY this prompt appears
-    const res = await permTimeout(permRequestStep(id), id === "notifications" ? 90000 : 30000);
-    if (id === "exact" || id === "appsettings"){
-      // A system page opened — the user is away from the app. Pause the
-      // chain here; the foreground handler resumes it when they return.
-      // "appsettings" is last, so a page that opened just ends the chain.
-      /* Fix #41 Step 1 hole (24 Nov 2026 night): pause ONLY when a
-         system page actually opened. The old else-branch also paused
-         when the plugin threw (res null), when the 30 s stall guard
-         fired ("timeout"), or when the page did not open but the grant
-         was already true — in all three cases no return ever comes, so
-         the chain stalled silently until the next foreground event and
-         a tap looked dead. Now: no page opened → tell the user the
-         manual path once (unless already granted) and carry on. */
-      if (res && res !== "timeout" && res.opened === true){
-        if (id === "appsettings"){ finishPermChain(); return; }
-        permChainWaiting = true; permChainIdx = i + 1; return;
-      }
-      if (!res || res === "timeout" || !res.granted){
-        _manualToasted = true;
-        toast(id === "exact"
-          ? Lb("অ্যালার্মের পেজ খোলা যায়নি — ফোনের Settings → Apps → My Deen → 'Alarms & reminders' চালু করুন, তাহলে সঠিক সময়ে আজান বাজবে", "Could not open the alarm page — turn on 'Alarms & reminders' for My Deen in your phone's Settings → Apps → My Deen, then the azan will ring on time")
-          : Lb("অ্যাপের সেটিংস পেজ খোলা যায়নি — ফোনের Settings → Apps → My Deen খুলে Autostart চালু করুন এবং Battery-তে \"No restrictions\" দিন", "Could not open the app settings page — open My Deen in your phone's Settings → Apps, turn Autostart on and set Battery to 'No restrictions'"));
-      }
-      if (id === "appsettings"){ finishPermChain(); return; }
-    }
-    if (id === "battery"){
-      // The battery dialog resolves immediately after opening — wait for
-      // the user to answer it (status flips) or 15 s, whichever first.
-      for (let t = 0; t < 15; t++){
-        await new Promise(r=>setTimeout(r, 1000));
-        if (!permChainRunning) return;
-        const s2 = await permTimeout(permStatus(), 10000);
-        if (s2 && s2 !== "timeout" && s2.battery) break;
-      }
-    }
-    // notifications: the plugin promise resolves only after the user
-    // answers the system dialog, so reaching here means it was answered
-    // (or the 90 s stall guard fired).
-  }
-  finishPermChain();
-}
-function resumePermChain(){
-  if (!permChainRunning || !permChainWaiting) return;
-  permChainWaiting = false;
-  toast(Lb("ফিরে এসেছেন — বাকি অনুমতি চাওয়া হচ্ছে", "Back — asking for the remaining permissions")); // Fix #61: the chain resumes visibly
-  permChainFrom(permChainIdx, false);
-}
-function finishPermChain(){
-  permChainRunning = false; permChainWaiting = false;
-  settings.onboarded = true; settings.permAsked = true; saveSettings();
-  syncPrayerAlarms(); refreshAlarmStatus(); refreshPermStatus(); // Fix #61: the Settings status shows the result
-}
-/* Fix #61 (28 Nov 2026): permission status in Settings — one row per
-   permission, built ONLY from real native state (permStatus()), never
-   hardcoded. A missing permission gets a one-tap "চালু করুন" button
-   that re-asks just that step (askPermStep); autostart cannot be
-   detected by any API, so its row honestly says "নিজে দেখুন" and the
-   button opens the app Settings page instead. */
-function permStatusText(st){
-  if (!st) return "";
-  const onOff = v => v ? Lb("চালু", "On") : Lb("বন্ধ", "Off");
-  const ask = Lb("চালু করুন", "Turn on");
-  const row = (id, label, val, btnLabel) =>
-    `<div class="row between"><span>${label}: ${val}</span>${btnLabel ? `<button class="btn small" data-perm-ask="${id}">${btnLabel}</button>` : ""}</div>`;
-  return [
-    row("location", Lb("অবস্থান (নামাজের সময়)", "Location (prayer times)"), onOff(st.location), st.location ? "" : ask),
-    row("notifications", Lb("নোটিফিকেশন", "Notifications"), onOff(st.notifications), st.notifications ? "" : ask),
-    row("exact", Lb("সঠিক সময়ে অ্যালার্ম", "Exact alarms"), onOff(st.exact), st.exact ? "" : ask),
-    row("battery", Lb("ফোন ঘুমালেও আজান", "Azan while asleep"), onOff(st.battery), st.battery ? "" : ask),
-    row("appsettings", Lb("অটোস্টার্ট", "Autostart"), Lb("নিজে দেখুন", "Check yourself"), Lb("সেটিংস খুলুন", "Open settings")),
-  ].join("");
-}
-async function refreshPermStatus(){
-  const row = $("#perm-status");
-  try {
-    const st = await permTimeout(permStatus(), 10000);
-    if (!st || st === "timeout" || !row){ if (row) row.style.display = "none"; return; }
-    row.innerHTML = permStatusText(st);
-    row.style.display = "";
-    row.querySelectorAll("[data-perm-ask]").forEach(b=>{
-      b.onclick = ()=>askPermStep(b.getAttribute("data-perm-ask"));
-    });
-  } catch(e){ if (row) row.style.display = "none"; }
-}
-/* Fix #61: re-ask ONE permission from its Settings status row — the
-   user tapped it on purpose, so it is requested directly (no
-   asked-flag logic), then the status refreshes so the result is
-   visible. For exact/appsettings the system page opens and the user
-   leaves the app; the status refreshes again when they return
-   (visibilitychange → refreshPermStatus). */
-async function askPermStep(id){
-  toast(Lb("অনুমতি চাওয়া হচ্ছে…", "Asking for the permission…"));
-  try { await permTimeout(permRequestStep(id), id === "notifications" ? 90000 : 30000); } catch(e){}
-  await new Promise(r=>setTimeout(r, 800));
-  refreshPermStatus(); refreshAlarmStatus(); syncPrayerAlarms();
-}
 let currentQTab = "all";
 function applyTheme(){ document.documentElement.setAttribute("data-theme", settings.theme);
   const dark = $("#set-dark"); if (dark) dark.checked = settings.theme==="dark"; }
@@ -6252,13 +6153,14 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 34;
+const APP_BUILD_NUMBER = 35; // Fix #63: bumped 34 → 35 for Build 35
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
 }
 function fillSettings(){
   renderAboutVersion(); // Fix #62: the installed build, provable on the phone
+  wireAboutDevTap(); // Fix #63: 5 taps on the About version line toggles the hidden developer info
   const du = $("#set-durood"); if (du) du.checked = !!settings.duroodOnUnlock;
   /* Fix #42 (27 Nov 2026): brand-neutral app-settings button under the
      durood toggle — replaces the Fix #41 Xiaomi autostart button.
@@ -6278,7 +6180,7 @@ function fillSettings(){
   renderDuroodSoundSelect();
   refreshDuroodStats();
   refreshDuroodStatus();
-  refreshPermStatus(); // Fix #61: permission status rows (real native state)
+  // Fix #63: no permission status rows any more (user wants no permissions).
   /* Fix #56: the diagnostic test button — wired here (fillSettings
      runs whenever Settings is shown), like the app-settings button. */
   const dt = $("#btn-durood-test");
@@ -6431,8 +6333,6 @@ function bindEvents(){
   if (forbRef) forbRef.onclick=()=>{ const r = $("#forbidden-ref"); if (r) r.classList.toggle("hidden"); };
   const naflRef = $("#btn-nafl-ref");
   if (naflRef) naflRef.onclick=()=>{ const r = $("#nafl-ref"); if (r) r.classList.toggle("hidden"); };
-  const permBtn = $("#btn-permissions");
-  if (permBtn) permBtn.onclick=()=>runPermChain(true); // Fix #32 + Build #19: directly asks the system for whatever is still missing (no modal); force=true re-asks missing steps even if the first-launch chain already asked them once
   // Fasting hadith swipe (left/right) on the hadith card.
   const fh = $("#fast-hadith");
   if (fh){
@@ -6523,7 +6423,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
      actually starts now) so the first ▶ tap in Settings plays at once. */
   step(()=>{ ["audio-azan","audio-reminder"].forEach(id=>{ const el = document.getElementById(id); if (el) el.load(); }); });
   step(()=>bindPreviewAudioEvents()); // Fix #61: media-event listeners for the audio diagnostic
-  step(()=>maybeAskPermissions()); // Fix #4 §5: first-launch permission flow
+  // Fix #63: no first-launch permission flow any more (user wants no permissions).
   // Prayer times load FIRST: a slow or failed Quran-list download must
   // never block them (previously one stalled fetch froze both).
   step(()=>initPrayers());
@@ -6543,7 +6443,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
      hidden — re-render the moment it comes back, and pick up a
      location saved in another tab. */
   const resyncCountdown = ()=>{ renderPrayers(); if (timingsDate !== ddmmyyyy()) initPrayers(); };
-  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ resyncCountdown(); syncPrayerAlarms(); refreshAlarmStatus(); resumePermChain(); refreshPermStatus(); /* Fix #61: a grant made in Settings shows at once on return */ } }); // Fix #19: re-sync alarms on foreground — granting the exact-alarm permission in Settings and returning now arms the alarms (before this, a grant after the first sync left every alarm unarmed until a full restart, with no warning). Fix #32: also resume the permission chain when returning from a Settings page.
+  document.addEventListener("visibilitychange", ()=>{ if (!document.hidden){ resyncCountdown(); syncPrayerAlarms(); refreshAlarmStatus(); } }); // Fix #19: re-sync alarms on foreground — granting the exact-alarm permission in Settings and returning now arms the alarms (before this, a grant after the first sync left every alarm unarmed until a full restart, with no warning).
   window.addEventListener("focus", resyncCountdown);
   window.addEventListener("storage", resyncCountdown);
   setInterval(checkDhikrReminders, 20000);

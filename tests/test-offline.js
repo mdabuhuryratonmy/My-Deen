@@ -128,7 +128,8 @@ function check(name, ok, extra=""){ console.log((ok?"PASS":"FAIL")+" | "+name+(e
   check("Nafl renders 4 icon rows", (wl.match(/nafl-row/g)||[]).length===4);
   check("Nafl Duha row is a range", wl.includes(" - "));
   check("Nafl Tahajjud row has last-third sub-line", wl.includes("nafl-sub"));
-  check("Nafl bottom band shows Sehri + Iftar times", els["#nafl-sehri"].textContent==="05:42" && els["#nafl-iftar"].textContent==="18:58", els["#nafl-sehri"].textContent+" / "+els["#nafl-iftar"].textContent);
+  // Fix #63: the strip is 12-hour now (Fajr 05:42 → 5:42, Maghrib 18:58 → 6:58) — digits follow the UI language (Latin in en, Bengali in bn).
+  check("Nafl bottom band shows Sehri + Iftar times", ["5:42","৫:৪২"].includes(els["#nafl-sehri"].textContent) && ["6:58","৬:৫৮"].includes(els["#nafl-iftar"].textContent), els["#nafl-sehri"].textContent+" / "+els["#nafl-iftar"].textContent);
   check("Nafl countdown is HH:MM:SS", /^\d\d:\d\d:\d\d$/.test(els["#nafl-count"].textContent), els["#nafl-count"].textContent);
 
   // ---- v2.0 Play Store version ----

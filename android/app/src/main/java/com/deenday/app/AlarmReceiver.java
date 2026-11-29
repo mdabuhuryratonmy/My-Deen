@@ -55,6 +55,21 @@ import org.json.JSONObject;
  * never speak via TTS (Fix #59) — apart from the BigTextStyle below,
  * which shows the full Fix #8 sentence instead of truncating it to
  * one line.
+ *
+ * Fix #63 (29 Nov 2026): sounds play as foreground-service media,
+ * NOT as notification-channel sounds — the user said "চাই না তো কোন
+ * পারমিশন" (I don't want any permissions), and a channel sound needs
+ * the notification permission (off on his phone). The azan already
+ * worked this way (Fix #42); the pre-azan voice clips and the dhikr
+ * reminders (new types "dhikr-durood" / "dhikr-istighfar", native
+ * exact alarms armed by PrayerAlarmPlugin.setDhikrReminders) now use
+ * the same service. The visual posts on the silent "prayer-visual"
+ * channel whenever the service started the clip, so the sound never
+ * plays twice; if the service could NOT start, the visual falls back
+ * to the sounding channel, so a phone WITH the permission still hears
+ * something. A dhikr alarm re-arms by its interval (not by a day) and
+ * never goes through rescheduleNextDay (its id is not in the prayer
+ * stored list, so the Fix #39 zombie rule there would cancel it).
  */
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
@@ -77,10 +92,22 @@ public class AlarmReceiver extends BroadcastReceiver {
             // — the service is the only sounding azan path; if it
             // cannot start, the azan is visual-only (never the sounding
             // channel, whose sound the next notification would cut dead).
+            // Fix #63: pre-azan + dhikr sounds use the same service
+            // (no permission needed) — see the class note. The visual
+            // is silent whenever the service started the clip.
             String visualChannel = type;
             if ("azan-v2".equals(type)) {
-                startAzanService(context, id, title, body);
+                startClipService(context, id, title, body, "azan");
                 visualChannel = "azan-v2-silent";
+            } else if (type.startsWith("preazan")) {
+                boolean fgsOk = startClipService(context, id, title, body, clipForPreazan(type, intent.getStringExtra("prayerId")));
+                visualChannel = fgsOk ? "prayer-visual" : type;
+            } else if (type.startsWith("dhikr-")) {
+                boolean soundOn = intent.getBooleanExtra("soundOn", true);
+                boolean fgsOk = false;
+                if (soundOn) fgsOk = startClipService(context, id, title, body, "dhikr-istighfar".equals(type) ? "istighfar" : "durood");
+                visualChannel = fgsOk ? "prayer-visual"
+                        : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v4" : "dhikr-durood-v4") : "prayer-visual");
             }
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, visualChannel)
                     // Fix #14: was android.R.drawable.ic_dialog_info (the
@@ -148,10 +175,19 @@ public class AlarmReceiver extends BroadcastReceiver {
             alarm.put("speak", intent.getBooleanExtra("speak", false));
             String st = intent.getStringExtra("speakText");
             if (st != null) alarm.put("speakText", st);
+            // Fix #63: dhikr re-arm fields (carried through the
+            // PendingIntent by AlarmScheduler.pendingIntent).
+            alarm.put("min", intent.getIntExtra("min", 0));
+            alarm.put("soundOn", intent.getBooleanExtra("soundOn", true));
             long at = intent.getLongExtra("at", 0);
             if (at > 0) {
                 alarm.put("at", at);
-                AlarmScheduler.rescheduleNextDay(context, alarm);
+                // Fix #63: a dhikr alarm re-arms by its interval, NOT
+                // by a day — and never through rescheduleNextDay (a
+                // dhikr id is not in the prayer stored list, so the
+                // Fix #39 zombie rule there would cancel it).
+                if (type.startsWith("dhikr-")) AlarmScheduler.rearmDhikrAfterFire(context, alarm);
+                else AlarmScheduler.rescheduleNextDay(context, alarm);
             }
         } catch (Exception ignored) {
             // Never crash the alarm path.
@@ -165,16 +201,23 @@ public class AlarmReceiver extends BroadcastReceiver {
         notification was already posted, so nothing is lost. */
     /**
      * Fix #42: start the azan media-playback service for a sounding
-     * azan. Returns true when the service was started; false when it
-     * could not be started (Fix #43: the caller no longer falls back
-     * to the sounding channel — the azan is visual-only then).
+     * azan. Fix #63: generalised to ANY bundled clip (azan, a per-waqt
+     * reminder clip, durood or istighfar) — the service is the only
+     * sounding path for all of them now (no permission needed). Same
+     * call as the azan's: startForegroundService from the exact-alarm
+     * receiver, covered by the Android exemption for an exact alarm
+     * that just fired. Returns true when the service was started;
+     * false when it could not be (the caller then falls back to the
+     * sounding channel, so a phone WITH the permission still hears
+     * something).
      */
-    private static boolean startAzanService(Context context, int id, String title, String body) {
+    private static boolean startClipService(Context context, int id, String title, String body, String clip) {
         try {
             Intent i = new Intent(context, AzanPlaybackService.class);
             i.putExtra("id", id);
             i.putExtra("title", title);
             i.putExtra("body", body);
+            i.putExtra("clip", clip);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(i);
             } else {
@@ -184,6 +227,31 @@ public class AlarmReceiver extends BroadcastReceiver {
         } catch (Exception ignored) {
             return false;
         }
+    }
+
+    /** The bundled clip for a pre-azan alarm type ("preazan-fajr" →
+        "reminder_fajr", ...). A legacy "preazan-v2" alarm has no waqt
+        in its type, so its prayerId decides; Dhuhr on a Friday is the
+        Jumu'ah clip. */
+    private static String clipForPreazan(String type, String prayerId) {
+        String waqt = null;
+        if (type != null && type.startsWith("preazan-") && !"preazan-v2".equals(type)) {
+            waqt = type.substring("preazan-".length());
+        } else if (prayerId != null && !prayerId.isEmpty()) {
+            waqt = prayerId.toLowerCase(Locale.US);
+        }
+        if ("dhuhr".equals(waqt)) {
+            try {
+                if (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY) return "reminder_jumuah";
+            } catch (Exception ignored) {}
+            return "reminder_dhuhr";
+        }
+        if ("fajr".equals(waqt)) return "reminder_fajr";
+        if ("asr".equals(waqt)) return "reminder_asr";
+        if ("maghrib".equals(waqt)) return "reminder_maghrib";
+        if ("isha".equals(waqt)) return "reminder_isha";
+        if ("jumuah".equals(waqt)) return "reminder_jumuah";
+        return "reminder";
     }
 
     private void speakViaTts(Context context, String text) {

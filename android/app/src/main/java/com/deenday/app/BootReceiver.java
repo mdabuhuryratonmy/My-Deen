@@ -37,5 +37,9 @@ public class BootReceiver extends BroadcastReceiver {
         // (only when the durood toggle is on) so the unlock durood
         // keeps auto-playing without opening the app first.
         UnlockKeepAliveService.start(context);
+        // Fix #63: re-arm the dhikr reminders after a reboot too (they
+        // are native alarms now, not LN schedules — LN re-arms its own
+        // after a reboot, but these live in AlarmScheduler storage).
+        AlarmScheduler.rearmDhikrOnBoot(context);
     }
 }

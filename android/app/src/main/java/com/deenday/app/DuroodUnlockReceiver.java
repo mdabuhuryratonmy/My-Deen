@@ -22,7 +22,7 @@ import java.util.Locale;
  * phone unlock — no button press anywhere. So the unlock durood
  * auto-plays again (as it did before Fix #44): on USER_PRESENT the
  * receiver plays the durood itself (DuroodPlayer.playOnce, our own
- * bundled res/raw/durood.mp3, 1.5 s, one recitation) and counts it.
+ * bundled res/raw/durood.mp3, 3.72 s, one recitation) and counts it.
  * No button press, no notification tap is needed for the durood to
  * play. Clean-room: our own code, our own bundled audio, our own
  * design; nothing copied from Al-Shafie.
@@ -40,9 +40,16 @@ import java.util.Locale;
  * Delivery is unchanged and resilient: the manifest receiver
  * (exported, USER_PRESENT) plus the UnlockKeepAliveService keeps the
  * app alive so the broadcast is delivered even when the app was killed
- * in the background (Fix #42). The on/off state is SharedPreferences
- * ("mydeen" / "durood_on_unlock", default true), synced from the web
- * settings toggle via DuroodUnlockPlugin.
+ * in the background (Fix #42). Fix #63: the service also registers
+ * this receiver DYNAMICALLY in its own ":keepalive" process, so the
+ * receiver lives even when the main process is dead — and because the
+ * two registrations can both fire on one unlock, DuroodPlayer's
+ * cross-process play lock makes sure the durood still plays only
+ * once. The on/off state is SharedPreferences ("mydeen" /
+ * "durood_on_unlock", default true), synced from the web settings
+ * toggle via DuroodUnlockPlugin — read through
+ * UnlockKeepAliveService.isDuroodOn so it is correct in both
+ * processes (see that method).
  */
 public class DuroodUnlockReceiver extends BroadcastReceiver {
     public static final int REMINDER_NOTIF_ID = 9001;
@@ -77,14 +84,19 @@ public class DuroodUnlockReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent == null || !Intent.ACTION_USER_PRESENT.equals(intent.getAction())) return;
-        SharedPreferences prefs = context.getSharedPreferences("mydeen", Context.MODE_PRIVATE);
-        if (!prefs.getBoolean(KEY_DUROOD_ON, true)) return;
+        // Fix #63: the toggle through UnlockKeepAliveService.isDuroodOn —
+        // this receiver can run in the ":keepalive" process, whose
+        // SharedPreferences cache does not see toggle changes written
+        // in the main process; the service keeps the toggle in a static
+        // there (see UnlockKeepAliveService.isDuroodOn). In the main
+        // process the same call falls back to the pref, which is fresh.
+        if (!UnlockKeepAliveService.isDuroodOn(context)) return;
         // Fix #57: no ensureChannels() here any more — postReminder()
         // creates the channels itself AFTER playback, so the channel
         // setup (binder calls) no longer sits on the playback-start
         // path. The durood must start as soon as possible after unlock.
         // goAsync + a background thread, because playOnce() blocks until
-        // the 1.5 s clip finishes (10 s cap). The reminder notification
+        // the 3.72 s clip finishes (10 s cap). The reminder notification
         // posts AFTER playback, on the chosen sound channel, so the
         // chosen tone never overlaps the durood itself.
         final BroadcastReceiver.PendingResult result = goAsync();

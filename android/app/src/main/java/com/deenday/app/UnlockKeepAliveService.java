@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.IBinder;
@@ -28,10 +29,16 @@ import androidx.core.app.NotificationCompat;
  * (Fix #45: the durood plays by itself on unlock; the ✅ button on the
  * reminder notification only replays it).
  *
- * This service plays NO audio and registers NO receiver itself — the
- * manifest DuroodUnlockReceiver plays the durood on unlock, so the
- * durood can never play twice from a single unlock. Its only job is to
- * hold the process alive with a persistent notification.
+ * This service plays NO audio itself — the DuroodUnlockReceiver plays
+ * the durood on unlock. Fix #63 (29 Nov 2026): the service ALSO
+ * registers that receiver DYNAMICALLY (registerReceiver in onCreate)
+ * and runs in its own ":keepalive" process (manifest), so the receiver
+ * lives in a process that survives the app being swiped from recents.
+ * The manifest receiver stays as the fallback. Two registrations of
+ * the same receiver can both fire on one unlock, so the durood is
+ * protected against playing twice by DuroodPlayer's cross-process
+ * play lock (one file lock per playback). The service's other job is
+ * to hold the process alive with a persistent notification.
  *
  * Started when the app opens (MainActivity), on boot (BootReceiver),
  * and when the durood toggle is switched on (DuroodUnlockPlugin) — and
@@ -64,11 +71,38 @@ public class UnlockKeepAliveService extends Service {
         }
     }
 
+    /* Fix #63: the toggle as seen from THIS process. The service runs
+       in its own ":keepalive" process, and SharedPreferences is cached
+       per process — a toggle change written in the main process does
+       NOT invalidate the service process's cache, so a plain pref read
+       here can be stale for the rest of the process's life. So the
+       service process keeps the toggle in a static: set from disk in
+       onCreate (the first read in a fresh process reads the file, so
+       it is current) and from the start() intent extra on every
+       onStartCommand. The main process never sets the static, so
+       there it falls back to the pref — which is fresh in the main
+       process, because the web toggle writes it there. One stale
+       window remains and is accepted: toggle OFF → stop() kills the
+       service, but a USER_PRESENT arriving before onDestroy runs can
+       still play once — one extra durood, harmless. */
+    private static volatile Boolean sDuroodOn = null;
+
+    /** The toggle, correct in whichever process calls it. */
+    public static boolean isDuroodOn(Context ctx) {
+        Boolean v = sDuroodOn;
+        if (v != null) return v;
+        return isEnabled(ctx);
+    }
+
     /** Start the keep-alive service (no-op if the toggle is off). */
     public static void start(Context ctx) {
-        if (ctx == null || !isEnabled(ctx)) return;
+        if (ctx == null || !isDuroodOn(ctx)) return;
         try {
             Intent i = new Intent(ctx, UnlockKeepAliveService.class);
+            // Fix #63: carry the toggle in the intent — the service
+            // runs in its own process and must not trust a cached
+            // SharedPreferences value for it (see isDuroodOn).
+            i.putExtra("durood_on", isDuroodOn(ctx));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 ctx.startForegroundService(i);
             } else {
@@ -94,8 +128,85 @@ public class UnlockKeepAliveService extends Service {
         return null;
     }
 
+    /* Fix #63 (29 Nov 2026): dynamic USER_PRESENT registration in the
+       service's own ":keepalive" process (manifest). The failure on
+       Build 34 was total: after lock → unlock, NO "দরুদ শরীফ পড়ুন"
+       notification appeared and no durood played — even with the app
+       opened and left in recents (not swiped away). postReminder()
+       runs unconditionally in the receiver, so no notification means
+       the receiver NEVER FIRED: the process was dead at unlock. The
+       manifest receiver alone cannot save a dead process on
+       Realme/ColorOS, so the service — the only thing that keeps a
+       process alive — now registers the receiver itself, in its own
+       process. A dynamic receiver in a live process always gets the
+       broadcast. The manifest receiver stays as the fallback for when
+       the service is not running at all.
+       Honest limit (say it plainly): if ColorOS freezes the whole app
+       on screen-off (its "background freeze"), it freezes this
+       process too, and no code can guarantee delivery — the user-side
+       step then is to LOCK My Deen in recents (the lock icon on the
+       app card) and keep Battery "No restrictions". The visible proof
+       the service is alive is the "My Deen চালু আছে" notification in
+       the shade: if it never appears after opening the app, the
+       service never went foreground and no receiver can fire. */
+    private DuroodUnlockReceiver dynamicReceiver;
+    private boolean dynamicRegistered = false;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        // First read in this (fresh) process — the file is read from
+        // disk, so this value is current (see isDuroodOn).
+        sDuroodOn = isEnabled(this);
+        registerDynamicReceiver();
+    }
+
+    @Override
+    public void onDestroy() {
+        unregisterDynamicReceiver();
+        super.onDestroy();
+    }
+
+    private void registerDynamicReceiver() {
+        if (dynamicRegistered) return;
+        try {
+            IntentFilter f = new IntentFilter(Intent.ACTION_USER_PRESENT);
+            dynamicReceiver = new DuroodUnlockReceiver();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(dynamicReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(dynamicReceiver, f);
+            }
+            dynamicRegistered = true;
+        } catch (Exception ignored) {
+            // Registration failed — the manifest receiver remains the
+            // fallback, so the durood can still play.
+        }
+    }
+
+    private void ensureDynamicReceiver() {
+        // Defensive re-register: onStartCommand can run after a
+        // restart in which onCreate already ran, but if registration
+        // ever failed there, retry here.
+        if (!dynamicRegistered) registerDynamicReceiver();
+    }
+
+    private void unregisterDynamicReceiver() {
+        try {
+            if (dynamicRegistered && dynamicReceiver != null) unregisterReceiver(dynamicReceiver);
+        } catch (Exception ignored) {}
+        dynamicRegistered = false;
+        dynamicReceiver = null;
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // Fix #63: the toggle travels with the start intent (see
+        // start()) — a fresh value beats a cached one.
+        if (intent != null && intent.hasExtra("durood_on")) {
+            sDuroodOn = intent.getBooleanExtra("durood_on", true);
+        }
+        ensureDynamicReceiver();
         ensureChannel(this);
         Notification n = buildNotification(this);
         try {

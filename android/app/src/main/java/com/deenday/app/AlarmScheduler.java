@@ -26,6 +26,16 @@ public final class AlarmScheduler {
 
     public static final String PREFS = "mydeen";
     public static final String KEY_ALARMS = "prayer_alarms";
+    /* Fix #63: dhikr reminders as native exact alarms (not LN
+       notifications) — the user wants NO permissions, and a
+       notification-channel sound needs the notification permission.
+       One rolling alarm per kind (durood 401, istighfar 501): it
+       fires, AlarmReceiver plays the clip as foreground-service
+       media, and re-arms the next one (+interval). Stored separately
+       ("dhikr_alarms") so the JS prayer sync never touches them. */
+    public static final String KEY_DHIKR_ALARMS = "dhikr_alarms";
+    public static final int DHIKR_DUROOD_ID = 401;
+    public static final int DHIKR_ISTIGHFAR_ID = 501;
 
     /* Fix #58 (28 Nov 2026): notification-channel schema version.
        THE ONE PLACE that records which channel generation is current —
@@ -83,8 +93,15 @@ public final class AlarmScheduler {
        muted in system Settings is only reset on a version bump —
        the same tradeoff every previous v-bump made, and the app's
        own sound toggle (sound channel vs silent twin) stays the
-       user's control. */
-    public static final int CHANNEL_VERSION = 7;
+       user's control.
+       Fix #63 (29 Nov 2026): 7 → 8. On Build 34 the durood/istighfar
+       reminders arrive on screen with NO sound — the alarms fire and
+       the notifications post, so the fault is the channel sound (the
+       v7 migration did not heal the dhikr channels on his phone, for
+       reasons the app cannot observe from code). A version bump
+       deletes + recreates every sounding channel once more, with its
+       sound, on the next app open. */
+    public static final int CHANNEL_VERSION = 8;
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -97,7 +114,9 @@ public final class AlarmScheduler {
         azan-v2-silent and the dhikr -silent twins. Fix #62: the
         "prayer-reminder" channel is RETIRED — it stays in this list
         ONLY so the v7 migration deletes it; it is no longer created
-        below, so no alarm can ever play the tune again. */
+        below, so no alarm can ever play the tune again. Fix #63: v8
+        re-heals the dhikr channels (Build 34's reminders arrived
+        silent) — see the CHANNEL_VERSION note above. */
     private static final String[] SOUNDING_CHANNEL_IDS = {
         "preazan-v2", "preazan-fajr", "preazan-dhuhr", "preazan-asr",
         "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -278,8 +297,145 @@ public final class AlarmScheduler {
         i.putExtra("speak", alarm.optBoolean("speak", false));
         i.putExtra("speakText", alarm.optString("speakText", ""));
         i.putExtra("at", alarm.optLong("at", 0));
+        // Fix #63: dhikr re-arm fields (prayer alarms do not carry them;
+        // the defaults are inert there).
+        i.putExtra("min", alarm.optInt("min", 0));
+        i.putExtra("soundOn", alarm.optBoolean("soundOn", true));
         return PendingIntent.getBroadcast(ctx, alarm.optInt("id", 0), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Fix #63: dhikr alarm storage (mirrors readStored/writeStored,
+        separate key so the prayer sync never touches dhikr alarms). */
+    public static JSONArray readDhikrStored(Context ctx) {
+        try {
+            SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            String raw = prefs.getString(KEY_DHIKR_ALARMS, "[]");
+            return new JSONArray(raw);
+        } catch (Exception e) {
+            return new JSONArray();
+        }
+    }
+
+    public static void writeDhikrStored(Context ctx, JSONArray arr) {
+        try {
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(KEY_DHIKR_ALARMS, arr.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** Arm one rolling dhikr alarm (first fire = now + interval).
+        Returns true when armed (false when exact alarms are not
+        permitted — AlarmScheduler.schedule's own check — or the
+        payload is invalid). */
+    public static boolean armDhikr(Context ctx, String kind, int minutes, boolean soundOn, String title, String body) {
+        try {
+            boolean isIstighfar = "istighfar".equals(kind);
+            int id = isIstighfar ? DHIKR_ISTIGHFAR_ID : DHIKR_DUROOD_ID;
+            int min = Math.max(1, Math.min(60, minutes));
+            JSONObject a = new JSONObject();
+            a.put("id", id);
+            a.put("type", isIstighfar ? "dhikr-istighfar" : "dhikr-durood");
+            a.put("title", title);
+            a.put("body", body);
+            a.put("sound", isIstighfar ? "istighfar" : "durood");
+            a.put("min", min);
+            a.put("soundOn", soundOn);
+            a.put("speak", false);
+            a.put("at", System.currentTimeMillis() + min * 60000L);
+            cancel(ctx, id);
+            if (!schedule(ctx, a)) return false;
+            JSONArray stored = readDhikrStored(ctx);
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject o = stored.getJSONObject(i);
+                if (o.optInt("id", -1) != id) next.put(o);
+            }
+            next.put(a);
+            writeDhikrStored(ctx, next);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Disarm one kind of dhikr reminder (cancel + forget). */
+    public static void disarmDhikr(Context ctx, String kind) {
+        try {
+            int id = "istighfar".equals(kind) ? DHIKR_ISTIGHFAR_ID : DHIKR_DUROOD_ID;
+            cancel(ctx, id);
+            JSONArray stored = readDhikrStored(ctx);
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject o = stored.getJSONObject(i);
+                if (o.optInt("id", -1) != id) next.put(o);
+            }
+            writeDhikrStored(ctx, next);
+        } catch (Exception ignored) {}
+    }
+
+    /** Next fire time (epoch ms, 0 = not armed) for one dhikr kind. */
+    public static long dhikrNext(Context ctx, String kind) {
+        try {
+            int id = "istighfar".equals(kind) ? DHIKR_ISTIGHFAR_ID : DHIKR_DUROOD_ID;
+            JSONArray stored = readDhikrStored(ctx);
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject o = stored.getJSONObject(i);
+                if (o.optInt("id", -1) == id) return o.optLong("at", 0);
+            }
+        } catch (Exception ignored) {}
+        return 0;
+    }
+
+    /** After a dhikr alarm fires, move it forward by its interval
+        (from the ORIGINAL fire time, so a late delivery cannot drift
+        the schedule) and re-arm it. A dhikr alarm no longer in the
+        stored list is a zombie — cancel it and do NOT re-arm it
+        (same Fix #39 rule as the prayer alarms). */
+    public static void rearmDhikrAfterFire(Context ctx, JSONObject alarm) {
+        try {
+            int id = alarm.optInt("id", -1);
+            JSONArray stored = readDhikrStored(ctx);
+            boolean inStored = false;
+            for (int i = 0; i < stored.length(); i++) {
+                if (stored.getJSONObject(i).optInt("id", -1) == id) { inStored = true; break; }
+            }
+            if (!inStored) { cancel(ctx, id); return; }
+            long at = alarm.optLong("at", 0);
+            int min = Math.max(1, Math.min(60, alarm.optInt("min", 30)));
+            if (at <= 0) return;
+            long now = System.currentTimeMillis();
+            while (at <= now) at += min * 60000L;
+            alarm.put("at", at);
+            if (!schedule(ctx, alarm)) return; // exact alarms revoked — leave stored; the next sync re-arms
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject o = stored.getJSONObject(i);
+                if (o.optInt("id", -1) == id) next.put(alarm); else next.put(o);
+            }
+            writeDhikrStored(ctx, next);
+        } catch (Exception ignored) {}
+    }
+
+    /** Re-arm the stored dhikr alarms after a reboot (advancing past
+        times by their interval so they fire at the next correct time). */
+    public static void rearmDhikrOnBoot(Context ctx) {
+        try {
+            JSONArray stored = readDhikrStored(ctx);
+            JSONArray updated = new JSONArray();
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject a = stored.getJSONObject(i);
+                long at = a.optLong("at", 0);
+                if (at <= 0) continue;
+                int min = Math.max(1, Math.min(60, a.optInt("min", 30)));
+                while (at <= now) at += min * 60000L;
+                a.put("at", at);
+                updated.put(a);
+                schedule(ctx, a);
+            }
+            writeDhikrStored(ctx, updated);
+        } catch (Exception ignored) {}
     }
 
     /** Create every notification channel the alarms use (idempotent —
@@ -369,6 +525,17 @@ public final class AlarmScheduler {
             // one, so a stale alarm can never play the tune again.
             createChannel(nm, ctx, "duha-silent", "Duha (silent)", "Duha prayer alarm without sound",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
+            // Fix #63 (29 Nov 2026): the ONE silent visual channel for
+            // prayer + dhikr notifications whose sound now plays as
+            // foreground-service media (the user wants NO permissions,
+            // and a channel sound needs the notification permission).
+            // AlarmReceiver posts the visual here whenever the service
+            // started the clip — so the banner shows (when the system
+            // permission happens to be granted) with no second sound.
+            // No sound, so it stays OUT of SOUNDING_CHANNEL_IDS and the
+            // migration never touches it.
+            createChannel(nm, ctx, "prayer-visual", "নামাজ ও রিমাইন্ডার", "Prayer-time and reminder banners (sound plays as media)",
+                    NotificationManager.IMPORTANCE_HIGH, -1);
             // Fix #18: the old dhikr channels were created WITHOUT a
             // working sound on the user's phone — a notification arrived
             // but no audio played — and Android never updates an

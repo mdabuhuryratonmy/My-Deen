@@ -72,7 +72,15 @@
              aggressive OEMs. Both are NOT exported. -->
         <service android:name=".AzanPlaybackService" android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Fix #63 (29 Nov 2026): the keep-alive runs in its own
+             ":keepalive" process, so swiping My Deen from recents kills
+             the main (UI) process but NOT the service — the dynamic
+             USER_PRESENT receiver registered by the service keeps
+             living, and the unlock durood can still play. The
+             manifest DuroodUnlockReceiver (above) stays as the
+             fallback for when the service is not running at all. -->
         <service android:name=".UnlockKeepAliveService" android:exported="false"
+            android:process=":keepalive"
             android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps My Deen alive so the unlock durood plays when the phone is unlocked and prayer-time alarms keep working." />

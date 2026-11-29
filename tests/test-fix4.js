@@ -103,12 +103,16 @@ globalThis.DUROOD_REMIND_SOUNDS=DUROOD_REMIND_SOUNDS; globalThis.duroodRemindSou
 globalThis.preazanText=preazanText; globalThis.preazanType=preazanType; globalThis.JUMUAH_PREAZAN_TEXT=JUMUAH_PREAZAN_TEXT;
 globalThis.azanSpeakText=azanSpeakText; globalThis.JUMUAH_AZAN_SPEAK_TEXT=JUMUAH_AZAN_SPEAK_TEXT;
 globalThis.villageNameOf=villageNameOf; globalThis.normalizeCityName=normalizeCityName;
-globalThis.permStepsAsked=permStepsAsked; globalThis.permMarkAsked=permMarkAsked; globalThis.permTimeout=permTimeout;
 globalThis.detectLocation=detectLocation; globalThis.locPermStatus=locPermStatus; globalThis.saveSettingsFromUI=saveSettingsFromUI;
-globalThis.runPermChain=runPermChain; globalThis.permRequestStep=permRequestStep; globalThis.permStatus=permStatus; globalThis.resumePermChain=resumePermChain;
-globalThis.maybeAskPermissions=maybeAskPermissions; globalThis.permStepExplain=permStepExplain;
-globalThis.permStatusText=permStatusText; globalThis.refreshPermStatus=refreshPermStatus; globalThis.askPermStep=askPermStep;
-globalThis.__permChainState=()=>({running:permChainRunning, waiting:permChainWaiting, idx:permChainIdx}); // Fix #41 Step 1 hole: the chain flags are let-bindings, invisible to the test scope — read them through this hook
+// Fix #63: the permission chain is gone (its exposures went with it); the
+// developer-diagnostic gating + 12-hour Nafl rendering are exposed instead.
+globalThis.renderDiagVisibility=renderDiagVisibility; globalThis.toggleDevDiag=toggleDevDiag; globalThis.wireAboutDevTap=wireAboutDevTap;
+globalThis.renderNafl=renderNafl; globalThis.updateNaflStrip=updateNaflStrip;
+// (updateThemeBackground is gone — no background photo ships; the user
+// designs the UI himself with ChatGPT, 29 Nov 22:08.)
+// Fix #63: the roadmap helpers are NOT exposed — the roadmap UI is ON HOLD
+// (29 Nov 22:01, user pick pending); the code lives in
+// ~/workspace/my-deen-roadmap-draft/, not in the shipped app.
 globalThis.qiblaBearing=qiblaBearing; globalThis.updateNeedle=updateNeedle;
 globalThis.__setQiblaDeg=v=>{ qiblaDeg=v; }; globalThis.__setHeading=v=>{ heading=v; };
 globalThis.fetchQibla=fetchQibla; globalThis.__getQiblaDeg=()=>qiblaDeg;
@@ -487,8 +491,9 @@ check("forbidden + nafl sections are unwrapped with red title",
   html.includes('id="forbid-section"') && html.includes('forbid-title') && html.includes('id="nafl-section"'));
 check("ring is full-bleed with dark arc + dark text on light skies",
   css.includes("#view-home .ring-hero") && css.includes('.ring-hero[data-sky="day"] .ring-fg'));
-check("prayer rows use 24h ranges + done circles, no old azan lines",
-  src.includes("done-circle") && src.includes('class="p-range"') && !src.includes('class="dotbtn" data-pray') && src.includes("num(timings[pid])"));
+check("Fix #63: prayer rows use 12-hour ranges + done circles, no old azan lines",
+  src.includes("done-circle") && src.includes('class="p-range"') && !src.includes('class="dotbtn" data-pray') &&
+  src.includes("fmtTimeNoSuffix(timings[pid])") && !src.includes("num(timings[pid])"));
 check("Build #19 Fix #1: header is ALWAYS visible now (never hidden on Home — its date is the one date)",
   !src.includes("hdr.style.display") && !src.includes('v === "home" ? "none"'));
 check("renderTracker guards the removed tracker card",
@@ -762,7 +767,7 @@ Object.assign(settings, _savedTz);
     await syncPrayerAlarms(); await refreshAlarmStatus();
     check("Fix #41 Step 2: no Home warning banner ever appears, even when alarms are skipped — the Alarm page points to Settings instead",
       __getAlarmStatus().skipped === 5 && (!els["#alarm-warn"] || els["#alarm-warn"].innerHTML === "") &&
-      els["#alarm-status"].innerHTML.includes("আজানের অ্যালার্ম সেট হয়নি") && els["#alarm-status"].innerHTML.includes("Settings"),
+      els["#alarm-status"].innerHTML.includes("আজানের অ্যালার্ম সেট হয়নি") && !els["#alarm-status"].innerHTML.includes("Settings") && !els["#alarm-status"].innerHTML.includes("সব অনুমতি দিন"),
       els["#alarm-status"].innerHTML.slice(0, 100));
     _mockPA({scheduled:35, skipped:0}, {notificationsGranted:true, exactAlarmGranted:true, alarmsScheduled:35});
     const t19 = new Date(); t19.setHours(17,0,0,0);
@@ -991,9 +996,9 @@ Object.assign(settings, _savedTz);
       !src.includes("openPermOnboard") && !src.includes("ONBOARD_STEPS") && !src.includes("renderOnboard") &&
       !src.includes("skipOnboard") && !_css.includes("perm-dot"),
       "modal removed");
-    check("Fix #32: PERM_STEPS has the same 5 permissions, in order, as a plain list (location first — Fix #41 Step 2)",
-      src.includes('const PERM_STEPS = ["location", "notifications", "exact", "battery", "appsettings"]'),
-      "5 steps");
+    check("Fix #63: PERM_STEPS is gone with the permission chain (his order: no permissions, no permission-asking flow)",
+      !src.includes("PERM_STEPS") && !src.includes("function maybeAskPermissions") && !src.includes("function runPermChain"),
+      "chain gone");
     check("Fix #25: plugin has requestStep with all 4 step branches",
       _pa.includes("public void requestStep") && _pa.includes('"notifications"') &&
       _pa.includes('"exact"') && _pa.includes('"battery"') && _pa.includes('"appsettings"'), "4 branches");
@@ -1005,22 +1010,25 @@ Object.assign(settings, _savedTz);
       _pa.includes('ret.put("batteryExempt"'), "batteryExempt");
     check("Fix #25: manifest declares the battery-optimisation request permission",
       _mf.includes("REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"), "manifest");
-    check("Fix #61 (UPDATED Fix #32): the onboarded gate is gone — every launch runs the chain, which only opens UI for a step that is BOTH ungranted AND never asked (a decline is still never nagged)",
-      src.includes("function maybeAskPermissions(){") && !src.includes("function maybeAskPermissions(){\n  if (settings.onboarded) return;") &&
-      src.includes("setTimeout(()=>runPermChain(), 2500)"), "chain on launch, missing only");
-    check("Fix #32: the chain pauses after a Settings page opens and resumes on foreground return",
-      src.includes("permChainWaiting = true") && src.includes("resumePermChain()") &&
-      src.includes('document.addEventListener("visibilitychange"'), "pause/resume");
-    check("Fix #32: the chain ends by marking onboarded (a decline is never re-asked every launch)",
-      src.includes("function finishPermChain()") && src.includes("settings.onboarded = true; settings.permAsked = true;"),
-      "once only");
-    check("Fix #32: Settings 'সব অনুমতি দিন' button runs the direct chain for what is missing (force re-ask)",
-      src.includes('permBtn.onclick=()=>runPermChain(true)'), "direct re-run");
-    check("Fix #32: onboarded flag defaults to false (new installs get asked once)",
-      src.includes("onboarded:false"), "default false");
-    check("Fix #32: on the web (no plugin) only the standard notification dialog is asked",
-      src.includes('Notification.requestPermission()') && src.includes('exact: true, battery: true, appsettings: true'),
-      "web fallback");
+    // Fix #63 (29 Nov 2026, user order "চাই না তো কোন পারমিশন"): the
+    // whole permission-asking flow is GONE — no first-launch chain, no
+    // Settings grant-all button, no status rows, no per-row ask. Sounds
+    // play without any permission (foreground-service media).
+    check("Fix #63: no permission-asking functions remain in the shipped JS",
+      !src.includes("function maybeAskPermissions") && !src.includes("function runPermChain") &&
+      !src.includes("function permChainFrom") && !src.includes("function resumePermChain") &&
+      !src.includes("function finishPermChain") && !src.includes("function permStatusText") &&
+      !src.includes("function refreshPermStatus") && !src.includes("function askPermStep") &&
+      !src.includes("function permStatus(") && !src.includes("function permRequestStep") &&
+      !src.includes("const PERM_STEPS"), "chain gone");
+    check("Fix #63: init never starts a permission flow and foreground return never resumes one",
+      !src.includes("maybeAskPermissions()") && !src.includes("resumePermChain()") && !src.includes("refreshPermStatus()"),
+      "no call sites");
+    check("Fix #63: the Settings HTML has no grant-all button and no permission-status rows",
+      !html.includes('id="btn-permissions"') && !html.includes('id="perm-status"') &&
+      !html.includes("সব অনুমতি দিন") && !html.includes("চালু করুন"), "HTML clean");
+    check("Fix #63: the plugin accessor permPA() stays (alarm scheduler + native-only rows use it — it asks nothing)",
+      src.includes("function permPA()"), "permPA kept");
 
     // ---- Fix #26: all 5 prayer times 100% correct (JAKIM, Ipoh/Chemor) ----
     // Official JAKIM times (Aladhan API, method 17, school 0) verified live:
@@ -1447,16 +1455,20 @@ Object.assign(settings, _savedTz);
     check("Build #19 Fix #3: per-step asked flags exist in DEFAULTS + are merged on load",
       src.includes("permStepsAsked:{}") && src.includes("settings.permStepsAsked = {...DEFAULTS.permStepsAsked"),
       "asked flags");
-    check("Build #19 Fix #3: a step is marked asked BEFORE its request is awaited (a kill mid-chain never re-opens it)",
-      (() => { const fn = src.slice(src.indexOf("async function permChainFrom"), src.indexOf("function resumePermChain"));
-        return fn.indexOf("permMarkAsked(id)") < fn.indexOf("await permTimeout(permRequestStep(id)") && fn.includes("if (!force && permStepsAsked()[id]) continue"); })(),
-      "mark before await");
-    check("Build #19 Fix #3: the chain has a stall guard (timeout race) and resumes on foreground return",
-      src.includes("function permTimeout(promise, ms)") && src.includes("permTimeout(permRequestStep(id)") && src.includes("resumePermChain()"),
-      "stall guard");
-    check("Build #19 Fix #3: marking a step asked persists immediately",
-      (() => { const before = (settings.permStepsAsked || {}).notifications; permMarkAsked("notifications"); const ok = permStepsAsked().notifications === true && settings.permStepsAsked.notifications === true; if (!before) delete settings.permStepsAsked.notifications; saveSettings(); return ok; })(),
-      "persisted");
+    // Fix #63: the whole permission chain is gone (his order 29 Nov 21:30 —
+    // "চাই না তো কোন পারমিশন"). The mark-before-await / stall-guard /
+    // persist tests below used to cover the chain; they are replaced by
+    // flow-gone assertions. (The dead DEFAULTS keys permStepsAsked etc.
+    // are left in place — harmless, and the "asked flags exist" check
+    // above still passes against them.)
+    check("Fix #63: no permission-chain function remains in the shipped JS (permChainFrom / resumePermChain / permTimeout / permMarkAsked / permRequestStep)",
+      !src.includes("function permChainFrom") && !src.includes("function resumePermChain") && !src.includes("function permTimeout") &&
+      !src.includes("function permMarkAsked") && !src.includes("function permRequestStep") && !src.includes("function permStatusText"),
+      "chain functions gone");
+    check("Fix #63: no chain call site remains (init + foreground return never start a chain)",
+      !src.includes("maybeAskPermissions()") && !src.includes("runPermChain(") && !src.includes("resumePermChain()") &&
+      !src.includes("refreshPermStatus()") && !src.includes("askPermStep("),
+      "no call sites");
 
     // Fix #4: v4 dhikr channels (native is the sole creator) — see also
     // the updated Fix #18 / Fix #33 checks above.
@@ -1842,10 +1854,9 @@ Object.assign(settings, _savedTz);
           !src.includes("alarm-warn-btn") && !src.includes("function requestAllPermissions"), "button gone");
         check("Fix #41 Step 2: the old nag text is gone from the shipped JS",
           !src.includes("অনুমতি দিন, নইলে আজান বাজবে না") && !src.includes("ওপরে অনুমতি দিন"), "nag gone");
-        check("Fix #41 Step 2: location is the FIRST step of the first-run chain",
-          src.includes('const PERM_STEPS = ["location", "notifications", "exact", "battery", "appsettings"]'), "location first");
-        check("Fix #41 Step 2: permStatus reports the location grant and permRequestStep asks it via detectLocation(false)",
-          src.includes("location: locGranted") && src.includes('if (id === "location")') && src.includes("await detectLocation(false)"), "chain wiring");
+        check("Fix #63: the first-run permission chain is gone (no PERM_STEPS, no chain wiring) — location setup still exists on its own screen",
+          !src.includes('const PERM_STEPS') && !src.includes("function maybeAskPermissions") &&
+          src.includes("function detectLocation"), "chain gone, location kept");
         check("Fix #41 Step 2: detectLocation checks the real status first and never prompts from an automatic path",
           src.includes("await locPermStatus()") && src.includes('if (auto && st !== "granted") return false'), "status gate");
         check("Fix #41 Step 2: native exact-alarm opener is guarded and reports honestly",
@@ -1892,35 +1903,15 @@ Object.assign(settings, _savedTz);
         check("Fix #41 Step 2: saving settings with location already set triggers NO permission request (0 GPS calls)",
           _geoCalls.n === 0, "save never asks");
 
-        // ---- first-run chain: all permissions once, then never again ----
-        const _stepCalls = [];
-        globalThis.Capacitor = { Plugins: {
-          Geolocation: {
-            checkPermissions: async()=>({location: _geoStatus}),
-            getCurrentPosition: async()=>{ _geoCalls.n++; return {coords:{latitude:4.72, longitude:101.12, accuracy:10}}; },
-          },
-          PrayerAlarm: {
-            scheduleAlarms: async()=>({scheduled:0, skipped:0}),
-            getStatus: async()=>({notificationsGranted:false, exactAlarmGranted:false, alarmsScheduled:0, batteryExempt:true}),
-            requestStep: async(a)=>{ _stepCalls.push(a.step); return a.step === "exact" ? {opened:false, granted:false} : {opened:true, granted:true}; },
-          },
-          LocalNotifications: { cancel: async()=>({}), requestPermissions: async()=>({display:"granted"}), schedule: async()=>({}) },
-        }};
-        _geoStatus = "prompt"; _geoCalls.n = 0; _stepCalls.length = 0;
-        settings.permStepsAsked = {}; settings.onboarded = false; settings.locPermGranted = false;
-        settings.locManual = false; settings.autoLoc = true;
-        await runPermChain(false);
-        check("Fix #41 Step 2: first run asks location (via GPS, once) + notifications + exact + appsettings (via requestStep, once each)",
-          _geoCalls.n === 1 && ["notifications","exact","appsettings"].every(s=>_stepCalls.filter(x=>x===s).length === 1),
-          "location via GPS x1; " + _stepCalls.join(","));
-        check("Fix #41 Step 2: a failed exact-alarm open toasts the manual Settings path instead of stalling",
-          els["#toast"].textContent.includes("Alarms & reminders"), "manual path");
-        check("Fix #41 Step 2: the first run finishes and marks onboarded (never asks again)",
-          settings.onboarded === true, "onboarded");
-        const _callsAfterFirst = _stepCalls.length;
-        await runPermChain(false);
-        check("Fix #41 Step 2: a second run asks nothing again (ask-once)",
-          _stepCalls.length === _callsAfterFirst && _geoCalls.n === 1, "asked once");
+        // ---- Fix #63: there is NO first-run chain any more. Nothing asks
+        // for a permission on first launch; the location setup lives on
+        // its own screen and only runs when the user opens it. ----
+        check("Fix #63: the first launch starts no permission chain (no runPermChain / maybeAskPermissions anywhere in the shipped JS)",
+          !src.includes("runPermChain") && !src.includes("maybeAskPermissions") && !src.includes("PERM_STEPS"),
+          "no first-run chain");
+        check("Fix #63: the Settings screen has no permission UI at all (no 'সব অনুমতি দিন' button, no permission status rows)",
+          !html.includes("btn-permissions") && !html.includes("perm-status") && !html.includes("সব অনুমতি দিন") && !html.includes("চালু করুন"),
+          "no permission UI");
       } finally {
         Object.assign(settings, _saved42);
         settings.permStepsAsked = _savedAsked42;
@@ -1929,87 +1920,19 @@ Object.assign(settings, _savedTz);
       }
     }
 
-    // ---- Fix #41 Step 1 hole (24 Nov 2026 night): the exact-alarm
-    // step paused the chain whenever the page did NOT open with
-    // granted=false — including when the plugin threw (res null), when
-    // the 30 s stall guard fired ("timeout"), or when the page did not
-    // open but the grant was already true. No return ever comes in
-    // those cases, so the chain stalled silently until the next
-    // foreground event and a tap looked dead. Now the chain pauses
-    // ONLY when a system page actually opened.
+    // ---- Fix #63: the Fix #41 Step 1 hole block is retired with the chain.
+    // It tested the exact-alarm stall/pause behaviour of the first-run
+    // permission chain (permChainFrom / permTimeout / resumePermChain).
+    // The chain is gone (his order 29 Nov 21:30), so there is no stall
+    // to guard and no pause to resume. The exact-alarm opener itself
+    // is still guarded and honest (see the "honest exact" check above),
+    // and the alarms are exact alarms — the foreground-service sound
+    // path does not depend on any permission. ----
     {
-      const _saved41h = {...settings};
-      const _savedAsked41h = {...(settings.permStepsAsked || {})};
-      const _realFetch41h = globalThis.fetch;
-      globalThis.fetch = async()=>{ throw new Error("network down"); };
-      settings.lang = "bn";
-      check("Fix #41 Step 1 hole: permChainFrom pauses ONLY when the exact-alarm page actually opened (res.opened === true)",
-        (() => { const fn = src.slice(src.indexOf("async function permChainFrom"), src.indexOf("function resumePermChain"));
-          return fn.includes('res && res !== "timeout" && res.opened === true') && fn.includes("permChainWaiting = true") &&
-            !fn.includes("res.opened === false && !res.granted"); })(),
-        "pause on open only");
-      // Functional: drive the chain with a stubbed plugin, one exact-step
-      // outcome at a time. Location granted + notifications granted +
-      // battery exempt, so only the exact step is exercised.
-      let _geoStatus41h = "granted";
-      let _exactRes41h = {opened:false, granted:false};
-      let _exactThrow41h = false;
-      const _setup41h = () => {
-        globalThis.Capacitor = { Plugins: {
-          Geolocation: {
-            checkPermissions: async()=>({location: _geoStatus41h}),
-            getCurrentPosition: async()=>({coords:{latitude:4.72, longitude:101.12, accuracy:10}}),
-          },
-          PrayerAlarm: {
-            scheduleAlarms: async()=>({scheduled:0, skipped:0}),
-            getStatus: async()=>({notificationsGranted:true, exactAlarmGranted:false, alarmsScheduled:0, batteryExempt:true}),
-            requestStep: async(a)=>{ if (a.step === "exact"){ if (_exactThrow41h) throw new Error("plugin threw"); return _exactRes41h; } return {opened:true, granted:true}; },
-          },
-          LocalNotifications: { cancel: async()=>({}), requestPermissions: async()=>({display:"granted"}), schedule: async()=>({}) },
-        }};
-        settings.permStepsAsked = {}; settings.onboarded = false; settings.locPermGranted = false;
-        settings.locManual = false; settings.autoLoc = true;
-        els["#toast"].textContent = "";
-      };
-      try {
-        // (1) plugin throws → res null → chain continues, manual path toasted, onboarded.
-        _exactThrow41h = true; _exactRes41h = {opened:false, granted:false}; _setup41h();
-        await runPermChain(false);
-        check("Fix #41 Step 1 hole: plugin throws at the exact step (res null) → chain continues instead of stalling",
-          settings.onboarded === true && __permChainState().waiting === false, "onboarded");
-        check("Fix #41 Step 1 hole: plugin throws at the exact step → manual Settings path toasted once",
-          els["#toast"].textContent.includes("Alarms & reminders"), "manual path");
-        // (2) stall guard fires → res "timeout" → chain continues.
-        _exactThrow41h = false;
-        const _realPermTimeout41h = permTimeout;
-        permTimeout = (p, ms) => ms === 30000 ? Promise.resolve("timeout") : _realPermTimeout41h(p, ms);
-        try {
-          _setup41h();
-          await runPermChain(false);
-          check("Fix #41 Step 1 hole: 30 s stall guard fires at the exact step (res 'timeout') → chain continues instead of stalling",
-            settings.onboarded === true && __permChainState().waiting === false, "onboarded");
-        } finally { permTimeout = _realPermTimeout41h; }
-        // (3) page did not open but already granted → chain continues, NO toast.
-        _setup41h(); _exactRes41h = {opened:false, granted:true};
-        await runPermChain(false);
-        check("Fix #41 Step 1 hole: exact page did not open but grant is already true → chain continues silently (no manual-path toast)",
-          settings.onboarded === true && __permChainState().waiting === false && !els["#toast"].textContent.includes("Alarms & reminders"), "silent continue");
-        // (4) page really opened → chain pauses for the return, then resumes on foreground.
-        _setup41h(); _exactRes41h = {opened:true, granted:false};
-        await runPermChain(false);
-        check("Fix #41 Step 1 hole: exact page really opened → chain pauses and waits for the return (not onboarded yet)",
-          __permChainState().waiting === true && settings.onboarded === false, "paused");
-        resumePermChain();
-        await new Promise(r=>setTimeout(r, 50)); // resumePermChain runs the rest async
-        check("Fix #41 Step 1 hole: foreground return resumes the chain and it finishes (onboarded)",
-          settings.onboarded === true && __permChainState().waiting === false, "resumed");
-      } finally {
-        Object.assign(settings, _saved41h);
-        settings.permStepsAsked = _savedAsked41h;
-        globalThis.fetch = _realFetch41h;
-        if (__permChainState().waiting){ resumePermChain(); await new Promise(r=>setTimeout(r, 50)); }
-        delete globalThis.Capacitor;
-      }
+      check("Fix #63: the exact-alarm stall/pause machinery is gone with the chain (no permTimeout, no resumePermChain, no __permChainState)",
+        !src.includes("function permTimeout") && !src.includes("resumePermChain") && !src.includes("__permChainState") &&
+        !src.includes("async function permChainFrom"),
+        "stall machinery gone");
     }
 
     // ---- Fix #41 Step 3 (24 Nov 2026 night): durood reminder still
@@ -2221,8 +2144,14 @@ Object.assign(settings, _savedTz);
       // Keep-alive service pins: the real unlock-durood fix (settings ruled out).
       check("Fix #42: keep-alive service is a foreground service (START_STICKY) with a persistent notification",
         _javaKeep42.includes("startForeground(NOTIF_ID, n)") && _javaKeep42.includes("START_STICKY") && _javaKeep42.includes("setOngoing(true)"), "keep-alive");
-      check("Fix #42: keep-alive service plays NO audio and registers NO receiver (the manifest receiver stays the only durood player)",
-        !_javaKeep42.includes("MediaPlayer") && !_javaKeep42.includes("registerReceiver") && !_javaKeep42.includes("IntentFilter") && !_javaKeep42.includes("BroadcastReceiver"), "no double durood");
+      // Fix #63 SUPERSEDES the old Fix #42 rule: the keep-alive service
+      // NOW registers DuroodUnlockReceiver dynamically (its own process)
+      // because the manifest receiver never fired on his phone. The
+      // double-play guard moved into DuroodPlayer (cross-process file
+      // lock) — the service itself still plays NO audio.
+      check("Fix #63: keep-alive service registers the receiver dynamically but plays NO audio itself (the file lock in DuroodPlayer is the double-play guard)",
+        _javaKeep42.includes("registerReceiver") && _javaKeep42.includes("ACTION_USER_PRESENT") && !_javaKeep42.includes("MediaPlayer"),
+        "dynamic receiver, no audio");
       check("Fix #42: keep-alive notification is silent (LOW importance, no sound, no vibration)",
         _javaKeep42.includes("IMPORTANCE_LOW") && _javaKeep42.includes("setSound(null, null)") && _javaKeep42.includes("enableVibration(false)"), "silent notification");
       check("Fix #42: keep-alive service starts on app open and on boot, only when the durood toggle is on",
@@ -2460,8 +2389,9 @@ Object.assign(settings, _savedTz);
         _javaUnlock44.includes("DuroodPlayer.playOnce(context)") && !_javaUnlock44.includes("new MediaPlayer") && !_javaUnlock44.includes("import android.media.MediaPlayer"), "auto-play via player");
       check("Fix #44: on unlock the receiver posts the reminder notification (USER_PRESENT → postReminder, after playback)",
         _javaUnlock44.includes("Intent.ACTION_USER_PRESENT") && _javaUnlock44.includes("postReminder(context)"), "unlock notifies");
-      check("Fix #44: the reminder is off when the toggle is off (receiver returns before posting)",
-        _javaUnlock44.includes('if (!prefs.getBoolean(KEY_DUROOD_ON, true)) return;'), "toggle off");
+      check("Fix #63: the reminder is off when the toggle is off (receiver returns before posting — via the service's isDuroodOn, so it is correct in both processes)",
+        _javaUnlock44.includes('if (!UnlockKeepAliveService.isDuroodOn(context)) return;') &&
+        _javaUnlock44.indexOf('if (!UnlockKeepAliveService.isDuroodOn(context)) return;') < _javaUnlock44.indexOf("postReminder("), "toggle off");
       check("Fix #44: the reminder stays in the notification list (setAutoCancel(false)) and is re-posted on every unlock (same id)",
         _javaUnlock44.includes(".setAutoCancel(false)") && _javaUnlock44.includes("REMINDER_NOTIF_ID = 9001"), "stays listed");
       check("Fix #44: the reminder has the ✅ action button (check icon + PLAY_DUROOD action)",
@@ -2568,9 +2498,9 @@ Object.assign(settings, _savedTz);
         _javaPlayer45.indexOf("mp.start()") < _javaPlayer45.indexOf("incrementCount(context)"), "counts on play");
       // (c) toggle off disables auto-play: the receiver returns before
       // any playback when the stored toggle is off.
-      check("Fix #45: toggle off disables auto-play (receiver returns before playing)",
-        _javaUnlock45.includes('if (!prefs.getBoolean(KEY_DUROOD_ON, true)) return;') &&
-        _javaUnlock45.indexOf('if (!prefs.getBoolean(KEY_DUROOD_ON, true)) return;') < _javaUnlock45.indexOf("DuroodPlayer.playOnce(context)"), "toggle gates play");
+      check("Fix #63: toggle off disables auto-play (receiver returns before playing — via the service's isDuroodOn)",
+        _javaUnlock45.includes('if (!UnlockKeepAliveService.isDuroodOn(context)) return;') &&
+        _javaUnlock45.indexOf('if (!UnlockKeepAliveService.isDuroodOn(context)) return;') < _javaUnlock45.indexOf("DuroodPlayer.playOnce(context)"), "toggle gates play");
       // (d) the sound choice is respected: the reminder still posts on
       // the channel of the stored choice — after the durood, so the
       // tone never overlaps it.
@@ -2691,15 +2621,18 @@ Object.assign(settings, _savedTz);
       // Fix #55: the HOME ring is larger (192) — the base .ring-wrap
       // (180) is now only the fasting ring's size.
       const _ringHero47 = _num47(/\.ring-hero \.ring-wrap\{[^}]*width:(\d+)px/);
-      const _brand47 = _num47(/\.brand img\{[^}]*width:(\d+)px/);
+      // Fix #63: the header logo icon is REMOVED (his order 29 Nov 22:01) —
+      // there is no .brand img rule any more, so no brand size to read.
+      const _brand47 = NaN;
       const _bell47 = _num47(/\.icon-btn\{[^}]*width:(\d+)px/);
       const _moon47 = _num47(/\.ring-hero \.ring-moon\{[^}]*font-size:(\d+)px/);
       const _pic47 = _num47(/\.p-ic\{[^}]*font-size:(\d+)px/);
       const _done47 = _num47(/\.done-circle\{[^}]*width:(\d+)px/);
       const _hic47 = _num47(/\.home-nav-btn \.hic\{[^}]*font-size:(\d+)px/);
-      check("Fix #47: Home icons are smaller (base ring 220→180, hero ring 192 — Fix #55, brand 44→36, bell 40→36, moon 34→28, prayer 16→14, done 26→22, nav 16→13)",
-        _ring47===180 && _ringHero47===192 && _brand47===36 && _bell47===36 && _moon47===28 && _pic47===14 && _done47===22 && _hic47===13,
-        `ring ${_ring47}/${_ringHero47}, brand ${_brand47}, bell ${_bell47}, moon ${_moon47}, pic ${_pic47}, done ${_done47}, hic ${_hic47}`);
+      check("Fix #63: Home icons are smaller (base ring 220→180, hero ring 192 — Fix #55, bell 40→36, moon 34→28, prayer 16→14, done 26→22, nav 16→13) and the header logo is GONE",
+        _ring47===180 && _ringHero47===192 && _bell47===36 && _moon47===28 && _pic47===14 && _done47===22 && _hic47===13 &&
+        !_css47.includes(".brand img"),
+        `ring ${_ring47}/${_ringHero47}, bell ${_bell47}, moon ${_moon47}, pic ${_pic47}, done ${_done47}, hic ${_hic47}, no logo`);
       // Text sizes are NOT shrunk.
       check("Fix #47: text sizes unchanged (prayer name 16, range 15, ring count 34 base / 28 hero — Fix #55, ring name 22, nav button 16, dates 13.5)",
         /\.prayer-row \.p-name\{[^}]*font-size:16px/.test(_css47) && /#prayer-list \.p-range\{[^}]*font-size:15px/.test(_css47) &&
@@ -2725,7 +2658,9 @@ Object.assign(settings, _savedTz);
       const _mainPad47 = _num47(/main\{padding:(\d+)px/);
       // Fix #50: the header dates are 3 lines now (Gregorian / Hijri /
       // Bengali, each on its own line) — the old 2-line count is wrong.
-      const _headerH47 = _hdrPad47[0] + _hdrPad47[1] + Math.max(_brand47, 41) + _datesMt47 + Math.ceil(3 * _datesFs47 * _datesLh47);
+      // Fix #63: the header's tallest element is now the text stack
+      // (h1 + tagline ≈ 41px) — the logo icon is gone.
+      const _headerH47 = _hdrPad47[0] + _hdrPad47[1] + 41 + _datesMt47 + Math.ceil(3 * _datesFs47 * _datesLh47);
       const _pillH47 = _pillPad47 * 2 + Math.ceil(13 * 1.2) + 2;
       const _ringH47 = _ringPadT47 + _ringHero47 + _pillsMt47 + _pillH47 + _ringPadB47 + _cardMb47;
       const _prayerH47 = _cardPad47 * 2 + 5 * (_rowPad47 * 2 + _done47) + 4 + _cardMb47;
@@ -3118,8 +3053,8 @@ Object.assign(settings, _savedTz);
       // (same IDs kept, so stored alarms keep working).
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
-      check("Fix #58: CHANNEL_VERSION is recorded in one place (7 — bumped by Fix #62) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 7;") &&
+      check("Fix #58: CHANNEL_VERSION is recorded in one place (8 — bumped by Fix #63) with the bump rule in the comment",
+        _sched58.includes("public static final int CHANNEL_VERSION = 8;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
         _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v7 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
@@ -3173,9 +3108,9 @@ Object.assign(settings, _savedTz);
       const _recv59 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _crypto59 = require("crypto");
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
-      check("Fix #59: the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 7 after the Fix #62 bump",
+      check("Fix #59: the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 8 after the Fix #63 bump",
         _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
-        _sched58.includes("public static final int CHANNEL_VERSION = 7;"), "v7 marker");
+        _sched58.includes("public static final int CHANNEL_VERSION = 8;"), "v8 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #59: the migration list holds the six new per-waqt channels plus the old six (12 sounding)",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -3403,9 +3338,9 @@ Object.assign(settings, _savedTz);
     {
       const _sched = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #62: AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so v7 removes it; CHANNEL_VERSION 7",
+      check("Fix #62: AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so v8 removes it; CHANNEL_VERSION 8",
         !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 7") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
+        _sched.includes("CHANNEL_VERSION = 8") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
     }
     check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
       !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
@@ -3582,8 +3517,8 @@ Object.assign(settings, _savedTz);
       Object.assign(settings, _saved61);
     }
     // (11) Native: a player error is no longer counted as a play; the DND/volume state is readable.
-    check("Fix #61: DuroodPlayer returns false when the player errors (an error no longer counts as 'played')",
-      javaDurood.includes("errored[0] = true") && javaDurood.includes("if (errored[0]) { safeRelease(mp); return false; }") &&
+    check("Fix #61: DuroodPlayer returns false when the player errors (an error no longer counts as 'played') — Fix #63 also releases the play lock on that path",
+      javaDurood.includes("errored[0] = true") && javaDurood.includes("if (errored[0]) { safeRelease(mp); releasePlayLock(); return false; }") &&
       javaDurood.includes("return !errored[0];"), "honest player");
     check("Fix #61: DuroodUnlockPlugin exposes getAudioState (DND filter + stream volumes + notifications + channel version)",
       javaDuroodPlugin.includes("getAudioState") && javaDuroodPlugin.includes("getCurrentInterruptionFilter") &&
@@ -3591,123 +3526,24 @@ Object.assign(settings, _savedTz);
       javaDuroodPlugin.includes('"channel_version"'), "audio state native");
     check("Fix #61: duration comments are the FINAL audio set (durood 3.72 s original, istighfar 1.0 s Helio)",
       javaDurood.includes("3.72 s") && javaSched.includes("durood 3.72 s original clip, istighfar 1.0 s Helio"), "durations final");
-    // (12) Permission chain (user complaint 28 Nov 17:56): first open
-    // did not ask for ALL permissions together — some never asked at
-    // all. Audit: maybeAskPermissions() returned early whenever
-    // settings.onboarded was true, so the chain ran ONCE on the very
-    // first install and never again (a step added later, backed out
-    // of, or revoked since was never re-asked; the only re-ask was the
-    // Settings button). The gate is dropped — the chain itself already
-    // skips granted steps and steps asked before, so a decline is
-    // still never nagged on launch.
-    check("Fix #61: maybeAskPermissions has no onboarded early-return (the gate was the bug)",
-      !src.includes("function maybeAskPermissions(){\n  if (settings.onboarded) return;"), "gate gone");
-    check("Fix #61: one plain-Bengali explanation exists per permission step",
-      ["location", "notifications", "exact", "battery", "appsettings"].every(id=>src.includes(`if (id === "${id}") return Lb(`)), "5 explanations");
-    check("Fix #61: the chain toasts the explanation before each prompt, and a manual-path toast is never overwritten by a later one-liner in the same run",
-      src.includes("if (!_manualToasted) toast(permStepExplain(id));") && src.includes("_manualToasted = true;"), "explained, sticky manual");
-    check("Fix #61: resuming the chain after a Settings page toasts visibly",
-      src.includes('toast(Lb("ফিরে এসেছেন — বাকি অনুমতি চাওয়া হচ্ছে"'), "resume toast");
-    // Behavioural: drive the chain with a stubbed plugin.
-    {
-      const _saved61p = {...settings};
-      const _savedAsked61p = {...(settings.permStepsAsked || {})};
-      let _req61p = [];
-      let _geo61p = "granted";
-      let _st61p = {notificationsGranted:false, exactAlarmGranted:true, alarmsScheduled:0, batteryExempt:true};
-      const _setup61p = () => {
-        globalThis.Capacitor = { Plugins: {
-          Geolocation: {
-            checkPermissions: async()=>({location: _geo61p}),
-            getCurrentPosition: async()=>({coords:{latitude:4.72, longitude:101.12, accuracy:10}}),
-          },
-          PrayerAlarm: {
-            scheduleAlarms: async()=>({scheduled:0, skipped:0}),
-            getStatus: async()=>({..._st61p}),
-            requestStep: async(a)=>{ _req61p.push(a.step); return {opened:false, granted:false}; },
-          },
-          LocalNotifications: { cancel: async()=>({}), requestPermissions: async()=>({display:"granted"}), schedule: async()=>({}) },
-        }};
-        els["#toast"].textContent = "";
-      };
-      try {
-        // (a) onboarded=true, notifications never asked + ungranted →
-        // the chain asks it (the old gate would have asked nothing).
-        _req61p = []; _setup61p();
-        settings.onboarded = true; settings.permStepsAsked = {};
-        settings.locPermGranted = false; settings.locManual = false; settings.autoLoc = true;
-        const _realST61p = globalThis.setTimeout;
-        let _cb61p = null;
-        globalThis.setTimeout = (fn)=>{ _cb61p = fn; return 0; };
-        maybeAskPermissions();
-        globalThis.setTimeout = _realST61p;
-        await _cb61p();
-        check("Fix #61: onboarded=true no longer blocks the chain — a never-asked, ungranted step IS asked",
-          _req61p.includes("notifications"), "asked: " + _req61p.join(","));
-        // (b) the same step asked before + still ungranted → NOT re-asked on launch (no nag).
-        _req61p = []; _setup61p();
-        settings.onboarded = true;
-        settings.permStepsAsked = {location:true, notifications:true, exact:true, battery:true, appsettings:true};
-        await runPermChain(false);
-        check("Fix #61: a step asked before and still ungranted is NOT re-asked by the launch chain (no nag)",
-          !_req61p.includes("notifications") && _req61p.length === 0, "asked: " + _req61p.join(","));
-        // (c) force (the Settings button) DOES re-ask it.
-        _req61p = []; _setup61p();
-        await runPermChain(true);
-        check("Fix #61: force re-asks the missing step (the Settings button path)",
-          _req61p.includes("notifications"), "asked: " + _req61p.join(","));
-      } finally {
-        Object.assign(settings, _saved61p);
-        settings.permStepsAsked = _savedAsked61p;
-        if (__permChainState().waiting){ resumePermChain(); await new Promise(r=>setTimeout(r, 50)); }
-        delete globalThis.Capacitor;
-      }
-    }
-    // (13) Settings permission-status rows (real native state, never hardcoded).
-    {
-      const _all61 = permStatusText({location:true, notifications:true, exact:true, battery:true, appsettings:false});
-      check("Fix #61: all-granted status shows চালু on every row and no re-ask button — except autostart, which is undetectable",
-        _all61.includes("অবস্থান (নামাজের সময়): চালু") && _all61.includes("নোটিফিকেশন: চালু") &&
-        _all61.includes("সঠিক সময়ে অ্যালার্ম: চালু") && _all61.includes("ফোন ঘুমালেও আজান: চালু") &&
-        !_all61.includes("চালু করুন") && _all61.includes("অটোস্টার্ট: নিজে দেখুন") && _all61.includes("সেটিংস খুলুন"), "all on");
-      const _one61 = permStatusText({location:true, notifications:false, exact:true, battery:true, appsettings:false});
-      check("Fix #61: a missing permission shows বন্ধ + a one-tap re-ask button for just that step",
-        _one61.includes("নোটিফিকেশন: বন্ধ") && _one61.includes('data-perm-ask="notifications"') && _one61.includes("চালু করুন"), "one missing");
-      check("Fix #61: the permission-status row exists in the Settings HTML and its buttons have a small style",
-        html.includes('id="perm-status"') && css.includes(".btn.small"), "row + style");
-    }
-    // (14) refreshPermStatus renders + wires the per-item button; askPermStep asks just that step.
-    {
-      const _saved61p = {...settings};
-      let _req61p = [];
-      globalThis.Capacitor = { Plugins: {
-        Geolocation: { checkPermissions: async()=>({location:"granted"}) },
-        PrayerAlarm: {
-          scheduleAlarms: async()=>({scheduled:0, skipped:0}),
-          getStatus: async()=>({notificationsGranted:false, exactAlarmGranted:true, alarmsScheduled:0, batteryExempt:true}),
-          requestStep: async(a)=>{ _req61p.push(a.step); return {opened:false, granted:false}; },
-        },
-        LocalNotifications: { cancel: async()=>({}), schedule: async()=>({}) },
-      }};
-      try {
-        const _btn61p = { _ask: null, onclick: null, getAttribute(k){ return k === "data-perm-ask" ? this._ask : null; } };
-        const _row61p = { innerHTML: "", style: {}, querySelectorAll(){ return _btn61p._ask ? [_btn61p] : []; } };
-        els["#perm-status"] = _row61p;
-        _btn61p._ask = "notifications";
-        await refreshPermStatus();
-        check("Fix #61: refreshPermStatus renders the real status (notifications বন্ধ) into #perm-status",
-          _row61p.innerHTML.includes("নোটিফিকেশন: বন্ধ") && _row61p.style.display === "", "rendered");
-        check("Fix #61: the per-item button is wired to its step",
-          typeof _btn61p.onclick === "function", "wired");
-        _req61p = [];
-        await _btn61p.onclick();
-        check("Fix #61: tapping the row button asks JUST that permission, then refreshes",
-          _req61p.length === 1 && _req61p[0] === "notifications", "asked: " + _req61p.join(","));
-      } finally {
-        Object.assign(settings, _saved61p);
-        delete globalThis.Capacitor;
-      }
-    }
+    // (12) Fix #63 (29 Nov 2026, user order): the permission flow is
+    // REMOVED, not fixed. The chain, the status rows and the per-row
+    // ask are gone; sounds play without any permission. These tests
+    // assert the removal is real and the reminder sections survive it.
+    check("Fix #63: no permission-asking functions remain in the shipped JS (chain, status rows, per-row ask)",
+      !src.includes("function maybeAskPermissions") && !src.includes("function runPermChain") &&
+      !src.includes("function permChainFrom") && !src.includes("function resumePermChain") &&
+      !src.includes("function finishPermChain") && !src.includes("function permStatusText") &&
+      !src.includes("function refreshPermStatus") && !src.includes("function askPermStep") &&
+      !src.includes("function permStatus(") && !src.includes("function permRequestStep"), "flow gone");
+    check("Fix #63: the alarm-status warning states the fact only — it never points at the removed button",
+      src.includes('s.innerHTML = `⚠ ${Lb("আজানের অ্যালার্ম সেট হয়নি"') &&
+      !src.includes("Settings থেকে “সব অনুমতি দিন” চাপুন"), "bare warning");
+    check("Fix #63: the native plugin keeps its permission methods (unreachable from JS — no UI calls them)",
+      javaPlugin.includes("public void requestStep") && javaPlugin.includes("public void getStatus"), "native kept, JS-dead");
+    check("Fix #63: the two reminder sections are PROTECTED — renderReminderSettings + #reminder-settings + sound switches still present",
+      src.includes("function renderReminderSettings") && html.includes('id="reminder-settings"') &&
+      src.includes("duroodRemSound") && src.includes("astaghRemSound"), "reminders kept");
     // ---- Fix #62 (29 Nov 2026, user correction on voice call): the
     // 'নোটিফিকেশন' prayer reminder must SPEAK the waqt name in voice
     // — "অমুক ওয়াক্ত নামাজ শুরু হয়েছে" — never the short tune.
@@ -3774,10 +3610,10 @@ Object.assign(settings, _savedTz);
       const _av62 = { textContent: "" };
       els["#about-version"] = _av62;
       renderAboutVersion();
-      check("Fix #62: Settings → About shows the installed build (Build ৩৪)",
-        _av62.textContent === "সংস্করণ: Build ৩৪", _av62.textContent);
-      check("Fix #62: the build number is one constant (APP_BUILD_NUMBER = 34)",
-        APP_BUILD_NUMBER === 34, "build 34");
+      check("Fix #62: Settings → About shows the installed build (Build ৩৫)",
+        _av62.textContent === "সংস্করণ: Build ৩৫", _av62.textContent);
+      check("Fix #62: the build number is one constant (APP_BUILD_NUMBER = 35)",
+        APP_BUILD_NUMBER === 35, "build 35");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3814,6 +3650,128 @@ Object.assign(settings, _savedTz);
       try { previewAlarmSound("notification"); clearPreviewTimer61(); } catch(e){ _threw62 = e; }
       check("Fix #62: the notification ▶ still plays with a pauseless ayah element (stopAyahAudio guard)",
         !_threw62 && _nv62._playCalls === 1, _threw62 ? String(_threw62) : "played");
+    }
+    // ---- Fix #63 (29 Nov 2026) ----
+    // NOTE: the roadmap home UI is ON HOLD (29 Nov 22:01 — the user picks
+    // the design first). Its code lives in ~/workspace/my-deen-roadmap-draft/
+    // and is NOT in the shipped app, so there are no roadmap tests here.
+    // This block covers the functional items that DO ship in Build 35.
+    // (1) 12-hour times (his screenshot: যোহর ১:০৪, not ১৩:০৪).
+    {
+      check("Fix #63: fmtTimeNoSuffix is 12-hour — 13:04→১:০৪, 16:27→৪:২৭, 19:00→৭:০০, 20:40→৮:৪০, 05:54→৫:৫৪",
+        fmtTimeNoSuffix("13:04")==="১:০৪" && fmtTimeNoSuffix("16:27")==="৪:২৭" && fmtTimeNoSuffix("19:00")==="৭:০০" &&
+        fmtTimeNoSuffix("20:40")==="৮:৪০" && fmtTimeNoSuffix("05:54")==="৫:৫৪", "12h");
+      check("Fix #63: no 24-hour clock formatter remains in the shipped JS (fmt24 is gone)",
+        !src.includes("function fmt24") && !src.includes("fmt24("), "fmt24 gone");
+      __setTimings({Fajr:"05:54", Sunrise:"07:08", Dhuhr:"13:04", Asr:"16:27", Maghrib:"19:00", Isha:"20:40", Sunset:"19:00", Imsak:"05:44", Firstthird:"23:00", Lastthird:"02:30"});
+      document.body = {dataset:{}};
+      renderPrayers();
+      const _list63 = els["#prayer-list"].innerHTML;
+      check("Fix #63: the prayer list shows 12-hour ranges (১:০৪ - ৪:২৭, ৪:২৭ - ৭:০০, ৭:০০ - ৮:৪০) and no 24-hour times",
+        _list63.includes("১:০৪ - ৪:২৭") && _list63.includes("৪:২৭ - ৭:০০") && _list63.includes("৭:০০ - ৮:৪০") &&
+        !_list63.includes("১৩:০৪") && !_list63.includes("১৬:২৭") && !_list63.includes("১৯:০০") && !_list63.includes("২০:৪০"), "list 12h");
+      check("Fix #63: the list still has 5 tappable rows (detail) + 5 tracker buttons (pray)",
+        (_list63.match(/data-detail="/g) || []).length === 5 && (_list63.match(/data-pray="/g) || []).length === 5, "5+5");
+      // Nafl card rows + sehri/iftar strip are 12-hour too (force a rebuild
+      // by changing the city key, then restore it).
+      const _savedCity63 = settings.city; settings.city = "__fix63__";
+      try {
+        renderNafl();
+        const _nafl63 = els["#nafl-rows"].innerHTML;
+        check("Fix #63: the Nafl card shows 12-hour times (zawal ১:০৪, awwabin …৮:৪০) and no 24-hour times",
+          _nafl63.includes("১:০৪") && _nafl63.includes("৮:৪০") && !_nafl63.includes("১৩:০৪") && !_nafl63.includes("২০:৪০"), "nafl 12h");
+        check("Fix #63: the sehri/iftar strip is 12-hour (sehri ৫:৫৪, iftar ৭:০০)",
+          els["#nafl-sehri"].textContent === "৫:৫৪" && els["#nafl-iftar"].textContent === "৭:০০", "strip 12h");
+      } finally { settings.city = _savedCity63; }
+    }
+    // (2) Font infra: build:www copies the bundled fonts + the background
+    // images into www/ (the chosen font's woff2 arrive via the browser).
+    {
+      const _pkg63 = fs.readFileSync("/home/hatch/workspace/deen-day/package.json", "utf8");
+      check("Fix #63: build:www copies fonts/*.woff2 to www/fonts/ and img/*.webp to www/img/",
+        _pkg63.includes("cp fonts/*.woff2 www/fonts/") && _pkg63.includes("cp img/*.webp www/img/") && _pkg63.includes("mkdir -p www/data www/icons www/audio www/assets www/fonts www/img"), "build copies");
+      check("Fix #63: the 4 Hind Siliguri woff2 are staged in fonts/ (bundled once his pick is named)",
+        ["hind-siliguri-bengali-400.woff2","hind-siliguri-bengali-500.woff2","hind-siliguri-bengali-600.woff2","hind-siliguri-bengali-700.woff2"]
+          .every(f=>fs.existsSync("/home/hatch/workspace/deen-day/fonts/"+f)), "woff2 staged");
+      check("Fix #63: no @font-face points at the Google Fonts CDN (offline-first — the link stays only as a fallback until the chosen font ships)",
+        !css.includes("@font-face") || css.includes("url(fonts/"), "no CDN font-face");
+    }
+    // (3) Unlock delivery: keep-alive in its own process, dynamic receiver,
+    // manifest fallback, double-play file lock, swipe-away restart.
+    {
+      const _mf63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/AndroidManifest.xml", "utf8");
+      const _svc63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/UnlockKeepAliveService.java", "utf8");
+      const _recv63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
+      const _ply63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
+      check("Fix #63: the keep-alive service runs in its own process (:keepalive) so swiping the app does not kill it",
+        _mf63.includes('android:process=":keepalive"') && _mf63.includes("UnlockKeepAliveService"), "separate process");
+      check("Fix #63: the manifest receiver stays as a fallback (exported, USER_PRESENT)",
+        _mf63.includes("DuroodUnlockReceiver") && _mf63.includes("USER_PRESENT"), "fallback receiver");
+      check("Fix #63: the service registers the receiver DYNAMICALLY (registerReceiver + ACTION_USER_PRESENT + RECEIVER_NOT_EXPORTED) and unregisters in onDestroy",
+        _svc63.includes("registerReceiver") && _svc63.includes("ACTION_USER_PRESENT") && _svc63.includes("RECEIVER_NOT_EXPORTED") &&
+        _svc63.includes("unregisterReceiver"), "dynamic receiver");
+      check("Fix #63: the receiver reads the toggle through the service (isDuroodOn) so the separate process never reads a stale pref",
+        _recv63.includes("isDuroodOn") && _svc63.includes("isDuroodOn"), "toggle via service");
+      check("Fix #63: DuroodPlayer takes an exclusive cross-process file lock (tryLock) so one unlock can never play twice",
+        _ply63.includes("tryLock") && _ply63.includes("durood-play.lock"), "play lock");
+      check("Fix #63: the Fix #62 swipe-away restart is kept (onTaskRemoved)",
+        _svc63.includes("onTaskRemoved"), "restart kept");
+    }
+    // (4) Diagnostic writings are hidden in normal Settings (5-tap affordance).
+    {
+      check("Fix #63: the three diagnostic elements are display:none by default in the Settings HTML (style inside the same tag as the id)",
+        /id="detail-sound-explain"[^>]*style="display:none"/.test(html) && /id="audio-diag"[^>]*style="display:none"/.test(html) &&
+        /id="audio-state"[^>]*style="display:none"/.test(html), "hidden by default");
+      renderDiagVisibility();
+      check("Fix #63: renderDiagVisibility keeps the diagnostic hidden in normal mode",
+        els["#detail-sound-explain"].style.display === "none" && els["#audio-diag"].style.display === "none" &&
+        els["#audio-state"].style.display === "none", "hidden");
+      toggleDevDiag(); // 5th tap equivalent: flips it on
+      check("Fix #63: the developer affordance shows the diagnostic (and only the affordance does)",
+        els["#detail-sound-explain"].style.display === "" && els["#audio-diag"].style.display === "" &&
+        els["#audio-state"].style.display === "", "shown via affordance");
+      toggleDevDiag(); // restore: hidden again
+      check("Fix #63: the affordance toggles it back off",
+        els["#detail-sound-explain"].style.display === "none", "hidden again");
+      check("Fix #63: the About version line is wired to the affordance (fillSettings → wireAboutDevTap)",
+        src.includes("function wireAboutDevTap") && src.includes("wireAboutDevTap()") && html.includes('id="about-version"'), "5-tap wiring");
+    }
+    // (5) Sounds without permissions: dhikr + pre-azan via the foreground service.
+    {
+      const _sched63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
+      const _recv63b = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
+      const _az63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
+      const _snd63 = _sched63.slice(_sched63.indexOf("SOUNDING_CHANNEL_IDS"), _sched63.indexOf("};", _sched63.indexOf("SOUNDING_CHANNEL_IDS")));
+      check("Fix #63: CHANNEL_VERSION is 8 (v8 re-creates every sounding channel once more on next open)",
+        _sched63.includes("public static final int CHANNEL_VERSION = 8;"), "v8");
+      check("Fix #63: the dhikr alarms are native exact alarms now (arm/disarm/rearm + their own storage, not the prayer list)",
+        _sched63.includes("armDhikr") && _sched63.includes("disarmDhikr") && _sched63.includes("rearmDhikrAfterFire") &&
+        _sched63.includes("rearmDhikrOnBoot") && _sched63.includes('KEY_DHIKR_ALARMS'), "native dhikr");
+      check("Fix #63: the silent visual channel exists and is NEVER in the sounding list (migration never touches it)",
+        _sched63.includes('"prayer-visual"') && !_snd63.includes('"prayer-visual"'), "visual channel");
+      check("Fix #63: the receiver plays dhikr + pre-azan clips through the foreground service (startClipService) with the visual on the silent channel",
+        _recv63b.includes("startClipService") && _recv63b.includes("clipForPreazan") && _recv63b.includes("dhikr-durood") &&
+        _recv63b.includes("dhikr-istighfar") && _recv63b.includes("prayer-visual"), "FGS routing");
+      check("Fix #63: the playback service plays any clip by name (clip extra + clipResId), not only the azan",
+        _az63.includes("clipResId") && _az63.includes('"clip"'), "generic clip");
+      check("Fix #63: the JS dhikr scheduler is native-first (PA.setDhikrReminders, stale LN ids cancelled) with the LN 24+24 as a web-only fallback",
+        src.includes("PA.setDhikrReminders") && src.includes("native-fgs") && src.includes("setDhikrReminders"), "native-first JS");
+    }
+    // (6) Glass header + no logo + NO theme (design on hold).
+    {
+      check("Fix #63: the header is glass — transparent, no panel, no radius, no shadow (readability is the text-shadow)",
+        css.includes("header{\n  background:transparent; border-radius:0; box-shadow:none;") &&
+        css.includes("header .brand h1, header .brand small, header .dates, header .greet") &&
+        css.includes("text-shadow:0 1px 4px rgba(0,0,0,.75)"), "glass header");
+      check("Fix #63: the header logo icon is REMOVED — only the 'My Deen' name text stays (bell stays)",
+        !html.includes("my-deen-logo") && html.includes('id="btn-notif"') && html.includes("<h1>My Deen</h1>"), "no logo, bell kept");
+      check("Fix #63: NO background theme ships — the body background is the original dark gradient and the ring hero keeps its own sky gradients (the user's ChatGPT design decides the scene)",
+        css.includes("body{background:linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)") &&
+        css.includes('.ring-hero[data-sky="dawn"]{background:linear-gradient(180deg,#2b3a67') &&
+        !css.includes("backdrop-filter:blur(8px)") && !css.includes("data-bg") && !src.includes("updateThemeBackground"), "no theme ships");
+      check("Fix #63: NO background photo ships — the design is on hold (the user designs it himself with ChatGPT, 29 Nov 22:08); no scene/bg photo in img/ or the CSS/JS",
+        !fs.existsSync("/home/hatch/workspace/deen-day/img/bg-dawn.webp") && !fs.existsSync("/home/hatch/workspace/deen-day/img/bg-night.webp") &&
+        !css.includes("bg-dawn") && !css.includes("bg-night") && !css.includes("scene-") && !src.includes("dataset.bg") && !src.includes("data-bg"), "no photo ships");
     }
   } finally {
     console.log(`\n${pass} passed, ${fail} failed`);

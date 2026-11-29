@@ -142,6 +142,57 @@ public class PrayerAlarmPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    /**
+     * Fix #63: arm/disarm the dhikr reminders as NATIVE exact alarms
+     * (AlarmScheduler.armDhikr / disarmDhikr) — one rolling alarm per
+     * kind, whose fire plays the clip as foreground-service media
+     * (AlarmReceiver). The user wants NO permissions, and the old LN
+     * schedule (24 slots on the dhikr channels) needs the notification
+     * permission to sound. The JS calls this instead of LN.schedule
+     * for dhikr whenever the plugin exists (Android); the web build
+     * has no plugin and keeps the LN schedule. Resolves
+     * {duroodArmed, duroodNext, astaghArmed, astaghNext} (next = epoch
+     * ms of the next fire, 0 = not armed). "Armed" is false when exact
+     * alarms are not permitted (Android 12+) — the JS diagnostic
+     * shows that, and never asks for the permission.
+     */
+    @PluginMethod
+    public void setDhikrReminders(PluginCall call) {
+        Context ctx = getContext();
+        boolean dOn = call.getBoolean("duroodOn", false);
+        int dMin = call.getInt("duroodMin", 30);
+        boolean dSound = call.getBoolean("duroodSound", true);
+        String dTitle = call.getString("duroodTitle", "My Deen");
+        String dBody = call.getString("duroodBody", "");
+        boolean aOn = call.getBoolean("astaghOn", false);
+        int aMin = call.getInt("astaghMin", 30);
+        boolean aSound = call.getBoolean("astaghSound", true);
+        String aTitle = call.getString("astaghTitle", "My Deen");
+        String aBody = call.getString("astaghBody", "");
+        boolean dArmed = false, aArmed = false;
+        long dNext = 0, aNext = 0;
+        try {
+            if (dOn) {
+                dArmed = AlarmScheduler.armDhikr(ctx, "durood", dMin, dSound, dTitle, dBody);
+                dNext = AlarmScheduler.dhikrNext(ctx, "durood");
+            } else {
+                AlarmScheduler.disarmDhikr(ctx, "durood");
+            }
+            if (aOn) {
+                aArmed = AlarmScheduler.armDhikr(ctx, "istighfar", aMin, aSound, aTitle, aBody);
+                aNext = AlarmScheduler.dhikrNext(ctx, "istighfar");
+            } else {
+                AlarmScheduler.disarmDhikr(ctx, "istighfar");
+            }
+        } catch (Exception ignored) {}
+        JSObject ret = new JSObject();
+        ret.put("duroodArmed", dArmed);
+        ret.put("duroodNext", dNext);
+        ret.put("astaghArmed", aArmed);
+        ret.put("astaghNext", aNext);
+        call.resolve(ret);
+    }
+
     @PluginMethod
     public void getStatus(PluginCall call) {
         JSObject ret = new JSObject();
