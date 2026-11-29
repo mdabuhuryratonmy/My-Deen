@@ -33,10 +33,18 @@ public final class AlarmScheduler {
        changes (the next audio change bumps this number, nothing else).
        Fix #59 (28 Nov 2026): bumped 5 → 6 — the six per-waqt pre-azan
        channels are new, and the dhikr channels' sounds changed to the
-       Helio clips (durood 1.5 s, istighfar 0.8 s). The v5 migration
+       new clips (durood 3.72 s original clip, istighfar 1.0 s Helio).
+       The v5 migration
        already ran on his phone for Build 30, so v6 re-runs and
        recreates the new per-waqt channels plus the dhikr channels
        with the new sounds.
+       Fix #62 (29 Nov 2026): bumped 6 → 7 — the "prayer-reminder"
+       channel is RETIRED (a Notification prayer now speaks on its
+       waqt's per-waqt channel instead of the tune), so the v7
+       migration deletes it and it is never recreated. The bump also
+       heals any stale silent channel on his phone (he reports
+       notifications still silent on Build 33) by deleting +
+       recreating every sounding channel once more.
 
        Why a version gate instead of yet another fresh channel ID
        (the v2 → v3 → v4 pattern): Android never updates an existing
@@ -76,7 +84,7 @@ public final class AlarmScheduler {
        the same tradeoff every previous v-bump made, and the app's
        own sound toggle (sound channel vs silent twin) stays the
        user's control. */
-    public static final int CHANNEL_VERSION = 6;
+    public static final int CHANNEL_VERSION = 7;
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -86,7 +94,10 @@ public final class AlarmScheduler {
         new Helio clips); preazan-v2 stays for stale alarms. Fix #60:
         "prayer-reminder" joins it (reminder tone for a Notification-only
         prayer); "duha-silent" carries no sound, so it stays out — like
-        azan-v2-silent and the dhikr -silent twins. */
+        azan-v2-silent and the dhikr -silent twins. Fix #62: the
+        "prayer-reminder" channel is RETIRED — it stays in this list
+        ONLY so the v7 migration deletes it; it is no longer created
+        below, so no alarm can ever play the tune again. */
     private static final String[] SOUNDING_CHANNEL_IDS = {
         "preazan-v2", "preazan-fajr", "preazan-dhuhr", "preazan-asr",
         "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -350,8 +361,12 @@ public final class AlarmScheduler {
             // "duha-silent" (the old duha channel always played the
             // reminder tone, so silent Duha still rang). New channel ids
             // have no stale state, so no version bump is needed.
-            createChannel(nm, ctx, "prayer-reminder", "Prayer reminders", "Prayer time alerts with reminder sound",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder);
+            // Fix #62 (29 Nov 2026, user correction): "prayer-reminder"
+            // is RETIRED — a Notification prayer now speaks on its
+            // waqt's per-waqt channel (voice clip), never the tune.
+            // The channel is NOT created any more; the v7 migration
+            // (SOUNDING_CHANNEL_IDS still lists it) deletes the old
+            // one, so a stale alarm can never play the tune again.
             createChannel(nm, ctx, "duha-silent", "Duha (silent)", "Duha prayer alarm without sound",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
             // Fix #18: the old dhikr channels were created WITHOUT a

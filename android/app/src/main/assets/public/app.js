@@ -3113,7 +3113,13 @@ function playAyah(nInSurah){
   audio.play().catch(()=>toast(Lb("অডিও চালু হয়নি — ইন্টারনেট দেখুন", "Audio failed — check internet")));
   audio.onended = ()=>{ if ($("#btn-autoplay").dataset.on==="1"){ const next = currentAyahs.find(x=>x.numberInSurah===nInSurah+1); if (next) playAyah(next.numberInSurah); else stopAyahAudio(); } };
 }
-function stopAyahAudio(){ const a=$("#audio-ayah"); a.pause(); a.removeAttribute("src"); playingAyah=null;
+function stopAyahAudio(){ const a=$("#audio-ayah");
+  /* Fix #62 (audit 3a): the preview chain's first call was unguarded —
+     a.pause() throws when the element is missing, killing the whole
+     ▶ tap before any preview starts. On the phone the element exists,
+     so this is latent there — but a preview must never die on one
+     missing element. Guard it like the rest of the Fix #61 path. */
+  if (a){ if (typeof a.pause === "function") a.pause(); if (typeof a.removeAttribute === "function") a.removeAttribute("src"); } playingAyah=null;
   $$(".ayah.playing").forEach(el=>el.classList.remove("playing")); }
 
 /* ---------------- Tasbih ---------------- */
@@ -4206,23 +4212,51 @@ function detailSoundExplain(sounds){
   // notification shows the waqt name (the combination the user asked for).
   if (ss.includes("azan") && ss.includes("notification")) return Lb("ওয়াক্তের সময় আজান বাজবে, আর নোটিফিকেশনে ওয়াক্তের নাম দেখাবে।", "The azan will play at prayer time, and the notification shows the prayer name.");
   if (ss.includes("azan")) return Lb("ওয়াক্তের সময় আজান বাজবে।", "The azan will play at prayer time.");
-  /* Fix #60: an explicit Notification choice (no azan) plays the
-     reminder tone, NOT the azan — the old default branch claimed the
-     azan here, which was the lie the audit found. The untouched
-     default (only "name") still plays the azan, as always. */
-  if (ss.some(s=>s!=="name")) return Lb("ওয়াক্তের সময় রিমাইন্ডার টোন বাজবে, আজান বাজবে না।", "The reminder tone will play at prayer time, not the azan.");
+  /* Fix #62 (29 Nov 2026, user correction on voice call): an explicit
+     Notification choice (no azan) now SPEAKS the waqt name in the
+     per-waqt voice clip — "অমুক ওয়াক্ত নামাজ শুরু হয়েছে" — never
+     the short tune. The old text below claimed the reminder tone,
+     which was the lie the user caught: he never wanted the tune. */
+  if (ss.some(s=>s!=="name")) return Lb("ওয়াক্তের সময় ওয়াক্তের নাম বলে জানানো হবে (কণ্ঠে), আজান বাজবে না।", "The prayer name will be announced in voice at prayer time, not the azan.");
   return Lb("ওয়াক্তের সময় আজান বাজবে, আর নোটিফিকেশনে ওয়াক্তের নাম দেখাবে।", "The azan will play at prayer time, and the notification shows the prayer name.");
 }
 function previewAlarmSound(sound){
   stopAyahAudio();
   if (sound==="silent") return;
   if (sound==="beep" || sound==="ring"){ beepPreview(sound==="ring"); return; }
-  /* Fix #61: the notification ▶ plays the reminder tone (reminder.mp3 —
-     a short tune, NO words), the same tone a notification-only prayer
-     plays at prayer time (see detailSoundExplain). The azan ▶ plays the
-     azan file. Both go through the defensive helper + the diagnostic. */
-  if (sound==="notification"){ playPreviewAudio("notification"); return; }
+  /* Fix #62: the notification ▶ plays the WAQT'S OWN voice clip
+     (playNotifVoice — the same announcement the prayer-time alarm
+     speaks), never the tune. The detail page knows the prayer
+     (detailId); Friday Dhuhr plays the Jumu'ah clip. A non-waqt page
+     (Duha — no voice clip exists) keeps the honest tune preview. */
+  if (sound==="notification"){
+    if (detailId && PRAYER_IDS.includes(detailId)){ playNotifVoice(detailId, locNow(), "preview"); return; }
+    playPreviewAudio("tune"); return;
+  }
   if (sound==="azan"){ playPreviewAudio("azan"); return; }
+}
+/* Fix #62: the notification voice — the waqt's own bundled Helio clip
+   (reminder_<waqt>.mp3) speaks the Fix #8 sentence "[Waqt] নামাজের
+   সময় হয়েছে, মিসওয়াক ও অজু করে নামাজের প্রস্তুতি নিন" (Friday
+   Dhuhr: the Jumu'ah clip) — the waqt name spoken before prayer,
+   exactly what the user asked for on the 29 Nov voice call. The file
+   name is the preazan channel with the prefix swapped (preazan-fajr
+   → reminder_fajr, preazan-jumuah → reminder_jumuah). No new audio:
+   the six clips are already bundled (www/audio/ + res/raw/). */
+function notifVoiceFile(id, locDate){
+  return preazanType(id, locDate).replace("preazan-", "reminder_") + ".mp3";
+}
+function playNotifVoice(id, locDate, context){
+  const a = document.getElementById("audio-notifvoice");
+  if (!a) return false;
+  /* Fix #60's rule: only assign .src when it actually changes —
+     re-assigning discards the preloaded buffer. */
+  const wanted = "audio/" + notifVoiceFile(id, locDate);
+  if (a.getAttribute("src") !== wanted) a.src = wanted;
+  /* A ▶ tap goes through playPreviewAudio (tap-again pauses, the other
+     preview stops); a prayer-time play goes straight to the guard. */
+  if (context === "preview") return playPreviewAudio("notification");
+  return playPreviewEl(a, "notification", context);
 }
 /* Fix #61 (28 Nov 2026): audio diagnostic + defensive preview.
    Build 32 on the phone: the azan ▶ preview did NOTHING for 53 s —
@@ -4248,10 +4282,14 @@ let previewAudioBound = false;
    watchdog and the media-event handler — the web reminder audios
    (durood/istighfar) go through the same guarded play path. */
 function previewElId(sound){
-  return sound === "azan" ? "audio-azan" : sound === "durood" ? "audio-durood" : sound === "istighfar" ? "audio-istighfar" : "audio-reminder";
+  /* Fix #62: "notification" IS the voice now — the waqt's clip on the
+     dedicated #audio-notifvoice element. The short tune survives only
+     as "tune" (a non-waqt preview, e.g. Duha, which has no voice clip)
+     on the old #audio-reminder element. */
+  return sound === "azan" ? "audio-azan" : sound === "durood" ? "audio-durood" : sound === "istighfar" ? "audio-istighfar" : sound === "tune" ? "audio-reminder" : "audio-notifvoice";
 }
 function previewSoundLabel(sound){
-  return sound === "azan" ? Lb("আজান", "Azan") : sound === "durood" ? Lb("দরুদ", "Durood") : sound === "istighfar" ? Lb("ইস্তিগফার", "Istighfar") : Lb("নোটিফিকেশন", "Notification");
+  return sound === "azan" ? Lb("আজান", "Azan") : sound === "durood" ? Lb("দরুদ", "Durood") : sound === "istighfar" ? Lb("ইস্তিগফার", "Istighfar") : sound === "tune" ? Lb("নোটিফিকেশন টিউন", "Notification tune") : Lb("নোটিফিকেশন", "Notification");
 }
 const AUDIO_DIAG = { attempts: [] }; // last 4 {at, sound, note}
 /* Fix #61: dhikr reminder schedule state — what scheduleNativeDhikr
@@ -4294,7 +4332,12 @@ function audioDiagText(){
   const lines = [];
   lines.push(Lb("অডিও পরীক্ষা", "Audio check"));
   lines.push(Lb("আজান: ", "Azan: ") + audioStateWord(document.getElementById("audio-azan")));
-  lines.push(Lb("নোটিফিকেশন: ", "Notification: ") + audioStateWord(document.getElementById("audio-reminder")));
+  /* Fix #62: the notification line reports the VOICE element (the
+     waqt clip the notification actually speaks) + which clip is
+     loaded — the tune element no longer is the notification sound. */
+  const _nv = document.getElementById("audio-notifvoice");
+  const _nvClip = (_nv && typeof _nv.getAttribute === "function" && _nv.getAttribute("src")) || "";
+  lines.push(Lb("নোটিফিকেশন: ", "Notification: ") + audioStateWord(_nv) + (_nvClip ? " · " + _nvClip.split("/").pop() : ""));
   lines.push(Lb("সার্ভিস ওয়ার্কার: ", "Service worker: ") + swStatusWord());
   /* Fix #61: what the app itself managed to arm — a reminder that was
      never scheduled and one that was scheduled but plays silently look
@@ -4324,7 +4367,11 @@ function logAudioEvent(sound, note){
 function setPreviewBtn(sound, playing){
   if (playing) previewPlayingSound = sound;
   else if (previewPlayingSound === sound) previewPlayingSound = null;
-  const b = document.querySelector('#detail-sounds [data-preview="' + sound + '"]');
+  /* Fix #62: the tune preview ("tune") rides on the notification
+     row's ▶ button (data-preview="notification") — there is no
+     separate tune row. */
+  const btnKey = sound === "tune" ? "notification" : sound;
+  const b = document.querySelector('#detail-sounds [data-preview="' + btnKey + '"]');
   if (b){
     b.textContent = playing ? "⏸" : "▶";
     if (b.classList && typeof b.classList.toggle === "function") b.classList.toggle("playing", !!playing);
@@ -4377,7 +4424,7 @@ function playPreviewEl(a, sound, context){
     logAudioEvent(sound, Lb("play() ব্যর্থ: ", "play() failed: ") + (err && err.name ? err.name : "ত্রুটি"));
   });
   logAudioEvent(sound, context === "azan-time" ? Lb("ওয়াক্তের সময় আজান বাজানোর চেষ্টা", "Trying the azan at prayer time") :
-    context === "reminder-time" ? Lb("ওয়াক্তের সময় রিমাইন্ডার টোন বাজানোর চেষ্টা", "Trying the reminder tone at prayer time") :
+    context === "reminder-time" ? Lb("ওয়াক্তের সময় ওয়াক্তের নাম বলার চেষ্টা", "Trying the waqt announcement at prayer time") :
     context === "durood-reminder" ? Lb("দরুদ রিমাইন্ডার বাজানোর চেষ্টা", "Trying the durood reminder") :
     context === "istighfar-reminder" ? Lb("ইস্তিগফার রিমাইন্ডার বাজানোর চেষ্টা", "Trying the istighfar reminder") :
     Lb("ট্যাপ হয়েছে — লোড হচ্ছে…", "Tapped — loading…"));
@@ -4393,12 +4440,18 @@ function playPreviewAudio(sound){
     logAudioEvent(sound, Lb("থামানো হয়েছে", "Paused"));
     return true;
   }
-  /* Stop the other preview first — two previews must never overlap. */
-  const other = document.getElementById(sound === "azan" ? "audio-reminder" : "audio-azan");
-  if (other && other !== a && other.paused === false && typeof other.pause === "function"){
-    try { other.pause(); } catch(e){}
-    setPreviewBtn(sound === "azan" ? "notification" : "azan", false);
-  }
+  /* Stop the other previews first — two previews must never overlap. */
+  ["audio-azan", "audio-notifvoice", "audio-reminder"].forEach(id=>{
+    if (id === previewElId(sound)) return;
+    const o = document.getElementById(id);
+    if (o && o !== a && o.paused === false && typeof o.pause === "function"){
+      try { o.pause(); } catch(e){}
+    }
+  });
+  /* Clear the counterpart button states (the tune shares the
+     notification row's button — see setPreviewBtn). */
+  if (sound === "azan"){ setPreviewBtn("notification", false); if (previewPlayingSound === "tune") previewPlayingSound = null; }
+  else setPreviewBtn("azan", false);
   return playPreviewEl(a, sound, "preview");
 }
 function onPreviewMediaEvent(sound, type){
@@ -4427,7 +4480,7 @@ function bindPreviewAudioEvents(){
   /* Fix #61: the web reminder audios too — their playing/ended events
      mark the watchdog attempt as played, so a 3.72 s durood that
      finishes before the 5 s watchdog is not misreported as "stuck". */
-  [["azan","audio-azan"],["notification","audio-reminder"],["durood","audio-durood"],["istighfar","audio-istighfar"]].forEach(function(pair){
+  [["azan","audio-azan"],["notification","audio-notifvoice"],["tune","audio-reminder"],["durood","audio-durood"],["istighfar","audio-istighfar"]].forEach(function(pair){
     const sound = pair[0], id = pair[1];
     const a = document.getElementById(id);
     if (!a || typeof a.addEventListener !== "function") return;
@@ -4648,6 +4701,11 @@ function duroodUnlockStatusText(st){
   ];
   if (st.keepAliveRunning !== undefined) lines.push(`${Lb("অ্যাপ চালু রাখা: ", "Keep-alive: ")}${onOff(st.keepAliveRunning)}`);
   lines.push(`${Lb("শেষবার আনলক-দরুদ বেজেছে: ", "Last unlock durood played: ")}${fmtTs(st.lastUnlockPlay)}`);
+  /* Fix #62: the play counts — a rising "today" count after an unlock
+     proves the receiver fired and the player started, no screenshot
+     needed. Counted only when playback actually starts. */
+  if (typeof st.countToday === "number" || typeof st.countTotal === "number")
+    lines.push(`${Lb("আজকের দরুদ: ", "Durood today: ")}${bnNum(st.countToday || 0)} • ${Lb("মোট: ", "Total: ")}${bnNum(st.countTotal || 0)}`);
   if (st.lastUnlockAttempt && (!st.lastUnlockPlay || st.lastUnlockAttempt > st.lastUnlockPlay))
     lines.push(`${Lb("শেষ চেষ্টা: ", "Last attempt: ")}${fmtTs(st.lastUnlockAttempt)} — ${Lb("বাজেনি", "did not play")}`);
   return lines.join("<br>");
@@ -4682,8 +4740,13 @@ function audioStateText(st){
     : st.dnd === "none" ? Lb("চালু (সব বন্ধ)", "On (all blocked)")
     : st.dnd === "alarms" ? Lb("চালু (শুধু অ্যালার্ম)", "On (alarms only)")
     : Lb("জানা যায়নি", "Unknown");
+  const ringerWord = st.ringerMode === "normal" ? Lb("সাধারণ", "Normal")
+    : st.ringerMode === "vibrate" ? Lb("ভাইব্রেট", "Vibrate")
+    : st.ringerMode === "silent" ? Lb("নীরব", "Silent")
+    : Lb("জানা যায়নি", "Unknown");
   const lines = [
     `${Lb("ডু নট ডিস্টার্ব: ", "Do Not Disturb: ")}${dndWord}`,
+    `${Lb("ফোনের মোড: ", "Phone mode: ")}${ringerWord}`, // Fix #62: silent/vibrate silences the unlock durood even with DND off
     `${Lb("নোটিফিকেশন ভলিউম: ", "Notification volume: ")}${vol(st.notifVolume, st.notifMax)}`,
     `${Lb("মিডিয়া ভলিউম: ", "Media volume: ")}${vol(st.mediaVolume, st.mediaMax)}`,
     `${Lb("নোটিফিকেশন চালু: ", "Notifications on: ")}${typeof st.notificationsEnabled === "boolean" ? onOff(st.notificationsEnabled) : Lb("জানা যায়নি", "Unknown")}`,
@@ -5082,15 +5145,11 @@ function playAzan(){
     new Notification("My Deen — " + (pname(nm.id)), {body: Lb("নামাজের সময় হয়েছে", "It is time for prayer"), icon:"icons/icon-192.png"});
   }
 }
-/* Fix #60: foreground backstop for a reminder-tone prayer — the same
-   #audio-reminder element the ▶ preview uses. */
-function playReminderTone(){
-  const a = $("#audio-reminder");
-  if (!a) return;
-  /* Fix #61: same defensive play as the preview (metadata-aware seek,
-     poisoned-element reset, rejection logged in the diagnostic). */
-  playPreviewEl(a, "notification", "reminder-time");
-}
+/* Fix #62: playReminderTone() is gone — the foreground backstop for a
+   notification prayer is playNotifVoice() (the waqt's voice clip),
+   called from checkAzan above. The tune element #audio-reminder
+   survives only as the "tune" preview for a non-waqt page (Duha),
+   reached through playPreviewAudio("tune"). */
 /* Fix #40: is the native exact alarm armed right now? When it is, the
    native AlarmReceiver posts the notification, plays the azan and speaks
    the announcement — the foreground tick must stay quiet, or the same
@@ -5116,11 +5175,12 @@ function checkAzan(){
          নামাজের প্রস্তুতি নিন" — with the Bengali voice.
          Fix #60: the tick honours the sound choice, like the scheduler
          — azan selections play the azan + speak; an explicit reminder
-         choice plays the reminder tone as its backstop (the native alarm
-         / LN fallback posts the tone when the app is closed); silent
-         plays nothing. Before this the tick played the azan for every
-         non-silent prayer, so a notification-only prayer still rang the
-         azan whenever the app was open. */
+         choice speaks the waqt name (Fix #62: the voice clip, never
+         the tune — the native alarm / LN fallback posts the same voice
+         when the app is closed); silent plays nothing. Before this the
+         tick played the azan for every non-silent prayer, so a
+         notification-only prayer still rang the azan whenever the app
+         was open. */
       const snd = soundFor(p);
       if (!nativeAzanArmed() && snd==="azan"){
         playAzan();
@@ -5128,7 +5188,7 @@ function checkAzan(){
            (azanSpeakText judges the location day, like preazanText). */
         speakText(azanSpeakText(p, now), "bn-BD");
       } else if (!nativeAzanArmed() && snd==="reminder"){
-        playReminderTone();
+        playNotifVoice(p, now, "reminder-time");
       }
       toast(`🕌 ${Lb("নামাজের সময় হয়েছে", "Time for prayer")} — ${p}`);
     }
@@ -5356,8 +5416,22 @@ function buildPrayerAlarmList(){
        prayer-reminder channel (reminder tone), "none" posts silently.
        Before this every non-silent selection became type azan-v2, so
        the picker rows were decoration — the azan played no matter what
-       was picked. The announcement is spoken only with the azan. */
-    const azanEntry = { id: AZAN_IDS[i], at, type: snd==="azan" ? "azan-v2" : snd==="reminder" ? "prayer-reminder" : "azan-v2-silent", title: "My Deen — " + name,
+       was picked. The announcement is spoken only with the azan.
+       Fix #62 (29 Nov 2026, user correction on voice call): the
+       "reminder" type is NO LONGER "prayer-reminder" — the tune was
+       never what he wanted. It is the waqt's own per-waqt channel
+       (preazanType — Friday Dhuhr on preazan-jumuah), whose sound IS
+       the bundled voice clip speaking "[Waqt] নামাজের সময় হয়েছে…".
+       The native AlarmReceiver posts on the type as the channel, so
+       the voice speaks at prayer time; the LN fallback uses the same
+       channelId. The `sound` field stays "reminder" (the stored sound
+       choice) — nothing on the native side picks a channel from it,
+       and the LN plugin's per-notification sound is ignored on
+       Android 8+ when a channelId is set (its own comment says the
+       sound belongs to the channel). The pre-azan T-5/T-2 entries
+       already use this channel — the prayer-time notification now
+       speaks a third time, at the prayer time itself, as he asked. */
+    const azanEntry = { id: AZAN_IDS[i], at, type: snd==="azan" ? "azan-v2" : snd==="reminder" ? preazanType(id, locNow(at)) : "azan-v2-silent", title: "My Deen — " + name,
       body: Lb("মিসওয়াক ও অজু করে নামাজের জন্য প্রস্তুত হোন", "Use miswak and perform wudu to prepare for prayer"),
       sound: snd, prayerId: id, speak: snd==="azan" };
     /* Fix #49: Friday Dhuhr speaks the Jumu'ah sentence — azanSpeakText
@@ -5537,9 +5611,12 @@ async function scheduleNativeAzan(){
     await LN.createChannel({ id: "iftar", name: "Iftar", description: "Iftar alarm", importance: 4, vibration: true });
     await LN.createChannel({ id: "forbidden", name: "Forbidden times", description: "Forbidden prayer time alerts", importance: 4, vibration: true });
     await LN.createChannel({ id: "duha", name: "Duha", description: "Duha prayer alarm", sound: "reminder.mp3", importance: 4, vibration: true });
-    // Fix #60: channels for the honest sound picker — a Notification-only
-    // prayer posts here (reminder tone), a silent Duha posts silently.
-    await LN.createChannel({ id: "prayer-reminder", name: "Prayer reminders", description: "Prayer time alerts with reminder sound", sound: "reminder.mp3", importance: 5, vibration: true });
+    // Fix #60: channels for the honest sound picker — a silent Duha
+    // posts silently. Fix #62: the "prayer-reminder" LN channel is
+    // RETIRED with the native one — a notification prayer now posts on
+    // its waqt's per-waqt channel (voice clip), so no entry carries
+    // that type any more; an orphaned channel would only ever play the
+    // wrong tune. duha-silent stays (a silent Duha posts there).
     await LN.createChannel({ id: "duha-silent", name: "Duha (silent)", description: "Duha prayer alarm without sound", importance: 4, vibration: true });
     const soundFile = s => s==="azan" ? "azan.mp3" : s==="durood" ? "durood.mp3" : s==="istighfar" ? "istighfar.mp3" : s==="reminder" ? "reminder.mp3" : undefined;
     /* Fix #40: NO repeats here. The LN plugin repeats an `at` anchor
@@ -6170,7 +6247,18 @@ function applyLang(){
   renderDates(); renderPrayers(); renderTracker(); renderDuaCats(); renderDuas(); renderLearn();
   renderNotifFeed(); renderGreet(); renderHomeLocation(); renderReminderSettings();
 }
+/* Fix #62 (29 Nov 2026): the installed build, shown in Settings →
+   About so the build on the phone is provable (Build 32 vs 33 were
+   indistinguishable — the About screen had no version at all, and the
+   user could not tell which build was installed). Bump on every
+   build; renderAboutVersion runs in fillSettings (Settings shown). */
+const APP_BUILD_NUMBER = 34;
+function renderAboutVersion(){
+  const el = document.getElementById("about-version");
+  if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
+}
 function fillSettings(){
+  renderAboutVersion(); // Fix #62: the installed build, provable on the phone
   const du = $("#set-durood"); if (du) du.checked = !!settings.duroodOnUnlock;
   /* Fix #42 (27 Nov 2026): brand-neutral app-settings button under the
      durood toggle — replaces the Fix #41 Xiaomi autostart button.

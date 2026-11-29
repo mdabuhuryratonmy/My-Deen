@@ -454,6 +454,8 @@
       <div class="card">
         <h3 data-i18n="aboutTitle">অ্যাপ সম্পর্কে</h3>
         <p class="muted" data-i18n="aboutLine2">আপনাদের দ্বীনি পালনের সহায়তায় ছোট একটু প্রচেষ্টা।</p>
+        <!-- Fix #62: the installed build number (filled by renderAboutVersion) — so the build on the phone is provable. -->
+        <p class="muted small" id="about-version"></p>
         <div class="row wrap">
           <button class="btn ghost" id="btn-privacy" data-i18n="privacyBtn">গোপনীয়তা নীতি</button>
         </div>
@@ -484,6 +486,11 @@
 <audio id="audio-durood" preload="none" src="audio/durood.mp3"></audio>
 <audio id="audio-istighfar" preload="none" src="audio/istighfar.mp3"></audio>
 <audio id="audio-reminder" preload="auto" src="audio/reminder.mp3"></audio>
+<!-- Fix #62: the notification voice — the waqt's own clip
+     (reminder_<waqt>.mp3), src set on demand by playNotifVoice(); the
+     notification ▶ preview and the foreground prayer-time backstop play
+     through this element, never the tune above. -->
+<audio id="audio-notifvoice" preload="none"></audio>
 <div id="lang-first" style="position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:99;padding:20px">
   <div class="card" style="max-width:420px;width:100%;max-height:86vh;overflow:auto">
     <h2 data-i18n="langFirstTitle">Choose your language</h2>

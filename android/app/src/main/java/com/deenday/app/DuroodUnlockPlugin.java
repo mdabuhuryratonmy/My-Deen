@@ -81,6 +81,13 @@ public class DuroodUnlockPlugin extends Plugin {
         r.put("keepAliveRunning", isKeepAliveRunning(ctx));
         r.put("lastUnlockPlay", DuroodUnlockReceiver.getLastUnlockPlay(ctx));
         r.put("lastUnlockAttempt", DuroodUnlockReceiver.getLastUnlockAttempt(ctx));
+        /* Fix #62: the play counts — counted only when playback actually
+           starts (Fix #45). Shown in Settings so the user can SEE the
+           unlock durood working without sending a screenshot: a rising
+           "today" count after an unlock proves the receiver fired and
+           the player started. */
+        r.put("countTotal", DuroodUnlockReceiver.getTotalCount(ctx));
+        r.put("countToday", DuroodUnlockReceiver.getTodayCount(ctx));
         call.resolve(r);
     }
 
@@ -92,6 +99,11 @@ public class DuroodUnlockPlugin extends Plugin {
      *    (DuroodPlayer) AND notification-channel sounds — it is the
      *    prime suspect when every native sound is dead at once while
      *    the code is unchanged (Build 29 played, Build 32 silent).
+     *  - ringerMode (Fix #62): "normal" / "vibrate" / "silent" /
+     *    "unknown". A phone on silent/vibrate silences USAGE_NOTIFICATION
+     *    playback even with DND off and volumes up — the one phone-state
+     *    value the Fix #61 diagnostic could not show, and a real suspect
+     *    for the unlock durood being silent while the test button plays.
      *  - notifVolume/notifMax, mediaVolume/mediaMax: the two volume
      *    knobs that decide whether anything is audible at all.
      *  - notificationsEnabled: false means no notification can even
@@ -138,13 +150,22 @@ public class DuroodUnlockPlugin extends Plugin {
                 r.put("notifMax", am.getStreamMaxVolume(AudioManager.STREAM_NOTIFICATION));
                 r.put("mediaVolume", am.getStreamVolume(AudioManager.STREAM_MUSIC));
                 r.put("mediaMax", am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                /* Fix #62: ringer mode — "normal" / "vibrate" / "silent" /
+                   "unknown". Silent/vibrate silences USAGE_NOTIFICATION
+                   playback (the unlock durood) even with DND off. */
+                int rm = am.getRingerMode();
+                r.put("ringerMode", rm == AudioManager.RINGER_MODE_NORMAL ? "normal"
+                        : rm == AudioManager.RINGER_MODE_VIBRATE ? "vibrate"
+                        : rm == AudioManager.RINGER_MODE_SILENT ? "silent" : "unknown");
             } else {
                 r.put("notifVolume", -1); r.put("notifMax", -1);
                 r.put("mediaVolume", -1); r.put("mediaMax", -1);
+                r.put("ringerMode", "unknown");
             }
         } catch (Exception ignored) {
             r.put("notifVolume", -1); r.put("notifMax", -1);
             r.put("mediaVolume", -1); r.put("mediaMax", -1);
+            r.put("ringerMode", "unknown");
         }
         try {
             int v = ctx.getSharedPreferences("mydeen", Context.MODE_PRIVATE).getInt("channel_version", 0);

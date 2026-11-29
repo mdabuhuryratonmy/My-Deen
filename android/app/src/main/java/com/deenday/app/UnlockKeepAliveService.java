@@ -112,6 +112,25 @@ public class UnlockKeepAliveService extends Service {
         return START_STICKY;
     }
 
+    /* Fix #62 (29 Nov 2026): the user confirmed on a clean install of
+       Build 33 that the unlock durood does NOT play. The receiver →
+       toggle → player path is correctly wired (manifest, receiver,
+       DuroodPlayer all verified), so the failure is the keep-alive
+       dying: on Realme/ColorOS, swiping the app from recents kills
+       the process AND this foreground service, and START_STICKY alone
+       does not reliably restart it — after that the app is dead and
+       USER_PRESENT is never delivered. onTaskRemoved is the one
+       code-level hook that runs while the process is still alive at
+       swipe-away time, so restart the service here, best-effort.
+       It is guarded: on Android 12+ a background FGS start can be
+       refused, in which case nothing happens and the next app open
+       restarts the service from MainActivity as before. */
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        try { start(this); } catch (Exception ignored) {}
+        super.onTaskRemoved(rootIntent);
+    }
+
     private static void ensureChannel(Context ctx) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         try {

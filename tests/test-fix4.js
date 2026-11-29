@@ -49,7 +49,7 @@ globalThis.__setDuaCat=v=>{ duaCat=v; };
 globalThis.banglaDate=banglaDate; globalThis.renderDates=renderDates;
 globalThis.checkAzan=checkAzan; globalThis.__getRungToday=()=>rungToday;
 globalThis.playAzan=playAzan; globalThis.ADHANS=ADHANS; globalThis.soundFor=soundFor;
-globalThis.playReminderTone=playReminderTone; globalThis.hijriMonthBn=hijriMonthBn;
+globalThis.notifVoiceFile=notifVoiceFile; globalThis.playNotifVoice=playNotifVoice; globalThis.APP_BUILD_NUMBER=APP_BUILD_NUMBER; globalThis.renderAboutVersion=renderAboutVersion; globalThis.hijriMonthBn=hijriMonthBn;
 globalThis.hijriMonthLabel=hijriMonthLabel; globalThis.hijriFromGregorian=hijriFromGregorian;
 globalThis.renderDetailPage=renderDetailPage;
 globalThis.applyLang=applyLang; globalThis.openSurah=openSurah;
@@ -569,8 +569,10 @@ check("name + azan plays the azan sound (on the azan channel)",
   azanSoundList.find(a=>a.type==="azan-v2" && a.prayerId==="Fajr").sound==="azan");
 settings.alarmSound.Fajr = ["name","notification"];
 const notifSoundList = buildPrayerAlarmList();
-check("name + notification plays the reminder tone on its own prayer-reminder channel (Fix #60: was azan-v2 with sound reminder — the picker lied)",
-  notifSoundList.find(a=>a.type==="prayer-reminder" && a.prayerId==="Fajr").sound==="reminder" &&
+check("name + notification speaks the waqt name on its own preazan-<waqt> channel (Fix #62: was prayer-reminder with the tune — the user never wanted the tune)",
+  notifSoundList.find(a=>a.type==="preazan-fajr" && a.prayerId==="Fajr" && a.id===AZAN_IDS[0]).sound==="reminder" &&
+  notifSoundList.find(a=>a.type==="preazan-fajr" && a.prayerId==="Fajr" && a.id===AZAN_IDS[0]).speak===false &&
+  !notifSoundList.some(a=>a.type==="prayer-reminder") &&
   !notifSoundList.some(a=>a.type==="azan-v2" && a.prayerId==="Fajr"));
 settings.alarmSound.Fajr = ["silent"];
 const silentSoundList = buildPrayerAlarmList();
@@ -1702,7 +1704,7 @@ Object.assign(settings, _savedTz);
         check("Fix #40: a silent prayer stays silent in the foreground tick too (no audio, no speech)",
           _spoken40.length===0 && _played40===false, "silent foreground");
         delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance;
-      } finally {
+  } finally {
         Object.assign(settings, _saved40);
         settings.tzName = _tz40; globalThis.Date = _RealDate40;
         delete globalThis.Capacitor;
@@ -2988,6 +2990,9 @@ Object.assign(settings, _savedTz);
     // were replaced by the Helio clips (durood 1.5 s; istighfar the
     // SHORT form 1.0 s, slower + louder — final decision 28 Nov
     // 12:55; the full-form 6.7 s clip was dropped).
+    // Fix #61 (28 Nov 2026): the Helio SHORT durood is GONE — the user
+    // kept the ORIGINAL Build 26 durood (3.72 s, the full form he
+    // loves, user-confirmed); only istighfar stays the short Helio form.
     // Same 24 kHz mono 64 kbps format; silence trimmed at both ends.
     // The wait is dynamic (DuroodPlayer blocks on MediaPlayer
     // completion, 10 s cap), so no timing constant changes — only the
@@ -3000,7 +3005,8 @@ Object.assign(settings, _savedTz);
       const _d48 = "/home/hatch/workspace/deen-day/audio/durood.mp3";
       const _i48 = "/home/hatch/workspace/deen-day/audio/istighfar.mp3";
       const _dd48 = _durFn48(_d48), _di48 = _durFn48(_i48);
-      check("Fix #48: new durood clip is the short form (~1.5 s Helio, was 2.68 s Pradeep)", _dd48 > 1.0 && _dd48 < 2.0, `${_dd48} s`);
+      // Fix #61: the Helio short durood was dropped — the user kept the ORIGINAL (3.72 s, Build 26 file, user-confirmed).
+      check("Fix #61: durood clip is the ORIGINAL (3.72 s, the full form — the Helio short form was dropped)", _dd48 > 3.0 && _dd48 < 4.5, `${_dd48} s`);
       check("Fix #48: new istighfar clip is the short form (~1.0 s Helio, final — slower + louder)", _di48 > 0.5 && _di48 < 1.5, `${_di48} s`);
       const _same48 = (a, b) => fs.readFileSync(a).equals(fs.readFileSync(b));
       check("Fix #48: all 4 durood.mp3 copies byte-identical",
@@ -3112,10 +3118,10 @@ Object.assign(settings, _savedTz);
       // (same IDs kept, so stored alarms keep working).
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
-      check("Fix #58: CHANNEL_VERSION is recorded in one place (6 — bumped by Fix #59) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 6;") &&
+      check("Fix #58: CHANNEL_VERSION is recorded in one place (7 — bumped by Fix #62) with the bump rule in the comment",
+        _sched58.includes("public static final int CHANNEL_VERSION = 7;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
-        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v6 marker");
+        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v7 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #58: the migration list holds exactly the six sounding channels (preazan-v2, duha, dhikr v4 pair, unlock reminder pair)",
         _arr58.includes('"preazan-v2"') && _arr58.includes('"duha"') &&
@@ -3167,9 +3173,9 @@ Object.assign(settings, _savedTz);
       const _recv59 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _crypto59 = require("crypto");
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
-      check("Fix #59: CHANNEL_VERSION bumped 5 → 6 with the Fix #59 note in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 6;") &&
-        _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6"), "v6 marker");
+      check("Fix #59: the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 7 after the Fix #62 bump",
+        _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
+        _sched58.includes("public static final int CHANNEL_VERSION = 7;"), "v7 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #59: the migration list holds the six new per-waqt channels plus the old six (12 sounding)",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -3202,10 +3208,10 @@ Object.assign(settings, _savedTz);
       check("Fix #59: istighfar.b64 decodes to the final short-form Helio clip (md5 331cdfba…, slower + louder)",
         _md559("/home/hatch/workspace/deen-day/audio/istighfar.mp3") === "331cdfba89c988b84e2f9f90a7072d64" &&
         Buffer.from(fs.readFileSync("/home/hatch/workspace/deen-day/assets/istighfar.b64", "utf8").trim(), "base64").equals(fs.readFileSync("/home/hatch/workspace/deen-day/audio/istighfar.mp3")), "final short istighfar");
-      check("Fix #59: durood is the Helio clip in all 4 local copies (md5 5f0e80c2…)",
-        _md559("/home/hatch/workspace/deen-day/audio/durood.mp3") === "5f0e80c2d735926904e835df0b12cfdd" &&
+      check("Fix #61: durood is the ORIGINAL clip in all 4 local copies (md5 7397dc42…, Build 26 file — the Helio clip was dropped)",
+        _md559("/home/hatch/workspace/deen-day/audio/durood.mp3") === "7397dc4205f0d2a2f9ed9c8ebba8dda8" &&
         ["www/audio/durood.mp3", "android/app/src/main/res/raw/durood.mp3", "android/app/src/main/assets/public/audio/durood.mp3"].every(p =>
-          _md559("/home/hatch/workspace/deen-day/" + p) === "5f0e80c2d735926904e835df0b12cfdd"), "Helio durood");
+          _md559("/home/hatch/workspace/deen-day/" + p) === "7397dc4205f0d2a2f9ed9c8ebba8dda8"), "original durood");
       check("Fix #59: the six reminder clips exist in all 4 copies, byte-identical, right md5s and durations",
         [["fajr", "4c718c698915f37d83f9ff292753b788", 6.0, 7.5], ["dhuhr", "dbdd3c2390ae20ba4e2b31ea564ceb61", 4.5, 6.0],
          ["asr", "b3dceea14908655b720af057e115ba97", 6.0, 7.5], ["maghrib", "a0547e01296c862dd22d2ac783985dd3", 5.0, 6.5],
@@ -3283,10 +3289,12 @@ Object.assign(settings, _savedTz);
     settings.alarmSound = {Fajr:["name","notification"], Dhuhr:["name"], Asr:["name"], Maghrib:["name"], Isha:["name"], Duha:["name","notification"], Tahajjud:["name"], ForbMorning:["name"], ForbNoon:["name"], ForbEvening:["name"], Sehri:["name"], Iftar:["name"]};
     {
       const _al = buildPrayerAlarmList();
-      const _fajr = _al.find(a=>a.prayerId==="Fajr" && a.type!=="preazan" && !a.type.startsWith("preazan"));
+      const _fajr = _al.find(a=>a.id===AZAN_IDS[0]); // the prayer-time entry (pre-azan T-5/T-2 share the type but have pre-azan ids)
       const _duha = _al.find(a=>a.prayerId==="Duha");
-      check("Fix #60: Fajr notification-only → type prayer-reminder, sound reminder (was azan-v2: the picker lied)",
-        _fajr && _fajr.type==="prayer-reminder" && _fajr.sound==="reminder" && _fajr.speak===false, "fajr reminder");
+      check("Fix #62: Fajr notification-only → type preazan-fajr, sound reminder, speak false (was prayer-reminder with the tune)",
+        _fajr && _fajr.type==="preazan-fajr" && _fajr.sound==="reminder" && _fajr.speak===false, "fajr voice");
+      check("Fix #62: no entry anywhere in the list uses the retired prayer-reminder type",
+        !_al.some(a=>a.type==="prayer-reminder"), "no tune channel");
       check("Fix #60: Duha notification-only → type duha (was duha with the reminder tone fixed on)",
         _duha && _duha.type==="duha", "duha reminder");
       const _tah = _al.find(a=>a.type==="tahajjud");
@@ -3311,8 +3319,8 @@ Object.assign(settings, _savedTz);
         _fajr && _fajr.type==="azan-v2" && _duha && _duha.type==="azan-v2", "azan types");
     }
     // (g) Explainer for notification-only + picker hidden for note-only alarms.
-    check("Fix #60: the explainer for notification-only says the reminder tone plays, not the azan",
-      detailSoundExplain(["name","notification"]) === "ওয়াক্তের সময় রিমাইন্ডার টোন বাজবে, আজান বাজবে না।", "explainer reminder");
+    check("Fix #62: the explainer for notification-only says the waqt name is spoken in voice, not the azan, never a tone",
+      detailSoundExplain(["name","notification"]) === "ওয়াক্তের সময় ওয়াক্তের নাম বলে জানানো হবে (কণ্ঠে), আজান বাজবে না।", "explainer voice");
     openPrayerDetail("Tahajjud");
     check("Fix #60: Tahajjud detail hides the sound picker and says honestly that only a notification comes",
       els["#detail-sounds"].style.display==="none" &&
@@ -3395,12 +3403,12 @@ Object.assign(settings, _savedTz);
     {
       const _sched = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #60: AlarmScheduler creates the prayer-reminder + duha-silent channels; prayer-reminder sounds, duha-silent does not (CHANNEL_VERSION stays 6)",
-        _sched.includes('"prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 6") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
+      check("Fix #62: AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so v7 removes it; CHANNEL_VERSION 7",
+        !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
+        _sched.includes("CHANNEL_VERSION = 7") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
     }
-    check("Fix #60: the LN fallback creates the prayer-reminder + duha-silent channels too",
-      src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
+    check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
+      !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
     // (p) 'সাহরি' is gone everywhere; 'সেহরি' is the one spelling.
     check("Fix #60: 'সাহরি' appears nowhere in the shipped JS/HTML any more",
       !src.includes("সাহরি") && !html.includes("সাহরি"), "সেহরি only");
@@ -3498,20 +3506,25 @@ Object.assign(settings, _savedTz);
     {
       const _az61 = fakeMedia61("audio/azan.mp3"); _az61.readyState = 4; _az61.networkState = 2; _az61.duration = 200.5; _az61.currentTime = 10; _az61.paused = true;
       _az61.buffered = { length: 1, end(i){ return 200.5; } };
-      const _rm61 = fakeMedia61("audio/reminder.mp3"); _rm61.readyState = 1; _rm61.networkState = 1; _rm61.duration = 2.2; _rm61.currentTime = 0;
-      els["#audio-azan"] = _az61; els["#audio-reminder"] = _rm61;
+      // Fix #62: the notification line now reports the VOICE element
+      // (#audio-notifvoice) + the loaded clip name — the tune element
+      // is no longer the notification sound.
+      const _nv62 = fakeMedia61("audio/reminder_fajr.mp3"); _nv62.readyState = 1; _nv62.networkState = 1; _nv62.duration = 6.7; _nv62.currentTime = 0;
+      els["#audio-azan"] = _az61; els["#audio-notifvoice"] = _nv62;
       const _t61 = audioDiagText();
       check("Fix #61: the diagnostic shows readyState + networkState + error + time/duration + buffered + paused for BOTH elements",
         _t61.includes("আজান: ") && _t61.includes("তৈরি") && _t61.includes("নেট: লোড হচ্ছে") && _t61.includes("ত্রুটি নেই") &&
         _t61.includes("0:10/3:20") && _t61.includes("বাফার: 3:20") && _t61.includes("থেমে আছে") &&
-        _t61.includes("নোটিফিকেশন: ") && _t61.includes("মেটাডেটা") && _t61.includes("নেট: আইডল"),
+        _t61.includes("নোটিফিকেশন: ") && _t61.includes("মেটাডেটা") && _t61.includes("নেট: আইডল") &&
+        _t61.includes("reminder_fajr.mp3"),
         _t61.split("\n").slice(0, 4).join(" | "));
       check("Fix #61: the diagnostic shows the service-worker status line (Node harness has no SW — 'নেই')",
         (_t61.split("\n").find(l=>l.includes("সার্ভিস ওয়ার্কার")) || "").includes("নেই"), "sw line");
     }
-    // (7) The preview routes: notification ▶ plays the reminder tone (no words), azan ▶ the azan file.
-    check("Fix #61: previewAlarmSound sends notification → playPreviewAudio(notification) and azan → playPreviewAudio(azan)",
-      src.includes('if (sound==="notification"){ playPreviewAudio("notification"); return; }') &&
+    // (7) The preview routes: notification ▶ plays the waqt's voice clip (never the tune), azan ▶ the azan file.
+    check("Fix #62: previewAlarmSound sends notification → playNotifVoice (the waqt voice), azan → playPreviewAudio(azan); the tune is only for a non-waqt page",
+      src.includes('if (detailId && PRAYER_IDS.includes(detailId)){ playNotifVoice(detailId, locNow(), "preview"); return; }') &&
+      src.includes('playPreviewAudio("tune"); return;') &&
       src.includes('if (sound==="azan"){ playPreviewAudio("azan"); return; }'), "preview routes");
     check("Fix #61: no swallowed play() rejection remains anywhere in the shipped JS",
       !src.includes("a.play().catch(()=>{})"), "no silent swallow");
@@ -3694,6 +3707,113 @@ Object.assign(settings, _savedTz);
         Object.assign(settings, _saved61p);
         delete globalThis.Capacitor;
       }
+    }
+    // ---- Fix #62 (29 Nov 2026, user correction on voice call): the
+    // 'নোটিফিকেশন' prayer reminder must SPEAK the waqt name in voice
+    // — "অমুক ওয়াক্ত নামাজ শুরু হয়েছে" — never the short tune.
+    // The tune (reminder.mp3) was wrong and is retired: the prayer-time
+    // notification now posts on the waqt's own per-waqt channel
+    // (preazan-<waqt>, Friday Dhuhr → preazan-jumuah), the preview
+    // plays the voice clip, the diagnostic shows the voice element,
+    // and Settings → About shows the installed build. Plus the unlock
+    // hardening from the 29 Nov 20:32 confirmation (unlock durood does
+    // NOT play on Build 33 after a clean install): the keep-alive
+    // restarts on swipe-away, and the ringer mode + play counts are
+    // now visible in Settings so the result is observable on the phone.
+    // (1) notifVoiceFile: each waqt → its voice clip; Friday Dhuhr → Jumu'ah.
+    {
+      const _sun62 = new Date(2026, 10, 29, 5, 0); // Sunday 29 Nov 2026
+      const _fri62 = new Date(2026, 10, 27, 13, 0); // Friday 27 Nov 2026
+      check("Fix #62: notifVoiceFile maps each waqt to its voice clip",
+        notifVoiceFile("Fajr", _sun62) === "reminder_fajr.mp3" &&
+        notifVoiceFile("Dhuhr", _sun62) === "reminder_dhuhr.mp3" &&
+        notifVoiceFile("Asr", _sun62) === "reminder_asr.mp3" &&
+        notifVoiceFile("Maghrib", _sun62) === "reminder_maghrib.mp3" &&
+        notifVoiceFile("Isha", _sun62) === "reminder_isha.mp3", "5 waqts");
+      check("Fix #62: notifVoiceFile gives Friday Dhuhr the Jumu'ah clip",
+        notifVoiceFile("Dhuhr", _fri62) === "reminder_jumuah.mp3", "jumuah");
+    }
+    // (2) The alarm list: Dhuhr notification-only → its per-waqt channel.
+    {
+      const _prevAS62 = settings.alarmSound;
+      __setTimings({Fajr:"05:45", Sunrise:"07:07", Dhuhr:"13:03", Asr:"16:30", Maghrib:"19:06", Isha:"20:20", Imsak:"05:35", Firstthird:"23:00", Lastthird:"03:00"});
+      settings.alarmSound = {Fajr:["name"], Dhuhr:["name","notification"], Asr:["name"], Maghrib:["name"], Isha:["name"], Duha:["name"], Tahajjud:["name"], ForbMorning:["name"], ForbNoon:["name"], ForbEvening:["name"], Sehri:["name"], Iftar:["name"]};
+      const _al62 = buildPrayerAlarmList();
+      const _dh62 = _al62.find(a=>a.id===AZAN_IDS[1]);
+      check("Fix #62: Dhuhr notification-only → its per-waqt channel (preazan-dhuhr, or preazan-jumuah on Friday), speak false",
+        _dh62 && (_dh62.type==="preazan-dhuhr" || _dh62.type==="preazan-jumuah") && _dh62.sound==="reminder" && _dh62.speak===false, "dhuhr voice");
+      settings.alarmSound = _prevAS62;
+    }
+    // (3) Behavioural: the notification ▶ on a waqt page plays the VOICE clip, not the tune.
+    {
+      const _nv62 = fakeMedia61(""); _nv62.readyState = 4;
+      const _rm62 = fakeMedia61("audio/reminder.mp3"); _rm62.readyState = 4;
+      const _az62 = fakeMedia61("audio/azan.mp3"); _az62.readyState = 4;
+      els["#audio-notifvoice"] = _nv62; els["#audio-reminder"] = _rm62; els["#audio-azan"] = _az62;
+      els["#audio-ayah"] = fakeMedia61("");
+      openPrayerDetail("Fajr");
+      previewAlarmSound("notification"); clearPreviewTimer61();
+      check("Fix #62: notification ▶ on a waqt page loads the waqt voice clip into #audio-notifvoice and plays it — the tune stays silent",
+        _nv62._src === "audio/reminder_fajr.mp3" && _nv62._playCalls === 1 && _rm62._playCalls === 0 && _az62._playCalls === 0,
+        "src=" + _nv62._src + " voice=" + _nv62._playCalls + " tune=" + _rm62._playCalls);
+    }
+    // (4) Behavioural: the notification ▶ on Duha (no voice clip) still plays the tune.
+    {
+      const _nv62 = fakeMedia61(""); _nv62.readyState = 4;
+      const _rm62 = fakeMedia61("audio/reminder.mp3"); _rm62.readyState = 4;
+      els["#audio-notifvoice"] = _nv62; els["#audio-reminder"] = _rm62;
+      els["#audio-ayah"] = fakeMedia61("");
+      let _duhaOpen62 = true;
+      try { openPrayerDetail("Duha"); } catch(e){ _duhaOpen62 = false; }
+      previewAlarmSound("notification"); clearPreviewTimer61();
+      check("Fix #62: notification ▶ on Duha (no voice clip) plays the tune, never a voice element",
+        _duhaOpen62 && _rm62._playCalls === 1 && _nv62._playCalls === 0, "tune=" + _rm62._playCalls);
+    }
+    // (5) The installed build is visible: Settings → About shows Build ৩৪.
+    {
+      const _av62 = { textContent: "" };
+      els["#about-version"] = _av62;
+      renderAboutVersion();
+      check("Fix #62: Settings → About shows the installed build (Build ৩৪)",
+        _av62.textContent === "সংস্করণ: Build ৩৪", _av62.textContent);
+      check("Fix #62: the build number is one constant (APP_BUILD_NUMBER = 34)",
+        APP_BUILD_NUMBER === 34, "build 34");
+    }
+    // (6) Ringer mode + play counts in the Settings diagnostic.
+    {
+      const _st62 = {dnd:"off", ringerMode:"normal", notifVolume:5, notifMax:7, mediaVolume:8, mediaMax:15, notificationsEnabled:true, channelVersion:7};
+      check("Fix #62: audioStateText shows the ringer mode — normal → সাধারণ, silent → নীরব, vibrate → ভাইব্রেট, missing → জানা যায়নি",
+        audioStateText(_st62).includes("ফোনের মোড: সাধারণ") &&
+        audioStateText({..._st62, ringerMode:"silent"}).includes("ফোনের মোড: নীরব") &&
+        audioStateText({..._st62, ringerMode:"vibrate"}).includes("ফোনের মোড: ভাইব্রেট") &&
+        audioStateText({}).includes("ফোনের মোড: জানা যায়নি"), "ringer");
+      check("Fix #62: the unlock status shows today's + total durood counts (no screenshot needed to see it working)",
+        duroodUnlockStatusText({toggleOn:true, receiverEnabled:true, keepAliveRunning:true, lastUnlockPlay:0, lastUnlockAttempt:0, countToday:3, countTotal:12}).includes("আজকের দরুদ: ৩ • মোট: ১২"), "counts shown");
+      check("Fix #62: without counts the status shows no count line (old native, no crash)",
+        !duroodUnlockStatusText({toggleOn:true, receiverEnabled:true, keepAliveRunning:true, lastUnlockPlay:0, lastUnlockAttempt:0}).includes("আজকের দরুদ"), "no counts, no crash");
+    }
+    // (7) Native: keep-alive swipe-away restart + ringer/counts exposure.
+    {
+      const _ka62 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/UnlockKeepAliveService.java", "utf8");
+      check("Fix #62: the keep-alive restarts itself when swiped from recents (onTaskRemoved — the ColorOS kill vector)",
+        _ka62.includes("public void onTaskRemoved") && _ka62.includes("start(this);"), "swipe-away restart");
+      check("Fix #62: DuroodUnlockPlugin reports the ringer mode + the durood counts (observable on the phone)",
+        javaDuroodPlugin.includes("getRingerMode") && javaDuroodPlugin.includes('"ringerMode"') &&
+        javaDuroodPlugin.includes('"countTotal"') && javaDuroodPlugin.includes('"countToday"'), "ringer + counts native");
+    }
+    // (8) The foreground tick speaks the voice clip; the tune function is gone.
+    check("Fix #62: the foreground tick speaks the voice clip at prayer time (playNotifVoice), and playReminderTone is gone",
+      src.includes('playNotifVoice(p, now, "reminder-time")') && !src.includes("function playReminderTone"), "tick voice");
+    // (9) Behavioural: the preview survives a pauseless ayah element (the old stopAyahAudio threw here — audit 3a).
+    {
+      const _nv62 = fakeMedia61(""); _nv62.readyState = 4;
+      els["#audio-notifvoice"] = _nv62;
+      els["#audio-ayah"] = mkEl(); // plain stub: no pause() — the old code threw on a.pause()
+      openPrayerDetail("Fajr");
+      let _threw62 = null;
+      try { previewAlarmSound("notification"); clearPreviewTimer61(); } catch(e){ _threw62 = e; }
+      check("Fix #62: the notification ▶ still plays with a pauseless ayah element (stopAyahAudio guard)",
+        !_threw62 && _nv62._playCalls === 1, _threw62 ? String(_threw62) : "played");
     }
   } finally {
     console.log(`\n${pass} passed, ${fail} failed`);
