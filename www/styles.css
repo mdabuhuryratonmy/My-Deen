@@ -385,50 +385,25 @@ nav button.on{color:var(--emerald); font-weight:700}
 .hidden{display:none !important}
 .center{text-align:center}
 hr.sep{border:none; border-top:1px solid var(--line); margin:14px 0}
-/* ---------- Fix #4: countdown ring hero ----------
-   Fix #47 (28 Nov 2026): the ring is 180px, not 220 — the marked
-   Home section (dates + ring + pills + 5 prayer rows + Alarm/Calendar
-   row) must fit on one 1080x2400 screen without scrolling. The JS
-   progress math uses the SVG's own units (r=96), so shrinking the
-   CSS size does not touch it. */
-.ring-hero{position:relative; overflow:hidden; text-align:center; color:#fff; border:none; padding:18px 16px 12px}
-.ring-hero[data-sky="dawn"]{background:linear-gradient(180deg,#2b3a67 0%, #7b5e9e 34%, #e8907c 62%, #f7b267 100%)}
-.ring-hero[data-sky="day"]{background:linear-gradient(180deg,#1d6fb8 0%, #4aa3df 45%, #a8d8f0 78%, #d9eefb 100%)}
-.ring-hero[data-sky="golden"]{background:linear-gradient(180deg,#5b4a8a 0%, #c97b4a 42%, #f2a65a 70%, #ffd98a 100%)}
-.ring-hero[data-sky="dusk"]{background:linear-gradient(180deg,#1c1445 0%, #6d2a5e 40%, #c94f5e 68%, #ff8a5c 100%)}
-.ring-hero[data-sky="night"]{background:linear-gradient(180deg,#020617 0%, #0b1e3a 52%, #16324f 82%, #1e4a6b 100%)}
+/* ---------- shared countdown-ring rules (the FASTING ring uses
+   these — the Home ring is gone, Fix #64) ---------- */
 .ring-wrap{position:relative; width:180px; height:180px; margin:0 auto}
 .ring-svg{width:180px; height:180px; transform:rotate(-90deg)}
 .ring-bg{fill:none; stroke:rgba(255,255,255,.28); stroke-width:9}
 .ring-fg{fill:none; stroke:var(--gold); stroke-width:9; stroke-linecap:round}
 .ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-shadow:0 2px 10px rgba(0,0,0,.45)}
 .ring-moon{font-size:26px; line-height:1}
-.ring-hero .small{font-size:13px; opacity:.92; margin-top:4px}
-.ring-name{font-size:22px; font-weight:700; color:#fff}
-.ring-name.forbid-msg{font-size:17px; line-height:1.55; font-weight:600}
 /* Fix #19: azan alarm status — warning banner on Home + status line on the Alarm page */
 .alarm-status{font-size:13px; color:#666; margin-top:8px}
 .ring-count{font-size:34px; font-weight:700; letter-spacing:1px; margin:2px 0}
-/* Fix #55 (28 Nov 2026): the Home countdown text ("০৪:০২:৫৭") at
-   34px measured 155.7px wide — wider than the 180px ring's 149.7px
-   inner diameter, so the digits touched the ring. The Home ring is
-   192px and its countdown is 28px: text 129.5px vs 159.7px inner
-   diameter ≈ 15px clear margin on each side, like Muslims Day.
-   Scoped to .ring-hero only — the fasting ring keeps 180px/34px. */
-.ring-hero .ring-wrap{width:192px; height:192px}
-.ring-hero .ring-svg{width:192px; height:192px}
-.ring-hero .ring-count{font-size:28px}
 /* Fix #60 (28 Nov 2026, audit): the fasting ring had the same fault
    Fix #55 fixed on Home — its countdown "০৮:৩৪:৫৬" at 34px measured
    148.7px against the same 180px ring's ~149.7px inner diameter
    (~1px clearance, digits touching the ring). Same treatment: 28px
    (≈122px, ~14px clear on each side). Scoped to .small-ring, which
-   is the fasting ring only — the Home ring already has its own rule. */
+   is the fasting ring only. */
 .small-ring .ring-count{font-size:28px}
 .ring-sub{font-size:13px; opacity:.92}
-.pills{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px}
-.pill{background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35); color:#fff;
-  border-radius:999px; padding:5px 10px; font-size:13px; font-weight:600}
 .small-ring{margin:6px auto 0}
 
 /* prayer list: icon + orange dot (Fix #47: icons smaller — the
@@ -441,39 +416,22 @@ hr.sep{border:none; border-top:1px solid var(--line); margin:14px 0}
 
 /* detail page: slider + sounds */
 .adj-slider{width:100%; accent-color:var(--emerald); margin:14px 0 6px}
-/* home: Alarm | Calendar row + Top Features (Fix #6, reference design)
-   Fix #47: the button icons are wrapped in .hic (13px) so the icons
-   shrink while the button text stays 16px. */
-.home-nav-row{display:flex; align-items:center; padding:8px 10px}
-.home-nav-btn{flex:1; background:none; border:none; color:var(--gold-d); font-size:16px; font-weight:700; padding:8px 4px; cursor:pointer}
-.home-nav-btn .hic{font-size:13px}
-[data-theme="dark"] .home-nav-btn{color:var(--gold-l)}
-.home-nav-div{width:1px; height:26px; background:var(--line); flex:none}
-.feat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px}
-.feat-item{display:flex; flex-direction:column; align-items:center; gap:8px; background:none; border:none; cursor:pointer; color:var(--text); font-size:14px; padding:4px 0}
-.feat-ic,.feat-ring{width:58px; height:58px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26px; background:var(--card); border:1.5px solid var(--gold)}
-.feat-ring{font-size:15px; font-weight:700; color:var(--gold-d)}
-[data-theme="dark"] .feat-ring{color:var(--gold-l)}
-/* home: reference layout (Fix #7) — full-bleed ring, ref rows.
+/* home: reference layout (Fix #7) — ref rows.
    Build #19, Fix #1: the home-top date row is gone (the header date
-   is the one date now), so its rules go too. */
-#view-home .ring-hero{margin:0 -14px 14px; border-radius:0; padding-top:18px}
-.ring-hero .ring-moon{position:absolute; right:16px; top:84px; font-size:28px; line-height:1}
-.ring-hero[data-sky="day"] .ring-fg, .ring-hero[data-sky="dawn"] .ring-fg, .ring-hero[data-sky="golden"] .ring-fg{stroke:#16324f}
-.ring-hero[data-sky="day"], .ring-hero[data-sky="dawn"], .ring-hero[data-sky="golden"]{color:#16324f}
-.ring-hero[data-sky="day"] .ring-name, .ring-hero[data-sky="dawn"] .ring-name, .ring-hero[data-sky="golden"] .ring-name{color:#16324f}
-.ring-hero[data-sky="day"] .ring-center, .ring-hero[data-sky="dawn"] .ring-center, .ring-hero[data-sky="golden"] .ring-center{text-shadow:none}
-.ring-hero[data-sky="day"] .pill, .ring-hero[data-sky="dawn"] .pill, .ring-hero[data-sky="golden"] .pill{background:rgba(255,255,255,.55); border-color:rgba(255,255,255,.7); color:#16324f}
+   is the one date now), so its rules go too.
+   Fix #64: the Alarm | Calendar row + Top Features grid are gone
+   with the ring — their rules are removed; the feature bar + আরও
+   menu replace them (see the Fix #64 section at the end). */
 .home-section{margin-bottom:18px}
 .home-section .sec-title{font-size:18px; margin:0}
 .forbid-title{color:#e5484d}
-#prayer-list .prayer-row{gap:10px; padding:10px 2px}
+#prayer-list .prayer-row{gap:10px; padding:10px 12px}
 #prayer-list .p-name{flex:1; text-align:left}
 #prayer-list .p-range{font-size:15px; font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
 #prayer-list .p-range .orange-dot{margin:0 6px 0 0}
 #prayer-list .prayer-row.next .p-range{color:var(--text)}
 .done-circle{width:22px; height:22px; border-radius:50%; border:2px solid var(--muted); background:transparent; flex:none; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center}
-.done-circle.done{background:var(--gold); border-color:var(--gold)}
+.done-circle.done{background:var(--ok); border-color:var(--ok)}
 .done-circle.done::after{content:"✓"; color:#fff; font-size:14px; font-weight:700; line-height:1}
 .nafl-strip{margin:12px 0 0; background:var(--card); border:1px solid var(--line); border-radius:var(--radius)}
 .sound-row{display:flex; justify-content:space-between; align-items:center; padding:11px 2px; border-bottom:1px solid var(--line); cursor:pointer}
@@ -517,9 +475,43 @@ header .brand h1, header .brand small, header .dates, header .greet{
   text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.5);
 }
 header .icon-btn{text-shadow:0 1px 3px rgba(0,0,0,.6)}
-/* Body background: the original dark gradient. (Fix #63, 29 Nov 22:08 —
-   the user designs the UI himself with ChatGPT and sends it; NO background
-   photo ships until his design arrives. The two sharp tall-portrait photos
-   he gave (dawn + night) stay in ~/workspace/deen-day-design/ as the
-   reference assets for his design.) */
+/* Body background: the original dark gradient — the fallback under
+   the Home photo and the background of every other view. (Fix #64:
+   his design HAS arrived now — he selected "My Deen: Gold Mosque
+   Sunset" on 7 Dec, so the photo ships as body.home-bg below.) */
 body{background:linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%); background-attachment:fixed}
+
+/* ============ Fix #64 (7 Dec 2026) — the SELECTED home UI ============
+   The user selected the "My Deen: Gold Mosque Sunset" design. The home
+   is the fixed gold-mosque scene (body.home-bg, img/home-bg.webp) with
+   the Quran quote, the location pill, five prayer pills on the right,
+   the Allah plaque lower-left and the 4-item feature bar. The countdown
+   ring + Top Features grid are GONE (their rules above are removed);
+   the fasting ring keeps the shared .ring-* rules. */
+body.home-bg{background:url("img/home-bg.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+header .brand{flex:1; justify-content:center; text-align:center}
+.home-logo{font-size:28px; line-height:1}
+.home-quote{margin:10px 6px 0; text-align:center; font-size:17px; font-weight:700; line-height:1.6; color:var(--gold-l); text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.5)}
+.home-quote span{display:block; font-size:13px; font-weight:600; color:#fff; opacity:.92; margin-top:2px}
+.home-loc-row{display:flex; justify-content:flex-end; margin:6px 0 10px}
+.loc-pill{background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.65); color:#fff; border-radius:999px; padding:5px 10px; font-size:13px; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#view-home #prayer-list{display:flex; flex-direction:column; align-items:flex-end; gap:8px; margin-bottom:14px}
+#view-home #prayer-list .prayer-row{width:62%; min-width:210px; background:rgba(0,0,0,.45); border:1px solid rgba(212,175,55,.55); border-radius:12px; padding:10px 12px}
+#view-home #prayer-list .prayer-row .p-name{color:#fff}
+#view-home #prayer-list .prayer-row .p-range{color:var(--gold-l)}
+#view-home #prayer-list .prayer-row.current{background:linear-gradient(135deg,#d4af37,#f0cb60); border-color:#f0cb60}
+#view-home #prayer-list .prayer-row.current .p-name, #view-home #prayer-list .prayer-row.current .p-range{color:#2a1f00}
+#view-home #prayer-list .prayer-row.current .done-circle{border-color:#2a1f00}
+#view-home #prayer-list .prayer-row.current .done-circle.done{background:#0d7a5c; border-color:#0d7a5c}
+.allah-plaque{margin:0 0 14px; max-width:62%}
+.allah-name{font-size:40px; line-height:1.1; color:var(--gold-l); text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 16px rgba(0,0,0,.6)}
+.allah-box{margin-top:4px; background:rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.65); border-radius:12px; padding:9px 12px; font-size:14px; line-height:1.6; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.home-feat-bar{display:flex; gap:8px; background:rgba(0,0,0,.5); border:1px solid rgba(212,175,55,.65); border-radius:14px; padding:10px 8px; margin-bottom:14px}
+.home-feat-btn{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; color:#fff; font-size:12.5px; font-weight:600; padding:2px 1px; text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.home-feat-btn .fic{font-size:20px; line-height:1}
+.sun-line{text-align:center; font-size:13px; font-weight:600; color:var(--gold-l); margin:2px 0 12px; text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#more-menu{position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:560px; background:var(--card); border-top:1px solid var(--line); border-radius:18px 18px 0 0; box-shadow:0 -4px 24px rgba(0,0,0,.4); z-index:40; padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.more-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+.more-head b{font-size:16px}
+.more-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.more-grid button{display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:11px 12px; font-size:15px; font-weight:600; text-align:left}

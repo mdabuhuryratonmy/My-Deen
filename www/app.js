@@ -2525,21 +2525,30 @@ function renderPrayers(){
   const pc = $("#prayer-city"); if (pc) pc.textContent = hasLocation() ? `${settings.city}, ${settings.country}` : "—";
   renderHomeLocation();
   const nx = nextPrayer(now);
+  /* Fix #64 (7 Dec 2026): the selected design has no countdown ring —
+     the CURRENT waqt's pill is the bright gold highlight. The current
+     event's display name (nafl names rotate, forbidden keeps its message
+     — Fix #52) names the current fard pill; inside a forbidden
+     sub-window or the morning nafl window no fard pill is current, and
+     the next pill keeps the "next" mark. */
+  const ev = nextEvent(now);
+  const evName = ev.kind==="nafl" ? naflRotateName(now) : ev.name;
+  const currentPid = (ev.kind==="prayer" && ev.state==="current")
+    ? (PRAYERS.find(p=>pname(p.id)===evName)?.id ?? null) : null;
   list.innerHTML = PRAYER_IDS.map(pid=>{
     const p = PRAYERS.find(x=>x.id===pid);
     const isNext = pid===nx.id && !nx.tomorrow;
+    const isCurrent = pid===currentPid;
     const done = isDone(pid);
     const off = settings.offsets[pid] || 0;
     const name = pname(pid);
-    const end = prayerWindowEnd(pid, now);
-    const endStr = end==null ? null : `${pad2(Math.floor((end%1440)/60))}:${pad2(end%60)}`;
-    /* Fix #63 (29 Nov 2026): 12-hour times like the sunrise/sunset chip —
-       the list showed 24-hour "১৩:০৪ - ১৬:২৭"; now "১:০৪ - ৪:২৭". */
-    const range = endStr ? `${fmtTimeNoSuffix(timings[pid])} - ${fmtTimeNoSuffix(endStr)}` : fmtTimeNoSuffix(timings[pid]);
+    /* Fix #64: one 12-hour time per pill, like the selected design
+       (the old start–end range is gone with the ring home). */
     const dot = (isNext || off!==0) ? `<span class="orange-dot" aria-hidden="true"></span>` : "";
-    return `<div class="prayer-row ${isNext?"next":""} tappable" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
+    const cls = ["prayer-row", isCurrent?"current":"", isNext?"next":"", "tappable"].filter(Boolean).join(" ");
+    return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
       <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}</span>
-      <span class="p-range">${dot}${range}</span>
+      <span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])}</span>
       <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="নামাজ পড়েছি" aria-label="নামাজ পড়েছি"></button></div>`;
   }).join("");
   $$("#prayer-list [data-pray]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); togglePrayer(b.dataset.pray); });
@@ -2547,53 +2556,11 @@ function renderPrayers(){
     r.onclick=e=>{ if (e.target.closest("[data-pray]")) return; openPrayerDetail(r.dataset.detail); };
     r.onkeydown=e=>{ if (e.key==="Enter" || e.key===" "){ e.preventDefault(); openPrayerDetail(r.dataset.detail); } };
   });
-  // countdown ring: next event (prayer / tahajjud / forbidden window)
-  const ev = nextEvent(now);
-  const diff = Math.max(0, ev.at - now);
-  const h = Math.floor(diff/3600000), m = Math.floor(diff%3600000/60000), s = Math.floor(diff%60000/1000);
-  const ringName = $("#ring-name"), ringCount = $("#ring-count"), ringFg = $("#ring-fg"),
-        ringLabel = $("#ring-label"), ringSub = $("#ring-sub");
-  if (ringName){
-    // Fix #16 + Fix #17 (user reversed the countdown part): during a
-    // forbidden window the ring shows the forbidden state AND the
-    // "শেষ হতে বাকি" countdown. Otherwise the ring shows the prayer
-    // name + countdown as before.
-    // Fix #60 (28 Nov 2026, audit): the old ring name was the full
-    // sentence "এখন সালাতের নিষিদ্ধ সময়, এই সময়ে নামাজ পড়া নিষিদ্ধ"
-    // — measured 181.5 / 185.8 px wide in Hind Siliguri at 17 px, but
-    // the ring's inner-circle chord at those heights is only 148.0 /
-    // 159.5 px, so the text crossed the ring stroke on both sides. The
-    // short form "এখন নিষিদ্ধ সময়" (114–124 px) fits with margin; the
-    // countdown and "শেষ হতে বাকি" still show, as Fix #17 ordered.
-    const isForbidNow = ev.kind==="forbidden" && ev.state==="current";
-    ringName.textContent = isForbidNow
-      ? Lb("এখন নিষিদ্ধ সময়", "Forbidden time now")
-      : ev.kind==="nafl" ? naflRotateName(now) : ev.name;
-    ringName.classList.toggle("forbid-msg", isForbidNow);
-  }
-  if (ringCount) ringCount.textContent = `${num(pad2(h))}:${num(pad2(m))}:${num(pad2(s))}`;
-  if (ringLabel) ringLabel.textContent = ev.kind==="prayer"
-    ? (ev.state==="current" ? Lb("বর্তমান নামাজ", "Current prayer") : Lb("পরের নামাজ", "Next prayer"))
-    : ev.kind==="tahajjud" ? Lb("তাহাজ্জুদ", "Tahajjud")
-    : ev.kind==="nafl" ? Lb("নফল নামাজ", "Nafl prayer") : Lb("নিষিদ্ধ সময়", "Forbidden time");
-  if (ringSub) ringSub.textContent = ev.state==="current" ? Lb("শেষ হতে বাকি", "Time remaining") : Lb("শুরু হতে বাকি", "Starts in");
-  if (ringFg){
-    const C = 2*Math.PI*96;
-    const prog = Math.min(1, Math.max(0, (now - ev.prev) / (ev.at - ev.prev)));
-    ringFg.style.strokeDasharray = String(C);
-    ringFg.style.strokeDashoffset = String(C * (1 - prog));
-  }
-  const sky = skyPeriod();
-  const hero = $("#ring-hero"); if (hero) hero.dataset.sky = sky;
-  const skyIc = $("#ring-sky-ic");
-  if (skyIc) skyIc.textContent = sky === "day" || sky === "golden" ? "☀️" : sky === "night" ? "🌙" : sky === "dawn" ? "🌤️" : "🌇";
+  /* Fix #64: the location pill shows the saved place (Bengali country
+     name); tapping it GPS-detects (wired in bindEvents). */
   const pl = $("#pill-loc");
-  if (pl) pl.textContent = hasLocation() ? `📍 ${settings.city}, ${settings.country} ⌄` : `📍 ${Lb("অবস্থান সেট করুন", "Set location")}`;
-  const ps = $("#pill-sun");
-  /* Fix #51: clear labels for sunrise and sunset — the times are
-     unchanged (same timings.Sunrise/Sunset source as before), only
-     the labels change. Icons and styling stay. */
-  if (ps) ps.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)} • 🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
+  if (pl) pl.textContent = hasLocation() ? `📍 ${settings.city}, ${countryBn(settings.country)}` : `📍 ${Lb("অবস্থান সেট করুন", "Set location")}`;
+  renderSunLine();
   renderNafl();
   renderForbidden();
   updateNaflStrip();
@@ -5772,6 +5739,21 @@ function renderHomeLocation(){
   if (co) co.textContent = settings.useCoords ? `${settings.lat}, ${settings.lon}` : "";
 }
 
+/* Fix #64: Bengali country names for the home location pill
+   (the pill shows e.g. "Chemor, মালয়েশিয়া"). Unknown names pass
+   through unchanged. */
+const COUNTRY_BN = { "Malaysia":"মালয়েশিয়া", "Bangladesh":"বাংলাদেশ", "India":"ভারত", "Singapore":"সিঙ্গাপুর", "Indonesia":"ইন্দোনেশিয়া", "Thailand":"থাইল্যান্ড", "Saudi Arabia":"সৌদি আরব", "United Arab Emirates":"সংযুক্ত আরব আমিরাত", "United Kingdom":"যুক্তরাজ্য", "United States":"যুক্তরাষ্ট্র", "Canada":"কানাডা", "Australia":"অস্ট্রেলিয়া", "Pakistan":"পাকিস্তান", "Nepal":"নেপাল", "Sri Lanka":"শ্রীলঙ্কা", "Turkey":"তুরস্ক", "Egypt":"মিশর", "Qatar":"কাতার", "Kuwait":"কুয়েত", "Oman":"ওমান", "Bahrain":"বাহরাইন", "Brunei":"ব্রুনাই" };
+function countryBn(name){ return COUNTRY_BN[String(name || "").trim()] || String(name || ""); }
+/* Fix #64: the sunrise/sunset line — it moved from the Home pill into
+   the নামাজ view. Fix #51: clear labels for sunrise and sunset — the
+   times are unchanged (same timings.Sunrise/Sunset source as before),
+   only the labels change. */
+function renderSunLine(){
+  if (!timings) return;
+  const sl = $("#sun-line"); if (!sl) return;
+  sl.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)} • 🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
+}
+
 /* ---------------- real-time location (auto-detect city) ----------------
    GPS is used only after the user grants permission. Coordinates are used
    for prayer times directly (Aladhan timings by coordinates) and the city
@@ -5903,6 +5885,61 @@ async function detectLocation(auto){
             ? "⚠️ Location permission is off. Phone Settings → Apps → your browser/this app → Permissions → Location → Allow, then tap this button again."
             : "⚠️ GPS could not fix your position. Turn on phone location and tap again.")));
     }
+    return false;
+  }
+}
+
+/* ---------------- Fix #64: home location pill (GPS auto-detect) ----------------
+   The selected design's 📍 pill shows the saved place; TAPPING it
+   re-detects the location with GPS and reverse-geocodes with the free
+   BigDataCloud client API (no key). No permission screen or flow —
+   on failure the saved location simply stays and a short Bengali toast
+   says so. (The first-launch loc-setup modal + its GPS Allow button
+   are untouched.) */
+async function detectLocationPill(){
+  const getPos = () => new Promise((resolve, reject)=>{
+    const opts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 };
+    let settled = false;
+    const ok = p => { if (settled) return; settled = true;
+      /* Accuracy guard (village fix): a coarse fix over 1 km off would
+         put prayer times on the wrong place — reject it so the saved /
+         manual location keeps working instead of a wrong one. */
+      if (p.coords.accuracy && p.coords.accuracy > 1000){ reject({ code: 4, message: "gps coarse" }); return; }
+      resolve({ lat: p.coords.latitude, lon: p.coords.longitude }); };
+    const bad = e => { if (!settled){ settled = true; reject(e); } };
+    /* Hard timeout: inside some embedded browsers NEITHER callback ever
+       fires — without this the attempt would hang silently forever. */
+    setTimeout(()=>bad({code:3, message:"gps timeout"}), 15000);
+    if (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation){
+      window.Capacitor.Plugins.Geolocation.getCurrentPosition(opts)
+        .then(ok)
+        .catch(()=>{ if (navigator.geolocation) navigator.geolocation.getCurrentPosition(ok, bad, opts); else bad(new Error("no gps")); });
+    } else if (navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(ok, bad, opts);
+    } else bad(new Error("no gps"));
+  });
+  try {
+    const pos = await getPos();
+    settings.lat = +pos.lat.toFixed(4); settings.lon = +pos.lon.toFixed(4);
+    settings.useCoords = true;
+    settings.locManual = false;
+    settings.locPermGranted = true;
+    settings.locId = coordsKeyOf(); settings.coordsLoc = settings.locId;
+    try {
+      const j = await fetchJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${settings.lat}&longitude=${settings.lon}&localityLanguage=${settings.lang}`, 10000);
+      const city = normalizeCityName(j && (j.city || j.locality || ""));
+      if (city) settings.city = city;
+      if (j && j.countryName) settings.country = j.countryName;
+    } catch(e){ /* city name stays as-is; coordinates still work */ }
+    saveSettings();
+    store.set("loc_last_ok", Date.now());
+    try { LS.removeItem("dd_timings_cache"); } catch(e){}
+    closeLocSetup();
+    await initPrayers(); await fetchQibla();
+    toast(Lb(`📍 অবস্থান পাওয়া গেছে: ${settings.city}`, `📍 Location found: ${settings.city}`));
+    return true;
+  } catch(e){
+    toast(Lb("অবস্থান পাওয়া যায়নি — আগের অবস্থানই থাকছে", "Location unavailable — keeping the saved location"));
     return false;
   }
 }
@@ -6084,8 +6121,18 @@ const METHODS = [[17,"Malaysia (JAKIM)"],[2,"ISNA (North America)"],[3,"Muslim W
    card is hidden and this guard keeps the section unreachable, but all
    of its markup, data and code stay in place. Set to true to re-enable. */
 const LEARN_ENABLED = false;
+/* Fix #64: the "আরও" menu (bottom nav + header hamburger) — the
+   remaining views. One menu, two openers. */
+function toggleMoreMenu(){
+  const m = $("#more-menu"); if (!m) return;
+  m.classList.toggle("hidden");
+}
+function closeMoreMenu(){ const m = $("#more-menu"); if (m) m.classList.add("hidden"); }
 function showView(v){
   if (v === "learn" && !LEARN_ENABLED) v = "home";
+  /* Fix #64: the gold-mosque scene is the Home background only. */
+  if (document.body) document.body.classList.toggle("home-bg", v==="home");
+  closeMoreMenu();
   /* Build #19, Fix #1: the header is ALWAYS visible now — its date
      line is the one date on Home (the duplicate home date card is
      gone). Hiding it on Home used to leave the home-top card as the
@@ -6153,7 +6200,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 35; // Fix #63: bumped 34 → 35 for Build 35
+const APP_BUILD_NUMBER = 36; // Fix #64: bumped 35 → 36 for Build 36 (selected Gold Mosque Sunset home UI)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6249,6 +6296,13 @@ GPS location is used only when you grant permission, to compute prayer times and
 /* ---------------- init ---------------- */
 function bindEvents(){
   $$("#bottom-nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+  /* Fix #64: the More button has no data-view (its forEach handler above
+     would call showView(undefined)) — it opens the আরও menu instead,
+     like the header hamburger. Menu items navigate (showView closes it). */
+  const navMore = $("#btn-nav-more"); if (navMore) navMore.onclick=()=>toggleMoreMenu();
+  const btnMenu = $("#btn-menu"); if (btnMenu) btnMenu.onclick=()=>toggleMoreMenu();
+  const moreClose = $("#btn-more-close"); if (moreClose) moreClose.onclick=()=>closeMoreMenu();
+  $$("#more-menu [data-more-view]").forEach(b=>b.onclick=()=>showView(b.dataset.moreView));
   $("#btn-notif").onclick=()=>showView("notif");
   const bgq = $("#btn-go-quran"); if (bgq) bgq.onclick=()=>showView("quran");
   $("#btn-go-learn").onclick=()=>showView("learn");
@@ -6260,7 +6314,6 @@ function bindEvents(){
   $("#btn-save-profile").onclick=()=>{ settings.profileName = $("#set-profile-name").value.trim(); saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(t("saved")); };
   const be = $("#btn-edit-profile"); if (be) be.onclick=()=>{ editingProfile = true; renderLoginState(); const pn = $("#set-profile-name"); if (pn) pn.focus(); };
   $("#btn-clear-profile").onclick=()=>{ settings.profileName = ""; settings.gmail = ""; $("#set-profile-name").value = ""; saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(Lb("মুছে ফেলা হয়েছে", "Removed")); };
-  const bhdl = $("#btn-home-detect-loc"); if (bhdl) bhdl.onclick=()=>detectLocation(false);
   $("#set-durood").onchange=e=>{ settings.duroodOnUnlock = e.target.checked; saveSettings(); syncDuroodToggleNative(); };
   const sdEl = $("#set-daily");
   if (sdEl) sdEl.onchange=e=>{ settings.dailyNotif = e.target.checked; saveSettings(); scheduleNativeDaily(); maybeFireDailyWebNotif(); };
@@ -6294,16 +6347,20 @@ function bindEvents(){
   // and calendar day cells — so the share wiring and shareText are gone
   // too. Build #19, Fix #1: the home bell went with the home-top row;
   // the header bell (#btn-notif) is the one bell now.)
-  const pillLoc = $("#pill-loc"); if (pillLoc) pillLoc.onclick=()=>openLocSetup(false);
+  /* Fix #64: the home 📍 pill GPS-detects on tap (BigDataCloud
+     reverse-geocode) — it no longer opens the location setup modal
+     (the modal stays for first launch only). */
+  const pillLoc = $("#pill-loc"); if (pillLoc) pillLoc.onclick=()=>detectLocationPill();
   const goAlarm = $("#btn-go-alarm"); if (goAlarm) goAlarm.onclick=()=>showView("alarm");
   const goCal = $("#btn-go-calendar"); if (goCal) goCal.onclick=()=>showView("calendar");
-  /* Home: Alarm | Calendar row + Top Features (Fix #6/7). */
-  const goHomeAlarm = $("#btn-home-alarm"); if (goHomeAlarm) goHomeAlarm.onclick=()=>showView("alarm");
-  const goHomeCal = $("#btn-home-calendar"); if (goHomeCal) goHomeCal.onclick=()=>showView("calendar");
-  const fTr = $("#feat-tracker"); if (fTr) fTr.onclick=()=>{ const t = $("#prayer-list"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); };
-  const fQu = $("#feat-quran"); if (fQu) fQu.onclick=()=>showView("quran");
-  const fQi = $("#feat-qibla"); if (fQi) fQi.onclick=()=>showView("qibla");
-  const fRu = $("#feat-ruqyah"); if (fRu) fRu.onclick=()=>showView("ruqyah");
+  /* Fix #64: the selected Home — the 4-item feature bar (Quran, Duas,
+     Namaz guide, Islamic calendar). The old Alarm | Calendar row +
+     Top Features grid are gone with the ring; alarm + calendar live
+     in the "আরও" menu now (wired above). */
+  const fhQ = $("#feat-home-quran"); if (fhQ) fhQ.onclick=()=>showView("quran");
+  const fhD = $("#feat-home-duas"); if (fhD) fhD.onclick=()=>showView("duas");
+  const fhN = $("#feat-home-namaz"); if (fhN) fhN.onclick=()=>showView("namaz");
+  const fhC = $("#feat-home-calendar"); if (fhC) fhC.onclick=()=>showView("calendar");
   /* Fix #36: the Tilawat + Tafsir grid tiles are gone — Tilawat lives
      INSIDE the Quran view now (#btn-quran-tilawat) and opens the reader
      for the current surah (same as the old tile).
@@ -6312,11 +6369,6 @@ function bindEvents(){
      tafsir text in the app, so the button promised what does not exist.
      It returns when real tafsir is built (Muslims Day feature 1). */
   const qTi = $("#btn-quran-tilawat"); if (qTi) qTi.onclick=()=>openSurah(currentSurah || 1);
-  const fNa = $("#feat-names"); if (fNa) fNa.onclick=()=>showView("tasbih");
-  const fTs = $("#feat-tasbih"); if (fTs) fTs.onclick=()=>showView("tasbih");
-  const fDu = $("#feat-duas"); if (fDu) fDu.onclick=()=>showView("duas"); // Fix #30: Duas opens from the Home grid
-  const fFa = $("#feat-fasting"); if (fFa) fFa.onclick=()=>showView("fasting"); // Fix #30: Fasting tile on Home
-  const fMore = $("#btn-more-features"); if (fMore) fMore.onclick=()=>{ const t = $("#forbid-section"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); };
   const backAlarm = $("#btn-back-alarm"); if (backAlarm) backAlarm.onclick=()=>showView("home");
   const backCal = $("#btn-back-calendar"); if (backCal) backCal.onclick=()=>showView("home");
   const backFast = $("#btn-back-fasting"); if (backFast) backFast.onclick=()=>showView("home");
