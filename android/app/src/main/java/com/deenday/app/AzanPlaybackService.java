@@ -73,6 +73,19 @@ import androidx.core.app.NotificationCompat;
  * Playback runs on a background thread so the focus-retry wait never
  * blocks the main thread; a generation counter stops a stale thread
  * from starting a player after a newer azan (or a destroy) replaced it.
+ *
+ * Fix #65 (7 Dec 2026): the VOICE CLIPS (pre-azan reminders, durood,
+ * istighfar) play on the MEDIA stream (USAGE_MEDIA) so the phone's
+ * media volume buttons control them — the user asked for this for the
+ * durood and the istighfar. The azan itself keeps USAGE_NOTIFICATION
+ * (the deliberate Fix #43 choice above: it must not go silent if his
+ * media volume is 0). Short clips also QUEUE now instead of cutting
+ * each other dead: the two dhikr alarms are armed at the same moment
+ * with the same interval, so they fire together — and onStartCommand
+ * used to stopPlayback() first, so one reminder always killed the
+ * other (the istighfar never sounded). A second azan still restarts
+ * playback; a short clip arriving while any clip plays waits its turn
+ * (each is only seconds long) and sounds right after.
  */
 public class AzanPlaybackService extends Service {
     private MediaPlayer player;
@@ -90,6 +103,12 @@ public class AzanPlaybackService extends Service {
     private volatile int playbackGeneration = 0;
     // Fix #63: which bundled clip this start plays ("azan" by default).
     private int clipResId = R.raw.azan;
+    // Fix #65: short clips queue behind a playing clip instead of cutting
+    // it dead (see the class note). clipPlaying is set on the main thread
+    // in onStartCommand and cleared when playback ends, so two starts
+    // racing before the player exists still queue correctly.
+    private final java.util.ArrayDeque<Integer> clipQueue = new java.util.ArrayDeque<>();
+    private boolean clipPlaying = false;
 
     /** Map a clip name (AlarmReceiver "clip" extra) to its raw resource. */
     private static int clipResId(String clip) {
@@ -124,8 +143,15 @@ public class AzanPlaybackService extends Service {
         String body = intent.getStringExtra("body");
         // Fix #63: the clip to play (default azan — the old call passes none).
         clipResId = clipResId(intent.getStringExtra("clip"));
+        // Fix #65: a short clip arriving while any clip plays QUEUES behind
+        // it instead of cutting it dead (see the class note). Its
+        // notification is still posted below, so the user sees the
+        // reminder now; the sound follows when the playing clip ends.
+        boolean queued = clipResId != R.raw.azan && clipPlaying;
+        if (queued) clipQueue.offer(clipResId);
         // A second azan while one is playing: restart with the new one.
-        stopPlayback();
+        if (!queued) stopPlayback();
+        if (!queued && clipResId == R.raw.azan) clipQueue.clear();
         AlarmScheduler.ensureChannels(this);
         // Foreground FIRST (required within seconds of
         // startForegroundService), on the silent channel — the sound
@@ -136,10 +162,13 @@ public class AzanPlaybackService extends Service {
         } catch (Exception e) {
             // Fix #43: no channel-sound fallback — stop quietly. The
             // receiver already posts the silent visual notification,
-            // so the user still sees the prayer time.
-            stopSelf();
+            // so the user still sees the prayer time. (A queued clip
+            // must not stop the service: another clip is playing.)
+            if (!queued) stopSelf();
             return START_NOT_STICKY;
         }
+        if (queued) return START_NOT_STICKY;
+        clipPlaying = true;
         // Fix #43: playback runs on a background thread — the focus
         // retry waits below must never block the main thread.
         final int gen = ++playbackGeneration;
@@ -153,6 +182,8 @@ public class AzanPlaybackService extends Service {
     public void onDestroy() {
         playbackGeneration++;
         stopPlayback();
+        clipQueue.clear();
+        clipPlaying = false;
         super.onDestroy();
     }
 
@@ -194,14 +225,22 @@ public class AzanPlaybackService extends Service {
                         break;
                     case AudioManager.AUDIOFOCUS_LOSS:
                         // Another app took focus permanently: stop.
-                        finishPlayback();
+                        // Fix #65: generation-aware — a stale listener
+                        // must never stop a clip that started after it.
+                        finishPlayback(gen);
                         break;
                     default:
                         break;
                 }
             };
+            // Fix #65: the voice clips (pre-azan reminders, durood,
+            // istighfar) play on the MEDIA stream so the media volume
+            // buttons control them; the azan itself keeps
+            // USAGE_NOTIFICATION (Fix #43 — it must not go silent if
+            // media volume is 0). The focus request below uses the same
+            // attributes, so focus follows the same stream.
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(clipResId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             // Fix #43: retry focus (a transient holder may release it);
@@ -220,19 +259,19 @@ public class AzanPlaybackService extends Service {
             // lose). The azan still plays; it is never a channel sound.
             if (gen != playbackGeneration) return;
             player = createPlayer(attrs);
-            if (player == null) { finishPlayback(); return; }
+            if (player == null) { finishPlayback(gen); return; }
             final MediaPlayer mp = player;
-            mp.setOnCompletionListener(m -> finishPlayback());
+            mp.setOnCompletionListener(m -> finishPlayback(gen));
             mp.setOnErrorListener((m, what, extra) -> {
                 // Player error mid-azan: stop silently (the visual
                 // notification stays). A restart would replay the azan
                 // from the start; a channel sound is never an option.
-                finishPlayback();
+                finishPlayback(gen);
                 return true;
             });
-            try { mp.start(); } catch (Exception ignored) { finishPlayback(); }
+            try { mp.start(); } catch (Exception ignored) { finishPlayback(gen); }
         } catch (Exception e) {
-            finishPlayback();
+            finishPlayback(gen);
         }
     }
 
@@ -282,7 +321,10 @@ public class AzanPlaybackService extends Service {
         } catch (Exception ignored) {
             try {
                 MediaPlayer mp = MediaPlayer.create(this, clipResId);
-                if (mp != null) mp.setVolume(1.0f, 1.0f);
+                if (mp != null) {
+                    mp.setAudioAttributes(attrs);
+                    mp.setVolume(1.0f, 1.0f);
+                }
                 return mp;
             } catch (Exception ignored2) {
                 return null;
@@ -290,10 +332,26 @@ public class AzanPlaybackService extends Service {
         }
     }
 
-    /** Azan finished (or focus lost permanently): stop the player,
-        abandon focus, leave the notification in place, stop. */
-    private void finishPlayback() {
+    /** A clip finished (or focus lost permanently / an error): stop the
+        player, abandon focus, leave the notification in place — then,
+        Fix #65, play the next queued short clip instead of stopping, so
+        two reminders that fired together both sound. A stale thread (a
+        newer start replaced it) does nothing here: its finish must never
+        stop a clip that started after it. */
+    private void finishPlayback(int gen) {
+        if (gen != playbackGeneration) return;
         stopPlayback();
+        Integer next = clipQueue.poll();
+        if (next != null) {
+            clipResId = next;
+            clipPlaying = true;
+            final int ngen = ++playbackGeneration;
+            new Thread(() -> {
+                try { startAzan(ngen); } catch (Exception ignored) {}
+            }).start();
+            return;
+        }
+        clipPlaying = false;
         try { stopForeground(false); } catch (Exception ignored) {}
         stopSelf();
     }

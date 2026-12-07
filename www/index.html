@@ -13,6 +13,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<!-- Fix #65: the Home background must be visible the instant the app
+     opens — preload the current scene AND all four waqt variants up
+     front (they are bundled local files, ~4.4 MB total), so neither the
+     first paint nor a waqt change ever waits on a decode. -->
+<link rel="preload" as="image" href="img/home-bg.webp">
+<link rel="preload" as="image" href="img/home-bg-fajr.webp">
+<link rel="preload" as="image" href="img/home-bg-dhuhr.webp">
+<link rel="preload" as="image" href="img/home-bg-asr.webp">
+<link rel="preload" as="image" href="img/home-bg-night.webp">
 </head>
 <body>
 <div id="app">
@@ -458,18 +467,17 @@
     </section>
   </main>
 
-  <nav id="bottom-nav"><!-- Fix #64 (7 Dec 2026): the selected design has five items — Home, Shikkha (Quran), Namaz, Settings, More (menu). Fix #30's two-item nav is superseded by the user's selection. -->
+  <nav id="bottom-nav"><!-- Fix #65 (7 Dec 2026): three items only — Home, Namaz, Settings (the user's correction on the Build 36 home UI). Shikkha (Quran) and the rest moved into the আরও menu (header hamburger opens the same menu), so every view stays reachable. Fix #64's five-item nav is superseded. -->
     <button data-view="home" class="on"><span class="ic">🏠</span><span data-i18n="nav_home">হোম</span></button>
-    <button data-view="quran"><span class="ic">📚</span><span>শিক্ষা</span></button>
     <button data-view="namaz"><span class="ic">🕌</span><span>নামাজ</span></button>
     <button data-view="settings"><span class="ic">⚙️</span><span data-i18n="nav_settings">সেটিংস</span></button>
-    <button id="btn-nav-more"><span class="ic">⋯</span><span>আরও</span></button>
   </nav>
 
-  <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). -->
+  <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). Fix #65: Shikkha (Quran) lives here now. -->
   <div id="more-menu" class="hidden">
     <div class="more-head"><b>আরও</b><button class="icon-btn" id="btn-more-close" title="বন্ধ করুন">✕</button></div>
     <div class="more-grid">
+      <button data-more-view="quran">📚 শিক্ষা</button>
       <button data-more-view="qibla">🕋 কিবলা</button>
       <button data-more-view="tasbih">📿 তাসবিহ</button>
       <button data-more-view="ruqyah">🛡️ রুকইয়াহ</button>

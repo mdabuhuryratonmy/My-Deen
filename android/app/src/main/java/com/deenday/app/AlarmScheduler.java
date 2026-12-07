@@ -17,7 +17,8 @@ import org.json.JSONObject;
  * Shared helpers for the exact prayer-time alarms (Fix #4 §5/§7).
  * The web layer (www/app.js) builds the alarm list and hands it to the
  * PrayerAlarm Capacitor plugin, which stores it here and arms each alarm
- * with AlarmManager.setExactAndAllowWhileIdle. AlarmReceiver posts the
+ * with AlarmManager.setExactAndAllowWhileIdle — or setAlarmClock for
+ * alarms marked "clock": true (Fix #65). AlarmReceiver posts the
  * notification when an alarm fires and re-schedules it for +24h;
  * BootReceiver re-arms the stored list after a reboot.
  */
@@ -177,13 +178,37 @@ public final class AlarmScheduler {
 
     /** Arm one alarm. Returns false when exact alarms are not permitted
         (Android 12+ without the SCHEDULE_EXACT_ALARM grant) or the
-        payload is invalid. */
+        payload is invalid.
+        Fix #65: alarms the JS layer marks "clock": true (the prayer
+        family — pre-azan, azan, Tahajjud, Sehri, Iftar, forbidden,
+        Duha) use AlarmManager.setAlarmClock instead of
+        setExactAndAllowWhileIdle. setAlarmClock fires even in deep
+        sleep / app standby (Realme/ColorOS froze the app when unused,
+        and its exact alarms were delivered hours late on the next
+        unlock — the root cause of the pre-azan voice playing outside
+        prayer time), and it needs NO exact-alarm grant, so it is used
+        before the canScheduleExactAlarms check. The only visible side
+        effect is the system alarm icon in the status bar while a clock
+        alarm is armed; tapping it opens My Deen (showIntent). Dhikr
+        interval reminders carry no clock flag and keep
+        setExactAndAllowWhileIdle. Re-arm (rescheduleNextDay /
+        rearmDhikrAfterFire) and BootReceiver all flow through this
+        method, so the flag is inherited automatically — the flag
+        survives re-arm because rescheduleNextDay only updates "at". */
     public static boolean schedule(Context ctx, JSONObject alarm) {
         try {
             long at = alarm.optLong("at", 0);
             if (at <= 0) return false;
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             if (am == null) return false;
+            if (alarm.optBoolean("clock", false)) {
+                Intent show = new Intent(ctx, MainActivity.class);
+                show.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show,
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pendingIntent(ctx, alarm));
+                return true;
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
                 return false;
             }

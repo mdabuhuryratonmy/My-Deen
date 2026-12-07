@@ -106,6 +106,18 @@ globalThis.villageNameOf=villageNameOf; globalThis.normalizeCityName=normalizeCi
 globalThis.detectLocation=detectLocation; globalThis.locPermStatus=locPermStatus; globalThis.saveSettingsFromUI=saveSettingsFromUI;
 // Fix #64: the home location pill (GPS auto-detect) + sunrise/sunset line + আরও menu.
 globalThis.detectLocationPill=detectLocationPill; globalThis.countryBn=countryBn; globalThis.renderSunLine=renderSunLine; globalThis.toggleMoreMenu=toggleMoreMenu; globalThis.closeMoreMenu=closeMoreMenu;
+// Fix #65: countdown in the gold pill, Tahajjud pill, waqt backgrounds,
+// daily ayah, language-following location, once-per-waqt announcement,
+// one dhikr fire per interval (native-armed kinds skip the in-app tick).
+globalThis.dailyAyahFor=dailyAyahFor; globalThis.DAILY_AYAH=DAILY_AYAH; globalThis.renderHomeQuote=renderHomeQuote;
+globalThis.currentWaqtId=currentWaqtId; globalThis.isTahajjudNow=isTahajjudNow; globalThis.homeBgFile=homeBgFile; globalThis.HOME_BG_FILE=HOME_BG_FILE;
+globalThis.HOME_PRAYER_IDS=HOME_PRAYER_IDS; globalThis.applyHomeBackground=applyHomeBackground;
+globalThis.displayCity=displayCity; globalThis.displayCountry=displayCountry;
+globalThis.wasAnnounced=wasAnnounced; globalThis.markAnnounced=markAnnounced;
+globalThis.__clearAnnounced=()=>{ try { LS.setItem("dd_announced", "{}"); } catch(e){} }; // Fix #65 test hook: LS is the app's storage (the harness localStorage stub lacks removeItem, so LS falls back to an in-memory store — clearing the stub alone does not clear LS)
+globalThis.checkDhikrReminders=checkDhikrReminders; globalThis.__setDhikrScheduleState=v=>{ dhikrScheduleState=v; };
+globalThis.__setDhikrLastFire=v=>{ lastDuroodRemAt = v; lastAstaghRemAt = v; }; // Fix #65 test hook: the tick compares against the last-fire timestamps (load time + any toggle/stepper touch) — the test pins them instead of guessing suite history
+globalThis.dayOfYear=dayOfYear;
 // Fix #63: the permission chain is gone (its exposures went with it); the
 // developer-diagnostic gating + 12-hour Nafl rendering are exposed instead.
 globalThis.renderDiagVisibility=renderDiagVisibility; globalThis.toggleDevDiag=toggleDevDiag; globalThis.wireAboutDevTap=wireAboutDevTap;
@@ -132,6 +144,9 @@ const javaSched = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/sr
 const javaPlugin = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/PrayerAlarmPlugin.java", "utf8");
 const javaDurood = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
 const javaDuroodPlugin = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockPlugin.java", "utf8");
+const javaReceiver = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
+const javaService = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
+const javaUnlock = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
 __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
 settings.lang = "bn";
 
@@ -358,7 +373,7 @@ settings.alarmOn.Tahajjud = false; settings.alarmOn.Sehri = false; settings.alar
 // ---- Prayer list + pills (Fix #64: the ring is gone) ----
 renderPrayers();
 const pl = els["#prayer-list"].innerHTML;
-check("prayer list has 5 fard rows, no Sunrise row", (pl.match(/prayer-row/g)||[]).length===5 && !pl.includes("Sunrise") && !pl.includes("সূর্যোদয়"));
+check("prayer list has 5 fard rows + Tahajjud (Fix #65: 6 rows), no Sunrise row", (pl.match(/prayer-row/g)||[]).length===6 && !pl.includes("Sunrise") && !pl.includes("সূর্যোদয়"));
 check("prayer rows carry icons", pl.includes("🌅") && pl.includes("🌙"));
 check("Fix #64: a pill is always marked (current gold, or next when no waqt is current) and the location pill shows the saved place or the set-location prompt",
   (pl.includes('class="prayer-row current tappable"') || pl.includes('class="prayer-row next tappable"')) &&
@@ -393,10 +408,15 @@ const initBody = src.slice(src.indexOf("async function initPrayers()"), src.inde
 check("initPrayers calls syncPrayerAlarms only (no scheduleNativeAzan call)", initBody.includes("syncPrayerAlarms();") && !initBody.includes("scheduleNativeAzan();"));
 
 // ---- HTML structure + service worker ----
-check("Fix #64: the selected Home has the gold-mosque layout (top bar, logo, quote, location pill, prayer pills, Allah plaque, feature bar, 5-item nav)",
+/* Fix #65 (7 Dec 2026, his correction on the Build 36 home UI): the
+   nav is THREE items now (হোম, নামাজ, সেটিংস) — the Fix #64 five-item
+   nav (Shikkha + More) is superseded by his order. The quote text is
+   still the static default in the HTML; the daily rotating ayah
+   (renderHomeQuote) replaces it at runtime. */
+check("Fix #64 (UPDATED Fix #65): the selected Home has the gold-mosque layout (top bar, logo, quote, location pill, prayer pills, Allah plaque, feature bar, 3-item nav)",
   html.includes('id="btn-menu"') && html.includes('id="home-logo"') && html.includes('id="home-quote"') &&
   html.includes('id="pill-loc"') && html.includes('id="prayer-list"') && html.includes('id="allah-plaque"') &&
-  html.includes('id="home-feat-bar"') && html.includes('id="btn-nav-more"') && html.includes('id="more-menu"') &&
+  html.includes('id="home-feat-bar"') && !html.includes('id="btn-nav-more"') && html.includes('id="more-menu"') &&
   html.includes("প্রত্যেক প্রাণীকেই মৃত্যুর স্বাদ গ্রহণ করতে হবে") && html.includes("সূরা আলে ইমরান, আয়াত ১৮৫"),
   "gold-mosque home");
 check("HTML has alarm + detail + calendar views", html.includes('id="view-alarm"') && html.includes('id="view-prayer-detail"') && html.includes('id="view-calendar"'));
@@ -1228,17 +1248,18 @@ Object.assign(settings, _savedTz);
       !src.slice(src.indexOf("async function saveSettingsFromUI"), src.indexOf("async function initPrayers")).includes("detectLocation"),
       "save never asks");
 
-    // ---- Fix #30 (rewritten Fix #64, 7 Dec 2026): the bottom nav now
-    // has the selected design's five items — Home, Shikkha (Quran),
-    // Namaz, Settings + More (menu). Tasbih / Duas / Qibla / Fasting
-    // stay out of the nav: Duas is in the feature bar, the rest in the
-    // আরও menu. ----
+    // ---- Fix #30 (rewritten Fix #64, 7 Dec 2026; UPDATED Fix #65):
+    // the bottom nav has the selected design's THREE items — Home,
+    // Namaz, Settings. Shikkha (Quran) + More moved into the আরও menu
+    // (his correction on the Build 36 home UI, 7 Dec 21:51). Tasbih /
+    // Duas / Qibla / Fasting stay out of the nav: Duas is in the
+    // feature bar, the rest in the আরও menu. ----
     const _nav = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
     const _navViews = [..._nav.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]);
-    check("Fix #30 (Fix #64): the bottom nav has four view buttons — Home, Shikkha (Quran), Namaz, Settings — plus the More button",
-      _navViews.length === 4 && _navViews[0] === "home" && _navViews[1] === "quran" && _navViews[2] === "namaz" && _navViews[3] === "settings" &&
-      _nav.includes('id="btn-nav-more"'),
-      _navViews.join(" + ") + " + more");
+    check("Fix #30 (Fix #64, UPDATED Fix #65): the bottom nav has three view buttons — Home, Namaz, Settings — no Shikkha, no More button",
+      _navViews.length === 3 && _navViews[0] === "home" && _navViews[1] === "namaz" && _navViews[2] === "settings" &&
+      !_nav.includes('id="btn-nav-more"') && !_nav.includes('data-view="quran"'),
+      _navViews.join(" + "));
     check("Fix #30 (Fix #64): Tasbih / Duas / Qibla / Fasting are still gone from the bottom nav",
       !["tasbih","duas","qibla","fasting"].some(v=>_navViews.includes(v)),
       "none in nav");
@@ -1380,13 +1401,13 @@ Object.assign(settings, _savedTz);
       html.includes('id="fast-schedule"') &&
       src.includes('$("#btn-go-fasting").onclick=()=>showView("fasting");'),
       "roza inside");
-    check("Fix #36 (Fix #64): bottom nav is the selected five (Home, Shikkha, Namaz, Settings + More)",
+    check("Fix #36 (Fix #64, UPDATED Fix #65): bottom nav is the selected three (Home, Namaz, Settings)",
       (() => { const nav = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf('</nav>'));
-        return (nav.match(/data-view="/g) || []).length === 4 &&
-          nav.includes('data-view="home"') && nav.includes('data-view="quran"') &&
+        return (nav.match(/data-view="/g) || []).length === 3 &&
+          nav.includes('data-view="home"') &&
           nav.includes('data-view="namaz"') && nav.includes('data-view="settings"') &&
-          nav.includes('id="btn-nav-more"'); })(),
-      "nav is five");
+          !nav.includes('data-view="quran"') && !nav.includes('id="btn-nav-more"'); })(),
+      "nav is three");
 
     // ---- Fix #37: azan preview plays instantly (no delay on tap) ----
     // Root cause: #audio-azan / #audio-reminder had preload="none", so
@@ -1567,9 +1588,10 @@ Object.assign(settings, _savedTz);
     // (UPDATED Fix #45: the explicit player moved to DuroodPlayer —
     // the shared player for unlock auto-play + the ✅ replay.)
     const _playB19 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
-    check("Build #19 Fix #6 (UPDATED Fix #45): the shared durood player uses explicit notification audio attributes + full volume",
-      _playB19.includes("AudioAttributes.USAGE_NOTIFICATION") && _playB19.includes("CONTENT_TYPE_SONIFICATION") &&
-      _playB19.includes("setVolume(1.0f, 1.0f)") && _playB19.includes("createPlayer"), "explicit audio");
+    check("Build #19 Fix #6 (UPDATED Fix #45, UPDATED Fix #65): the shared durood player uses explicit MEDIA audio attributes + full volume (the user ordered the durood onto the media stream so the media volume buttons control it)",
+      _playB19.includes("AudioAttributes.USAGE_MEDIA") && _playB19.includes("CONTENT_TYPE_SONIFICATION") &&
+      _playB19.includes("setVolume(1.0f, 1.0f)") && _playB19.includes("createPlayer") &&
+      !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(_playB19), "explicit audio");
     check("Build #19 Fix #6 (UPDATED Fix #45): the shared durood player keeps the create() fallback if the explicit build fails",
       _playB19.includes("MediaPlayer.create(context, R.raw.durood)"), "fallback");
     check("Build #19 Fix #6: receiver is still registered for USER_PRESENT and the JS still syncs the toggle at init",
@@ -2437,8 +2459,8 @@ Object.assign(settings, _savedTz);
       // The ✅ button replays through the shared player.
       check("Fix #44: the play receiver fires ONLY on the ✅ action (explicit PendingIntent, no intent-filter)",
         _javaPlay44.includes('ACTION_PLAY_DUROOD = "com.deenday.app.PLAY_DUROOD"') && _javaPlay44.includes("goAsync()"), "button only");
-      check("Fix #44 (UPDATED Fix #45): pressing ✅ replays our durood clip (R.raw.durood) through the shared explicit player",
-        _javaPlayer45.includes("R.raw.durood") && _javaPlayer45.includes("USAGE_NOTIFICATION") && _javaPlay44.includes("DuroodPlayer.playOnce(context)"), "replays durood");
+      check("Fix #44 (UPDATED Fix #45, UPDATED Fix #65): pressing ✅ replays our durood clip (R.raw.durood) through the shared explicit player (MEDIA stream now)",
+        _javaPlayer45.includes("R.raw.durood") && _javaPlayer45.includes("USAGE_MEDIA") && _javaPlay44.includes("DuroodPlayer.playOnce(context)"), "replays durood");
       check("Fix #44 (UPDATED Fix #45): the shared player counts the durood when playback starts, and the play receiver refreshes the reminder after playback",
         _javaPlayer45.includes("incrementCount(context)") && _javaPlay44.includes("postReminder(context)") &&
         _javaPlay44.indexOf("DuroodPlayer.playOnce(context)") < _javaPlay44.indexOf("postReminder(context)"), "counts");
@@ -2951,8 +2973,8 @@ Object.assign(settings, _savedTz);
       check("Fix #57: the diagnostic status exposes the keep-alive state (the delay suspect)",
         _plug57.includes("keepAliveRunning") && _plug57.includes("isKeepAliveRunning"), "status field");
       const _player57 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
-      check("Fix #57: the audio path is unchanged (same player, same notification usage, same clip)",
-        _player57.includes("USAGE_NOTIFICATION") && _player57.includes("R.raw.durood"), "player untouched");
+      check("Fix #57 (UPDATED Fix #65): the audio path is unchanged except the stream (same player, MEDIA usage now, same clip)",
+        _player57.includes("USAGE_MEDIA") && _player57.includes("R.raw.durood"), "player untouched");
     }
 
     // ---- Fix #48 (28 Nov 2026, user order): shorten the notification
@@ -3559,8 +3581,8 @@ Object.assign(settings, _savedTz);
       Object.assign(settings, _saved61);
     }
     // (11) Native: a player error is no longer counted as a play; the DND/volume state is readable.
-    check("Fix #61: DuroodPlayer returns false when the player errors (an error no longer counts as 'played') — Fix #63 also releases the play lock on that path",
-      javaDurood.includes("errored[0] = true") && javaDurood.includes("if (errored[0]) { safeRelease(mp); releasePlayLock(); return false; }") &&
+    check("Fix #61 (UPDATED Fix #65): DuroodPlayer returns false when the player errors (an error no longer counts as 'played') — Fix #63 also releases the play lock on that path; Fix #65 releases only when the lock was acquired",
+      javaDurood.includes("errored[0] = true") && javaDurood.includes("if (errored[0]) { safeRelease(mp); if (lockResult == LOCK_ACQUIRED) releasePlayLock(); return false; }") &&
       javaDurood.includes("return !errored[0];"), "honest player");
     check("Fix #61: DuroodUnlockPlugin exposes getAudioState (DND filter + stream volumes + notifications + channel version)",
       javaDuroodPlugin.includes("getAudioState") && javaDuroodPlugin.includes("getCurrentInterruptionFilter") &&
@@ -3652,10 +3674,10 @@ Object.assign(settings, _savedTz);
       const _av62 = { textContent: "" };
       els["#about-version"] = _av62;
       renderAboutVersion();
-      check("Fix #62: Settings → About shows the installed build (Build ৩৬)",
-        _av62.textContent === "সংস্করণ: Build ৩৬", _av62.textContent);
-      check("Fix #62: the build number is one constant (APP_BUILD_NUMBER = 36)",
-        APP_BUILD_NUMBER === 36, "build 36");
+      check("Fix #62 (UPDATED Fix #65): Settings → About shows the installed build (Build ৩৭)",
+        _av62.textContent === "সংস্করণ: Build ৩৭", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #65): the build number is one constant (APP_BUILD_NUMBER = 37)",
+        APP_BUILD_NUMBER === 37, "build 37");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3713,8 +3735,8 @@ Object.assign(settings, _savedTz);
         _list63.includes("১:০৪") && _list63.includes("৪:২৭") && _list63.includes("৭:০০") && _list63.includes("৮:৪০") &&
         !_list63.includes("১৩:০৪") && !_list63.includes("১৬:২৭") && !_list63.includes("১৯:০০") && !_list63.includes("২০:৪০") &&
         !_list63.includes(" - "), "pills 12h");
-      check("Fix #63: the list still has 5 tappable rows (detail) + 5 tracker buttons (pray)",
-        (_list63.match(/data-detail="/g) || []).length === 5 && (_list63.match(/data-pray="/g) || []).length === 5, "5+5");
+      check("Fix #63 (UPDATED Fix #65): the list still has 6 tappable rows (detail) + 6 tracker buttons (pray) — the 6th is Tahajjud",
+        (_list63.match(/data-detail="/g) || []).length === 6 && (_list63.match(/data-pray="/g) || []).length === 6, "6+6");
       // Nafl card rows + sehri/iftar strip are 12-hour too (force a rebuild
       // by changing the city key, then restore it).
       const _savedCity63 = settings.city; settings.city = "__fix63__";
@@ -3811,10 +3833,11 @@ Object.assign(settings, _savedTz);
       check("Fix #64: the Home background IS the selected photo now — body.home-bg uses img/home-bg.webp; the ring sky gradients are gone (no data-bg / updateThemeBackground)",
         css.includes("body.home-bg") && css.includes("home-bg.webp") &&
         !css.includes('.ring-hero[data-sky="dawn"]') && !css.includes("backdrop-filter:blur(8px)") && !css.includes("data-bg") && !src.includes("updateThemeBackground"), "photo bg ships");
-      check("Fix #64: the selected scene ships — img/home-bg.webp exists (source + built www/) and is the cleaned ChatGPT scene (no bg-dawn/bg-night, no dataset.bg)",
+      check("Fix #64 (UPDATED Fix #65): the selected scene ships — img/home-bg.webp exists (source + built www/) and is the cleaned ChatGPT scene; Fix #65 adds the four waqt variants (home-bg-fajr/dhuhr/asr/night) + dataset.homeBg switching",
         fs.existsSync("/home/hatch/workspace/deen-day/img/home-bg.webp") && fs.existsSync("/home/hatch/workspace/deen-day/www/img/home-bg.webp") &&
+        ["home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>fs.existsSync("/home/hatch/workspace/deen-day/img/"+f)) &&
         !fs.existsSync("/home/hatch/workspace/deen-day/img/bg-dawn.webp") && !fs.existsSync("/home/hatch/workspace/deen-day/img/bg-night.webp") &&
-        !css.includes("bg-dawn") && !css.includes("bg-night") && !css.includes("scene-") && !src.includes("dataset.bg") && !src.includes("data-bg"), "home-bg ships");
+        !css.includes("scene-") && src.includes("dataset.homeBg") && !src.includes("dataset.bg"), "home-bg ships");
     }
     // ---- Fix #64 (7 Dec 2026, the SELECTED gold-mosque home):
     // location pill detection, Bengali country names, gold current
@@ -3837,14 +3860,248 @@ Object.assign(settings, _savedTz);
         css.includes(".prayer-row.next{background:rgba(212,175,55,.14)"), "gold + green");
       check("Fix #64: the home background photo shows only on Home (body.home-bg toggled by showView)",
         src.includes('document.body.classList.toggle("home-bg", v==="home")'), "bg toggle");
-      check("Fix #64: the আরও menu exists (hamburger + nav More) and its items open their views",
-        src.includes("toggleMoreMenu()") && html.includes('id="btn-menu"') && html.includes('id="btn-nav-more"') &&
+      /* Fix #65: the nav More button is gone (3-item nav) — the header
+         hamburger (btn-menu) opens the same আরও menu now. */
+      check("Fix #64 (UPDATED Fix #65): the আরও menu exists (hamburger opens it) and its items open their views",
+        src.includes("toggleMoreMenu()") && html.includes('id="btn-menu"') && !html.includes('id="btn-nav-more"') &&
         src.includes('$("#more-menu [data-more-view]")'), "more menu");
       check("Fix #64: the নামাজ view holds the sun line + the forbidden + nafl sections (moved off Home, not deleted)",
         (() => { const _n64 = html.indexOf('id="view-namaz"');
           return _n64 > 0 && html.indexOf('id="sun-line"', _n64) > _n64 &&
             html.indexOf('id="forbid-section"', _n64) > _n64 && html.indexOf('id="nafl-section"', _n64) > _n64; })(),
         "namaz view");
+
+    // ---- Fix #65 (7 Dec 2026, Build 37) ----
+    // Countdown in the gold pill, Tahajjud pill, 3-item nav, waqt
+    // backgrounds, daily ayah, language-following location, once-per-waqt
+    // announcement, one dhikr fire per interval, exact alarms
+    // (setAlarmClock), media stream for the voice clips, stale-alarm guard.
+    {
+      const _saved65 = Object.assign({}, settings);
+      const _RealDate65 = Date;
+      const _tz65 = settings.tzName;
+      const _at65 = (h, m, s=0)=>{ const t = new Date(); t.setHours(h, m, s, 0); return t; };
+      const _mock65 = (t)=>{ globalThis.Date = class extends _RealDate65 { constructor(...a){ super(...(a.length ? a : [t.getTime()])); } static now(){ return t.getTime(); } }; };
+      const _d65 = (h, m)=>{ const t = new Date(); t.setHours(h, m, 0, 0); return t; };
+      let _timings65 = null;
+      try {
+        settings.lang = "bn"; settings.tzName = "";
+        settings.city = "Chemor"; settings.cityBn = "চেমর"; settings.cityEn = "Chemor"; settings.country = "Malaysia";
+        /* Fix #65: pin the canonical timings for this block — earlier
+           tests leave other timings behind (Dhuhr 13:01/13:04, Lastthird
+           02:03/02:30 or none), and the 03:30 + Dhuhr-minute tests below
+           need Lastthird 03:01 and Dhuhr 13:00. Restored in finally. */
+        _timings65 = __getTimings();
+        __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
+        /* The dhikr tick compares against lastDuroodRemAt/lastAstaghRemAt,
+           which start at the real load time — so the tick tests mock the
+           clock to AFTER the load time (real now + 11/21 min), never to a
+           fixed wall-clock hour that may already be past. */
+        const _realNow65 = Date.now();
+        check("Fix #65: APP_BUILD_NUMBER is 37", APP_BUILD_NUMBER===37, `build ${APP_BUILD_NUMBER}`);
+
+        // -- Countdown + Tahajjud pill (18:36, Asr current) --
+        _mock65(_at65(18, 36)); renderPrayers();
+        const _pl65 = els["#prayer-list"].innerHTML;
+        check("Fix #65: the gold current pill shows a live countdown 'বাকি HH:MM:SS' in Bengali digits, inside the pill (no separate ring)",
+          _pl65.includes('class="prayer-row current tappable" data-detail="Asr"') &&
+          /বাকি [০-৯]{2}:[০-৯]{2}:[০-৯]{2}/.test(_pl65) &&
+          _pl65.indexOf("বাকি") > _pl65.indexOf('data-detail="Asr"') &&
+          css.includes(".p-countdown"), "Asr gold + countdown");
+        check("Fix #65: Home shows a 6th Tahajjud pill at the top of the stack with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
+          _pl65.includes('data-detail="Tahajjud"') && _pl65.includes("রাতের শেষ তৃতীয়াংশ") &&
+          _pl65.indexOf('data-detail="Tahajjud"') < _pl65.indexOf('data-detail="Fajr"') &&
+          (_pl65.match(/p-range/g)||[]).length === 5, "Tahajjud top, 5 times");
+        check("Fix #65: the location pill shows the place in the app language (Bengali)",
+          els["#pill-loc"].textContent.includes("চেমর") && els["#pill-loc"].textContent.includes("মালয়েশিয়া"), els["#pill-loc"].textContent);
+        // -- Tahajjud current in the last third (03:30) --
+        _mock65(_at65(3, 30)); renderPrayers();
+        const _pl65t = els["#prayer-list"].innerHTML;
+        check("Fix #65: at 03:30 (last third of the night) the Tahajjud pill is gold with the countdown, and Isha is not current",
+          _pl65t.includes('class="prayer-row current tappable" data-detail="Tahajjud"') &&
+          /বাকি [০-৯]{2}:[০-৯]{2}:[০-৯]{2}/.test(_pl65t) &&
+          !_pl65t.includes('class="prayer-row current tappable" data-detail="Isha"'), "Tahajjud gold at 03:30");
+
+        // -- Waqt backgrounds --
+        check("Fix #65: the home background switches by current waqt (Fajr→dawn, Dhuhr→midday, Asr→golden, Maghrib→sunset, Isha→night, Tahajjud→night, before-Fajr→night)",
+          homeBgFile(currentWaqtId(_d65(5, 50)))==="home-bg-fajr.webp" &&
+          homeBgFile(currentWaqtId(_d65(13, 30)))==="home-bg-dhuhr.webp" &&
+          homeBgFile(currentWaqtId(_d65(17, 0)))==="home-bg-asr.webp" &&
+          homeBgFile(currentWaqtId(_d65(19, 30)))==="home-bg.webp" &&
+          homeBgFile(currentWaqtId(_d65(21, 0)))==="home-bg-night.webp" &&
+          homeBgFile(currentWaqtId(_d65(3, 30)))==="home-bg-night.webp" &&
+          homeBgFile(currentWaqtId(_d65(2, 0)))==="home-bg-night.webp" &&
+          isTahajjudNow(_d65(3, 30))===true && isTahajjudNow(_d65(13, 30))===false,
+          "waqt → scene");
+        check("Fix #65: the CSS has one scene rule per waqt (sunset stays the default) and all five scenes are bundled in www/img + the Android assets (offline)",
+          css.includes('body.home-bg[data-home-bg="fajr"]{background:url("img/home-bg-fajr.webp")') &&
+          css.includes('body.home-bg[data-home-bg="dhuhr"]{background:url("img/home-bg-dhuhr.webp")') &&
+          css.includes('body.home-bg[data-home-bg="asr"]{background:url("img/home-bg-asr.webp")') &&
+          css.includes('body.home-bg[data-home-bg="isha"], body.home-bg[data-home-bg="tahajjud"]{background:url("img/home-bg-night.webp")') &&
+          css.includes('body.home-bg{background:url("img/home-bg.webp")') &&
+          ["home-bg.webp","home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>
+            fs.existsSync("/home/hatch/workspace/deen-day/www/img/"+f) && fs.statSync("/home/hatch/workspace/deen-day/www/img/"+f).size > 100000 &&
+            fs.existsSync("/home/hatch/workspace/deen-day/android/app/src/main/assets/public/img/"+f)),
+          "5 scenes bundled");
+
+        // -- Background preload (eager, before first paint) --
+        check("Fix #65: all five home backgrounds are preloaded in <head> so the photo shows as soon as the app opens, not late",
+          ["home-bg.webp","home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>
+            html.includes(`<link rel="preload" as="image" href="img/${f}">`)),
+          "5 preload links");
+
+        // -- Daily ayah --
+        check("Fix #65: the daily ayah rotates — different days give different entries, the same day gives the same one, the list has 30+ verified entries",
+          DAILY_AYAH.length >= 30 &&
+          dailyAyahFor(new Date(2026, 0, 1)) !== dailyAyahFor(new Date(2026, 0, 2)) &&
+          dailyAyahFor(new Date(2026, 0, 1)) === dailyAyahFor(new Date(2026, 0, 1)) &&
+          DAILY_AYAH.every(a=>a.bn && a.en && a.surahBn && a.surahEn && a.ayah) &&
+          DAILY_AYAH.some(a=>a.surahBn==="আলে ইমরান" && a.ayah===185 && a.bn.includes("মৃত্যুর স্বাদ")),
+          `${DAILY_AYAH.length} ayahs`);
+        const _ayahToday65 = dailyAyahFor();
+        check("Fix #65: the Home quote renders today's ayah with its surah reference (Bengali)",
+          els["#home-quote"].innerHTML.includes(_ayahToday65.bn) && els["#home-quote"].innerHTML.includes(`সূরা ${_ayahToday65.surahBn}`),
+          _ayahToday65.surahBn + " " + _ayahToday65.ayah);
+        settings.lang = "en"; renderHomeQuote();
+        check("Fix #65: the Home quote follows the app language (English: 'Surah … Ayah …')",
+          els["#home-quote"].innerHTML.includes("Surah") && els["#home-quote"].innerHTML.includes(_ayahToday65.en),
+          "en quote");
+        settings.lang = "bn";
+
+        // -- Location name follows the app language --
+        check("Fix #65: the location name follows the app language — Bengali when Bengali, English when English, English fallback when no Bengali name was fetched",
+          displayCity()==="চেমর" && displayCountry()==="মালয়েশিয়া" &&
+          (settings.lang = "en", displayCity()==="Chemor" && displayCountry()==="Malaysia") &&
+          (settings.lang = "bn", settings.cityBn = "", displayCity()==="Chemor"),
+          "bn/en/fallback");
+        settings.cityBn = "চেমর"; settings.lang = "bn";
+        check("Fix #65: location detection asks BigDataCloud for the place name in the app language (bn + en in parallel), falling back to English",
+          src.includes("localityLanguage=${lang}") && src.includes("localityLanguage=${other}") && src.includes("Promise.allSettled"),
+          "localityLanguage bn+en");
+
+        // -- Bottom nav (3 items) + every view reachable --
+        const _nav65 = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
+        check("Fix #65: bottom nav has exactly 3 items (হোম, নামাজ, সেটিংস) and শিক্ষা/কুরআন moved into the আরও hamburger menu — every view stays reachable",
+          (_nav65.match(/<button/g)||[]).length === 3 &&
+          _nav65.includes('data-view="home"') && _nav65.includes('data-view="namaz"') && _nav65.includes('data-view="settings"') &&
+          !_nav65.includes('data-view="quran"') && html.includes('data-more-view="quran"') && src.includes('$("#more-menu [data-more-view]")'),
+          "3-item nav");
+
+        // -- Pre-azan window + unlock (the pre-azan-on-unlock bug) --
+        const _list65 = buildPrayerAlarmList();
+        const _pre65 = _list65.filter(a=>PREAZAN_IDS.includes(a.id) || PREAZAN5_IDS.includes(a.id));
+        check("Fix #65: the pre-azan alarm list never contains a past entry and every pre-azan entry is silent (speak:false), clock:true, with the verbatim Fix #8 text",
+          _pre65.length === 10 &&
+          _pre65.every(a=>a.at.getTime() > Date.now() && a.speak === false && a.clock === true && a.body === a.speakText) &&
+          _pre65.every(a=>Object.values(PREAZAN_TEXTS).includes(a.body) || a.body === JUMUAH_PREAZAN_TEXT),
+          `${_pre65.length} pre-azan entries`);
+        check("Fix #65: every prayer-family alarm carries clock:true (setAlarmClock) and a future fire time — no inexact repeating alarm",
+          _list65.length > 0 && _list65.every(a=>a.clock === true && a.at.getTime() > Date.now()),
+          `${_list65.length} alarms`);
+        check("Fix #65: syncPrayerAlarms passes the clock flag to the native plugin so the prayer alarms actually become setAlarmClock alarms",
+          src.includes("clock: !!a.clock"), "clock mapped");
+        check("Fix #65: the unlock receiver plays ONLY the durood (DuroodPlayer.playOnce) — no pre-azan, no speak, no azan service on unlock",
+          javaUnlock.includes("DuroodPlayer.playOnce") && !javaUnlock.includes("preazan") && !javaUnlock.includes("speakText") && !javaUnlock.includes("AzanPlaybackService"),
+          "unlock = durood only");
+        check("Fix #65: the native receiver drops stale alarm deliveries (older than 10 minutes) instead of playing the pre-azan/azan hours late on unlock",
+          javaReceiver.includes("STALE_ALARM_WINDOW_MS") && javaReceiver.includes("isStaleDelivery") && javaReceiver.includes("if (!stale) startClipService"),
+          "stale guard");
+
+        // -- Once-per-waqt announcement (checkAzan) --
+        globalThis.SpeechSynthesisUtterance = class { constructor(t){ this.text = t; this.lang = ""; } };
+        const _spoken65 = [];
+        globalThis.speechSynthesis = { cancel(){}, speak(u){ _spoken65.push(u); } };
+        let _played65 = false;
+        __$("#audio-azan").play = ()=>{ _played65 = true; return Promise.resolve(); };
+        settings.alarmSound = {Fajr:["azan"], Dhuhr:["azan"], Asr:["azan"], Maghrib:["azan"], Isha:["azan"], Duha:["name"], Tahajjud:["name"], ForbMorning:["name"], ForbNoon:["name"], ForbEvening:["name"], Sehri:["name"], Iftar:["name"]};
+        settings.alarmOn = {Fajr:true, Dhuhr:true, Asr:true, Maghrib:true, Isha:true, Tahajjud:true, Sehri:true, Iftar:true, Duha:true};
+        settings.azan = true;
+        delete globalThis.Capacitor; // foreground path: no native alarm armed
+        Object.keys(__getRungToday()).forEach(k=>delete __getRungToday()[k]);
+        __clearAnnounced();
+        _mock65(_at65(14, 0)); checkAzan();
+        check("Fix #65: outside any waqt the announcement never fires (no speak, no azan)",
+          _spoken65.length===0 && _played65===false, "14:00 quiet");
+        const _dhuhrMin65 = toMin(__getTimings().Dhuhr) + (settings.offsets.Dhuhr || 0);
+        _mock65(_at65(Math.floor(_dhuhrMin65/60), _dhuhrMin65%60)); checkAzan();
+        check("Fix #65: at the waqt minute the announcement speaks once in Bengali and plays the azan",
+          _spoken65.length===1 && _spoken65[0].text===AZAN_SPEAK_TEXTS.Dhuhr && _spoken65[0].lang==="bn-BD" && _played65===true,
+          _spoken65.length ? _spoken65[0].text.slice(0, 40) : "nothing spoken");
+        checkAzan();
+        check("Fix #65: a second call in the same minute does not speak or play again",
+          _spoken65.length===1 && _played65===true, "once only");
+        Object.keys(__getRungToday()).forEach(k=>delete __getRungToday()[k]);
+        checkAzan();
+        check("Fix #65: even with the minute-guard cleared, the same waqt is never announced twice (persistent once-per-waqt guard)",
+          _spoken65.length===1 && _played65===true, "guard holds");
+
+        // -- Dhikr: once per interval, on time; istighfar reaches the native plugin --
+        // NOTE: app.js is "use strict", so the eval-scope fireDhikrReminder
+        // cannot be stubbed by reassignment from this file (the tick would
+        // keep calling the original). Observe the REAL path instead: the
+        // tick fires the reminder, which plays #audio-durood / #audio-istighfar
+        // through playPreviewEl — so stub the elements' play() (the Fix #40/#61
+        // pattern) and count the plays.
+        const _fired65 = [];
+        __$("#audio-durood").play = ()=>{ _fired65.push("durood"); return Promise.resolve(); };
+        __$("#audio-istighfar").play = ()=>{ _fired65.push("astagh"); return Promise.resolve(); };
+        settings.duroodRemOn = true; settings.duroodRemMin = 5; settings.duroodRemSound = true;
+        settings.astaghRemOn = true; settings.astaghRemMin = 10; settings.astaghRemSound = true;
+        __setDhikrScheduleState({ durood: 0, istighfar: 0, at: 0, error: null, duroodChannel: "", istighfarChannel: "", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 });
+        __setDhikrLastFire(_realNow65 - 20*60000); // both kinds last fired 20 real minutes ago
+        _mock65(new Date(_realNow65 + 11*60000)); checkDhikrReminders();
+        check("Fix #65: the in-app tick fires each dhikr reminder once per interval — durood AND istighfar both sound when their reminder fires",
+          _fired65.includes("durood") && _fired65.includes("astagh"), _fired65.join(","));
+        _fired65.length = 0; checkDhikrReminders();
+        check("Fix #65: the same tick does not fire the same reminder twice in one interval",
+          _fired65.length===0, "no duplicate");
+        __setDhikrScheduleState({ durood: 5, istighfar: 10, at: Date.now(), error: null, duroodChannel: "native-fgs", istighfarChannel: "native-fgs", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 });
+        _mock65(new Date(_realNow65 + 21*60000)); checkDhikrReminders();
+        check("Fix #65: when the native exact alarm is armed, the in-app tick does not fire the same reminder a second time (one interval = one durood)",
+          _fired65.length===0, "native owns it");
+        __setDhikrScheduleState({ durood: 0, istighfar: 0, at: 0, error: null, duroodChannel: "", istighfarChannel: "", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 });
+        checkDhikrReminders();
+        check("Fix #65: on the next interval the reminder fires again, once (repetition as set — 5/10 min — is correct; only the duplicates were the bug)",
+          _fired65.includes("durood") && _fired65.includes("astagh"), _fired65.join(","));
+        const _dhikrArgs65 = [];
+        globalThis.Capacitor = { Plugins: { PrayerAlarm: { setDhikrReminders: async (a)=>{ _dhikrArgs65.push(a); return { duroodArmed: !!a.duroodOn, astaghArmed: !!a.astaghOn, duroodNext: Date.now()+300000, astaghNext: Date.now()+600000 }; } }, LocalNotifications: { cancel: async()=>({}) } } };
+        settings.duroodRemOn = true; settings.duroodRemMin = 5; settings.duroodRemSound = true;
+        settings.astaghRemOn = true; settings.astaghRemMin = 10; settings.astaghRemSound = true;
+        await scheduleNativeDhikr();
+        const _ds65 = __getDhikrScheduleState();
+        check("Fix #65: the istighfar reminder reaches the native plugin (astaghOn/astaghMin/astaghSound) and is armed — it must sound, not stay silent",
+          _dhikrArgs65.length===1 && _dhikrArgs65[0].astaghOn===true && _dhikrArgs65[0].astaghMin===10 && _dhikrArgs65[0].astaghSound===true &&
+          _dhikrArgs65[0].duroodOn===true && _dhikrArgs65[0].duroodMin===5 && _ds65.istighfar===1 && _ds65.durood===1,
+          `durood=${_ds65.durood} istighfar=${_ds65.istighfar}`);
+        delete globalThis.Capacitor;
+
+        // -- Java: exact alarms + media stream + queue + lock/dedup --
+        check("Fix #65: AlarmScheduler uses setAlarmClock for clock alarms (fires in deep sleep / app standby, no exact-alarm grant needed)",
+          javaSched.includes("setAlarmClock") && javaSched.includes('alarm.optBoolean("clock", false)') && javaSched.includes("AlarmClockInfo") && javaSched.includes("MainActivity.class"),
+          "setAlarmClock");
+        check("Fix #65: DuroodPlayer plays the durood on the MEDIA stream (USAGE_MEDIA) so the media volume buttons control it",
+          javaDurood.includes("USAGE_MEDIA") && !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(javaDurood),
+          "media stream");
+        check("Fix #65: AzanPlaybackService plays the voice clips (durood, istighfar, reminders) on USAGE_MEDIA and keeps the azan on USAGE_NOTIFICATION",
+          javaService.includes("clipResId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA"),
+          "clips media, azan notification");
+        check("Fix #65: AzanPlaybackService queues a short clip arriving while another plays instead of cutting it dead (the istighfar is no longer killed by the durood)",
+          javaService.includes("clipQueue.offer(clipResId)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
+          "clip queue");
+        check("Fix #65: DuroodPlayer's lock handles OverlappingFileLockException (same-process double play) and dedups plays within 6 s (one unlock = one durood)",
+          javaDurood.includes("OverlappingFileLockException") && javaDurood.includes("DEDUP_WINDOW_MS") && javaDurood.includes("recentlyPlayed(context)"),
+          "lock + dedup");
+      } finally {
+        Object.assign(settings, _saved65);
+        settings.tzName = _tz65; globalThis.Date = _RealDate65;
+        if (_timings65) __setTimings(_timings65);
+        delete globalThis.Capacitor;
+        delete globalThis.speechSynthesis; delete globalThis.SpeechSynthesisUtterance;
+        __setDhikrScheduleState({ durood: 0, istighfar: 0, at: 0, error: null, duroodChannel: "", istighfarChannel: "", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 });
+        Object.keys(__getRungToday()).forEach(k=>delete __getRungToday()[k]);
+        __clearAnnounced();
+      }
+    }
     }
   } finally {
     console.log(`\n${pass} passed, ${fail} failed`);

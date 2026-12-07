@@ -116,7 +116,7 @@ function check(name, ok, extra=""){ console.log((ok?"PASS":"FAIL")+" | "+name+(e
   __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"17:18", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
   settings.offsets = {Fajr:0, Dhuhr:0, Asr:0, Maghrib:0, Isha:0};
   renderPrayers();
-  check("renderPrayers marks 5 tappable rows", (els["#prayer-list"].innerHTML.match(/data-detail="/g)||[]).length===5); // NOTE (Build #19): rows are tappable via data-detail now (opens the prayer-detail page); the old data-pray-row attribute is gone — the done-circle buttons carry data-pray.
+  check("renderPrayers marks 6 tappable rows (Fix #65: 5 fard + Tahajjud)", (els["#prayer-list"].innerHTML.match(/data-detail="/g)||[]).length===6); // NOTE (Build #19): rows are tappable via data-detail now (opens the prayer-detail page); the old data-pray-row attribute is gone — the done-circle buttons carry data-pray.
 
   // ---- Nafl redesign ----
   // NOTE (Build #19): the old Nafl UI (renderWindows / updateNaflCountdown

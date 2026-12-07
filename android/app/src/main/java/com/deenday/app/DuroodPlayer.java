@@ -22,8 +22,9 @@ import java.util.concurrent.TimeUnit;
  * playback (see below).
  *
  * The playback pattern is the one proven by the old unlock receiver
- * (Fix #3 / Build #19 / Fix #6): explicit notification audio
- * attributes + full volume, with a MediaPlayer.create() fallback.
+ * (Fix #3 / Build #19 / Fix #6): explicit audio attributes + full
+ * volume, with a MediaPlayer.create() fallback. Fix #65: the attributes
+ * are USAGE_MEDIA now (the durood follows the media volume buttons).
  * playOnce() runs on the CALLER's background thread (both callers use
  * goAsync + a thread) and blocks until the 3.72 s clip finishes, errors
  * out, or 10 s elapse — so the caller can post the reminder
@@ -61,12 +62,24 @@ public final class DuroodPlayer {
         by one — the "last play" timestamp stays honest, which is
         what the diagnostic relies on.) */
     public static boolean playOnce(Context context) {
-        // Fix #63: cross-process play lock (see the class note) — the
-        // second receiver of one unlock returns false here and only
-        // posts its reminder notification.
-        if (!acquirePlayLock(context)) return false;
+        // Fix #65: the Fix #63 lock had two holes, and the user heard the
+        // durood many times at once on one unlock — see acquirePlayLock.
+        int lockResult = acquirePlayLock(context);
+        if (lockResult == LOCK_BUSY || lockResult == LOCK_OVERLAP) return false;
+        // Fix #65: one unlock = one durood. The manifest receiver and the
+        // keep-alive service's dynamic receiver can fire seconds apart
+        // for the SAME unlock; the file lock only excludes SIMULTANEOUS
+        // plays, so a second delivery arriving after the first clip
+        // finished would play again. A play started within the last 6 s
+        // (the clip is 3.72 s) is the same unlock — skip it. Separate
+        // unlocks minutes apart are unaffected, and so is the ✅ replay
+        // (it is a tap, minutes after the unlock, not within 6 s of one).
+        if (recentlyPlayed(context)) {
+            if (lockResult == LOCK_ACQUIRED) releasePlayLock();
+            return false;
+        }
         MediaPlayer mp = createPlayer(context);
-        if (mp == null) { releasePlayLock(); return false; }
+        if (mp == null) { if (lockResult == LOCK_ACQUIRED) releasePlayLock(); return false; }
         CountDownLatch done = new CountDownLatch(1);
         final boolean[] errored = {false};
         mp.setOnCompletionListener(m -> done.countDown());
@@ -75,16 +88,35 @@ public final class DuroodPlayer {
             mp.start();
         } catch (Exception e) {
             safeRelease(mp);
-            releasePlayLock();
+            if (lockResult == LOCK_ACQUIRED) releasePlayLock();
             return false;
         }
-        if (errored[0]) { safeRelease(mp); releasePlayLock(); return false; }
+        if (errored[0]) { safeRelease(mp); if (lockResult == LOCK_ACQUIRED) releasePlayLock(); return false; }
+        markPlayed(context);
         DuroodUnlockReceiver.incrementCount(context);
         try { done.await(10, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
         try { if (mp.isPlaying()) mp.stop(); } catch (Exception ignored) {}
         safeRelease(mp);
-        releasePlayLock();
+        if (lockResult == LOCK_ACQUIRED) releasePlayLock();
         return !errored[0];
+    }
+
+    /* Fix #65: one unlock = one durood — the timestamp of the last play
+       start (SharedPreferences, visible across processes). */
+    private static final String KEY_LAST_PLAY_MS = "durood_last_play_ms";
+    private static final long DEDUP_WINDOW_MS = 6000L;
+
+    private static boolean recentlyPlayed(Context context) {
+        try {
+            long last = context.getSharedPreferences("mydeen", Context.MODE_PRIVATE).getLong(KEY_LAST_PLAY_MS, 0);
+            return last > 0 && System.currentTimeMillis() - last < DEDUP_WINDOW_MS;
+        } catch (Exception e) { return false; }
+    }
+
+    private static void markPlayed(Context context) {
+        try {
+            context.getSharedPreferences("mydeen", Context.MODE_PRIVATE).edit().putLong(KEY_LAST_PLAY_MS, System.currentTimeMillis()).apply();
+        } catch (Exception ignored) {}
     }
 
     /* Fix #63: exclusive file lock, held for one playback. The lock is
@@ -94,18 +126,47 @@ public final class DuroodPlayer {
        process's tryLock() returns null while the first holds it, and
        the OS releases it if the holding process dies. A lock-file
        failure returns true (play anyway) so audio is never blocked by
-       the lock itself. */
+       the lock itself.
+       Fix #65: the Fix #63 lock had two holes. (1) FileChannel.tryLock()
+       THROWS OverlappingFileLockException when the lock is already held
+       by the SAME process — the generic catch returned true ("play
+       anyway"), so a second concurrent playOnce() in one process played
+       a second overlapping durood. (2) The failed acquire overwrote the
+       static stream/lock fields, so the first holder's lock could never
+       be released. acquirePlayLock now reports the outcome — ACQUIRED,
+       BUSY (held by the other process: do not play), OVERLAP (held by
+       this process: do not play) or ERROR (the lock file could not be
+       opened: play anyway, the old behaviour) — and the statics are only
+       assigned after a successful tryLock. */
+    private static final int LOCK_ACQUIRED = 1;
+    private static final int LOCK_BUSY = 0;
+    private static final int LOCK_OVERLAP = -1;
+    private static final int LOCK_ERROR = -2;
     private static java.nio.channels.FileLock sPlayLock;
     private static java.io.FileOutputStream sPlayLockStream;
 
-    private static boolean acquirePlayLock(Context context) {
+    private static int acquirePlayLock(Context context) {
+        java.io.FileOutputStream stream = null;
         try {
             java.io.File f = new java.io.File(context.getFilesDir(), "durood-play.lock");
-            sPlayLockStream = new java.io.FileOutputStream(f);
-            sPlayLock = sPlayLockStream.getChannel().tryLock();
-            return sPlayLock != null;
+            stream = new java.io.FileOutputStream(f);
+            java.nio.channels.FileLock lock;
+            try {
+                lock = stream.getChannel().tryLock();
+            } catch (java.nio.channels.OverlappingFileLockException e) {
+                try { stream.close(); } catch (Exception ignored) {}
+                return LOCK_OVERLAP;
+            }
+            if (lock == null) {
+                try { stream.close(); } catch (Exception ignored) {}
+                return LOCK_BUSY;
+            }
+            sPlayLockStream = stream;
+            sPlayLock = lock;
+            return LOCK_ACQUIRED;
         } catch (Exception e) {
-            return true;
+            try { if (stream != null) stream.close(); } catch (Exception ignored) {}
+            return LOCK_ERROR;
         }
     }
 
@@ -116,14 +177,16 @@ public final class DuroodPlayer {
         sPlayLockStream = null;
     }
 
-    /** Same explicit player as the old unlock receiver (Fix #6):
-        notification audio attributes + full volume, with a
-        MediaPlayer.create() fallback. */
+    /** Same explicit player as the old unlock receiver (Fix #6) — but on
+        the MEDIA stream (Fix #65): the durood must follow the phone's
+        media volume buttons, so it uses USAGE_MEDIA (STREAM_MUSIC),
+        not the notification stream. Fallback is MediaPlayer.create()
+        with the same media attributes. */
     public static MediaPlayer createPlayer(Context context) {
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             Uri uri = Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.durood);
@@ -134,7 +197,13 @@ public final class DuroodPlayer {
         } catch (Exception ignored) {
             try {
                 MediaPlayer mp = MediaPlayer.create(context, R.raw.durood);
-                if (mp != null) mp.setVolume(1.0f, 1.0f);
+                if (mp != null) {
+                    mp.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build());
+                    mp.setVolume(1.0f, 1.0f);
+                }
                 return mp;
             } catch (Exception ignored2) {
                 return null;

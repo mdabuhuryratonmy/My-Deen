@@ -489,6 +489,14 @@ body{background:linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%); b
    ring + Top Features grid are GONE (their rules above are removed);
    the fasting ring keeps the shared .ring-* rules. */
 body.home-bg{background:url("img/home-bg.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+/* Fix #65: the Home background follows the current waqt (applyHomeBackground
+   sets body[data-home-bg]); the sunset scene stays the default (Maghrib).
+   All five images are preloaded in index.html, so a waqt change swaps
+   instantly from cache. */
+body.home-bg[data-home-bg="fajr"]{background:url("img/home-bg-fajr.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+body.home-bg[data-home-bg="dhuhr"]{background:url("img/home-bg-dhuhr.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+body.home-bg[data-home-bg="asr"]{background:url("img/home-bg-asr.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+body.home-bg[data-home-bg="isha"], body.home-bg[data-home-bg="tahajjud"]{background:url("img/home-bg-night.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
 header .brand{flex:1; justify-content:center; text-align:center}
 .home-logo{font-size:28px; line-height:1}
 .home-quote{margin:10px 6px 0; text-align:center; font-size:17px; font-weight:700; line-height:1.6; color:var(--gold-l); text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.5)}
@@ -501,6 +509,9 @@ header .brand{flex:1; justify-content:center; text-align:center}
 #view-home #prayer-list .prayer-row .p-range{color:var(--gold-l)}
 #view-home #prayer-list .prayer-row.current{background:linear-gradient(135deg,#d4af37,#f0cb60); border-color:#f0cb60}
 #view-home #prayer-list .prayer-row.current .p-name, #view-home #prayer-list .prayer-row.current .p-range{color:#2a1f00}
+/* Fix #65: the live countdown inside the gold current pill ("বাকি ০৮:৪২:৪০") —
+   dark text on the gold pill, bold so it reads at a glance. */
+#view-home #prayer-list .prayer-row.current .p-name small.p-countdown{color:#2a1f00; font-weight:700; font-size:13px}
 #view-home #prayer-list .prayer-row.current .done-circle{border-color:#2a1f00}
 #view-home #prayer-list .prayer-row.current .done-circle.done{background:#0d7a5c; border-color:#0d7a5c}
 .allah-plaque{margin:0 0 14px; max-width:62%}

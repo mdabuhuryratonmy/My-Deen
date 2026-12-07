@@ -70,8 +70,32 @@ import org.json.JSONObject;
  * something. A dhikr alarm re-arms by its interval (not by a day) and
  * never goes through rescheduleNextDay (its id is not in the prayer
  * stored list, so the Fix #39 zombie rule there would cancel it).
+ *
+ * Fix #65 (7 Dec 2026): a pre-azan / azan alarm delivered LATE must not
+ * speak. On Realme/ColorOS the app is frozen when unused, and exact
+ * alarms queued while frozen are delivered when the device wakes on
+ * unlock — so the user heard "[Waqt] নামাজের সময় হয়েছে, মিসওয়াক ও
+ * অজু করে নামাজের প্রস্তুতি নিন" at a time that was NOT prayer time,
+ * together with the unlock durood, and a whole day of queued alarms
+ * arriving at once repeated the announcement over and over. The
+ * scheduled fire time rides in the intent ("at"); a delivery more than
+ * 10 minutes late is outside the waqt window, so the clip / TTS is
+ * skipped and only the silent visual posts. The alarm still re-arms
+ * for tomorrow below, so the next day is unaffected. A legacy alarm
+ * with no "at" (0) plays as before.
  */
 public class AlarmReceiver extends BroadcastReceiver {
+    /* Fix #65: a pre-azan / azan delivery more than this late is outside
+       its waqt window — see the class note. */
+    private static final long STALE_ALARM_WINDOW_MS = 10 * 60 * 1000L;
+
+    /** True when an alarm fired more than STALE_ALARM_WINDOW_MS after its
+        scheduled time. A missing "at" (legacy alarm, 0) is never stale. */
+    private static boolean isStaleDelivery(long scheduledAtMs) {
+        if (scheduledAtMs <= 0) return false;
+        return System.currentTimeMillis() - scheduledAtMs > STALE_ALARM_WINDOW_MS;
+    }
+
     @Override
     public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
@@ -83,6 +107,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             // Fix #24: stale stored alarms from the old build carry
             // type "azan" — post them on the new channel too.
             if (type.equals("azan")) type = "azan-v2";
+            // Fix #65: a pre-azan / azan alarm delivered LATE must not
+            // speak (see the class note) — the scheduled fire time rides
+            // in the intent ("at").
+            boolean stale = (type.startsWith("preazan") || "azan-v2".equals(type))
+                    && isStaleDelivery(intent.getLongExtra("at", 0));
             String title = intent.getStringExtra("title");
             String body = intent.getStringExtra("body");
             // Fix #42: a sounding azan plays as real media, not as the
@@ -97,11 +126,16 @@ public class AlarmReceiver extends BroadcastReceiver {
             // is silent whenever the service started the clip.
             String visualChannel = type;
             if ("azan-v2".equals(type)) {
-                startClipService(context, id, title, body, "azan");
+                // Fix #65: a stale azan never rings (see the class note).
+                if (!stale) startClipService(context, id, title, body, "azan");
                 visualChannel = "azan-v2-silent";
             } else if (type.startsWith("preazan")) {
-                boolean fgsOk = startClipService(context, id, title, body, clipForPreazan(type, intent.getStringExtra("prayerId")));
-                visualChannel = fgsOk ? "prayer-visual" : type;
+                boolean fgsOk = false;
+                // Fix #65: a stale pre-azan never speaks — and it must not
+                // fall back to the sounding channel either, or the guard
+                // would be defeated; the visual posts silently.
+                if (!stale) fgsOk = startClipService(context, id, title, body, clipForPreazan(type, intent.getStringExtra("prayerId")));
+                visualChannel = fgsOk ? "prayer-visual" : (stale ? "prayer-visual" : type);
             } else if (type.startsWith("dhikr-")) {
                 boolean soundOn = intent.getBooleanExtra("soundOn", true);
                 boolean fgsOk = false;
@@ -154,6 +188,8 @@ public class AlarmReceiver extends BroadcastReceiver {
             // even a stale pre-azan alarm from an older build stays
             // silent here; the JS re-sync replaces it on next app open.
             if (type.startsWith("preazan")) toSpeak = null;
+            // Fix #65: a stale delivery never speaks (see the class note).
+            if (stale) toSpeak = null;
             if (intent.getBooleanExtra("speak", false) && toSpeak != null && !toSpeak.isEmpty()) {
                 final String text = toSpeak;
                 final Context appCtx = context.getApplicationContext();

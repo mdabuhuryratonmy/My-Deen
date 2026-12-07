@@ -1792,6 +1792,11 @@ const PHRASE = {
   "m": {"ar":" د", "de":" Min.", "es":" min", "fa":" دقیقه", "fr":" min", "ha":" minti", "hi":" मिनट", "id":" mnt", "ms":" min", "ps":" دقیقې", "ru":" мин", "sw":" dak", "tr":" dk", "ur":" منٹ"},
 };
 const PRAYER_NAMES = {"en": {"Fajr": "Fajr", "Sunrise": "Sunrise", "Dhuhr": "Dhuhr", "Asr": "Asr", "Maghrib": "Maghrib", "Isha": "Isha"}, "ar": {"Fajr": "الفجر", "Sunrise": "الشروق", "Dhuhr": "الظهر", "Asr": "العصر", "Maghrib": "المغرب", "Isha": "العشاء"}, "bn": {"Fajr": "ফজর", "Sunrise": "সূর্যোদয়", "Dhuhr": "যোহর", "Asr": "আসর", "Maghrib": "মাগরিব", "Isha": "ইশা"}, "ur": {"Fajr": "فجر", "Sunrise": "طلوع آفتاب", "Dhuhr": "ظہر", "Asr": "عصر", "Maghrib": "مغرب", "Isha": "عشاء"}, "ms": {"Fajr": "Subuh", "Sunrise": "Syuruk", "Dhuhr": "Zuhur", "Asr": "Asar", "Maghrib": "Maghrib", "Isha": "Isyak"}, "id": {"Fajr": "Subuh", "Sunrise": "Syuruk", "Dhuhr": "Zuhur", "Asr": "Asar", "Maghrib": "Maghrib", "Isha": "Isya"}, "tr": {"Fajr": "Sabah", "Sunrise": "Güneş", "Dhuhr": "Öğle", "Asr": "İkindi", "Maghrib": "Akşam", "Isha": "Yatsı"}, "fa": {"Fajr": "فجر", "Sunrise": "طلوع آفتاب", "Dhuhr": "ظهر", "Asr": "عصر", "Maghrib": "مغرب", "Isha": "عشاء"}, "fr": {"Fajr": "Fajr", "Sunrise": "Lever du soleil", "Dhuhr": "Dhohr", "Asr": "Asr", "Maghrib": "Maghrib", "Isha": "Icha"}, "hi": {"Fajr": "फ़ज्र", "Sunrise": "सूर्योदय", "Dhuhr": "ज़ुहर", "Asr": "अस्र", "Maghrib": "मग़रिब", "Isha": "इशा"}, "ps": {"Fajr": "فجر", "Sunrise": "لمر خاته", "Dhuhr": "ماسپښین", "Asr": "مازیګر", "Maghrib": "ماښام", "Isha": "ماسختن"}, "ha": {"Fajr": "Asuba", "Sunrise": "Fitowar rana", "Dhuhr": "Azahar", "Asr": "La'asar", "Maghrib": "Magriba", "Isha": "Isha'i"}, "sw": {"Fajr": "Alfajiri", "Sunrise": "Jua", "Dhuhr": "Adhuhuri", "Asr": "Alasiri", "Maghrib": "Magharibi", "Isha": "Isha"}, "ru": {"Fajr": "Фаджр", "Sunrise": "Восход", "Dhuhr": "Зухр", "Asr": "Аср", "Maghrib": "Магриб", "Isha": "Иша"}, "es": {"Fajr": "Fajr", "Sunrise": "Amanecer", "Dhuhr": "Dhuhr", "Asr": "Asr", "Maghrib": "Magrib", "Isha": "Isha"}, "de": {"Fajr": "Fajr", "Sunrise": "Sonnenaufgang", "Dhuhr": "Dhuhr", "Asr": "Asr", "Maghrib": "Maghrib", "Isha": "Ischa"}};
+/* Fix #65 (7 Dec 2026): Tahajjud's name in every language — the Home
+   Tahajjud pill (and its detail page) use pname("Tahajjud"), which
+   returned undefined before this (PRAYER_NAMES had no Tahajjud row). */
+const TAHAJJUD_NAMES = {bn:"তাহাজ্জুদ", en:"Tahajjud", ar:"التهجد", ur:"تہجد", ms:"Tahajud", id:"Tahajud", tr:"Teheccüd", fa:"تهجد", fr:"Tahajjud", hi:"तहज्जुद", ps:"تهجد", ha:"Tahajjud", sw:"Tahajjud", ru:"Тахаджуд", es:"Tahajjud", de:"Tahajjud"};
+for (const _l of Object.keys(PRAYER_NAMES)) if (!PRAYER_NAMES[_l].Tahajjud) PRAYER_NAMES[_l].Tahajjud = TAHAJJUD_NAMES[_l] || "Tahajjud";
 const pname = id => (PRAYER_NAMES[settings.lang] || PRAYER_NAMES.en)[id] || PRAYER_NAMES.en[id];
 const DIRS = {"en": ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"], "ar": ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي", "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"], "bn": ["উত্তর", "উত্তর-পূর্ব", "পূর্ব", "দক্ষিণ-পূর্ব", "দক্ষিণ", "দক্ষিণ-পশ্চিম", "পশ্চিম", "উত্তর-পশ্চিম"], "ur": ["شمال", "شمال مشرق", "مشرق", "جنوب مشرق", "جنوب", "جنوب مغرب", "مغرب", "شمال مغرب"], "fa": ["شمال", "شمال شرقی", "شرق", "جنوب شرقی", "جنوب", "جنوب غربی", "غرب", "شمال غربی"], "ms": ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"], "id": ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"], "tr": ["Kuzey", "Kuzeydoğu", "Doğu", "Güneydoğu", "Güney", "Güneybatı", "Batı", "Kuzeybatı"], "fr": ["Nord", "Nord-Est", "Est", "Sud-Est", "Sud", "Sud-Ouest", "Ouest", "Nord-Ouest"], "hi": ["उत्तर", "उत्तर-पूर्व", "पूर्व", "दक्षिण-पूर्व", "दक्षिण", "दक्षिण-पश्चिम", "पश्चिम", "उत्तर-पश्चिम"], "ru": ["Север", "Северо-восток", "Восток", "Юго-восток", "Юг", "Юго-запад", "Запад", "Северо-запад"], "es": ["Norte", "Noreste", "Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste"], "de": ["Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten"]};
 const dirName = idx => (DIRS[settings.lang] || DIRS.en)[idx];
@@ -1811,7 +1816,7 @@ const Lb = (bn, en) => { const l = settings.lang; if (l==="bn") return bn;
   return en; };
 
 /* ---------------- settings ---------------- */
-const DEFAULTS = {city:"", country:"", lat:null, lon:null, method:0, school:0, schoolExplicit:false,
+const DEFAULTS = {city:"", country:"", cityBn:"", cityEn:"", lat:null, lon:null, method:0, school:0, schoolExplicit:false,
   lang:"en", theme:"dark", azan:true, adhan:"a1", reciter:"ar.alafasy", notif:false, tasbihTarget:33,
   autoLoc:true, useCoords:false, profileName:"", gmail:"", duroodOnUnlock:true, duroodRemindSound:"reminder", duroodAppSettingsOpened:false, learnMadhhab:"hanafi",
   dailyNotif:true, duroodRemOn:true, duroodRemMin:30, duroodRemSound:true, astaghRemOn:true, astaghRemMin:30, astaghRemSound:true,
@@ -2003,6 +2008,11 @@ const PRAYERS = [
   {id:"Isha", bn:"ইশা", en:"Isha"}
 ];
 const PRAYER_IDS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
+/* Fix #65: the Home pill stack — Tahajjud first (top, near the mosque),
+   then the five fard prayers. PRAYER_IDS itself is untouched: the alarm
+   scheduler, checkAzan and the tracker all loop over the five fard only
+   (Tahajjud stays a silent notification, never an azan). */
+const HOME_PRAYER_IDS = ["Tahajjud", ...PRAYER_IDS];
 let timings = null, hijriInfo = null, timingsDate = null;
 function toMin(hhmm){ const m = String(hhmm).match(/(\d+):(\d+)/); return m ? (+m[1])*60 + (+m[2]) : null; }
 /* Minutes (0–1439, wrapping) → "HH:MM". */
@@ -2497,7 +2507,7 @@ function nextEvent(now=locNow()){
   next.state = "upcoming";
   return next;
 }
-const PRAYER_ICONS = {Fajr:"🌅", Dhuhr:"☀️", Asr:"🌤️", Maghrib:"🌇", Isha:"🌙"};
+const PRAYER_ICONS = {Tahajjud:"🌌", Fajr:"🌅", Dhuhr:"☀️", Asr:"🌤️", Maghrib:"🌇", Isha:"🌙"};
 /* Fix #52 (28 Nov 2026, Muslims Day video): in the morning nafl
    window the circle name rotates ইশরাক → চাশত → দুহা → ইশরাক, ~2 s
    per name, looping — while the countdown is ONE, ticking to the
@@ -2508,6 +2518,96 @@ const PRAYER_ICONS = {Fajr:"🌅", Dhuhr:"☀️", Asr:"🌤️", Maghrib:"🌇"
 function naflRotateName(now=locNow()){
   const names = [Lb("ইশরাক", "Ishraq"), Lb("চাশত", "Chasht"), Lb("দুহা", "Duha")];
   return names[Math.floor(now.getTime()/2000)%3];
+}
+
+/* Fix #65 (7 Dec 2026): the Home Quran quote rotates daily, offline.
+   A built-in list of short, well-known verses (Bengali + English + surah
+   name + ayah number) — picked by day-of-year, so it changes every day
+   and repeats only after the list ends. Only verses whose wording and
+   reference were verified are listed here; never invent a verse or a
+   reference. */
+const DAILY_AYAH = [
+  {bn:"প্রত্যেক প্রাণীকেই মৃত্যুর স্বাদ গ্রহণ করতে হবে", en:"Every soul shall taste death.", surahBn:"আলে ইমরান", surahEn:"Aal-e-Imran", ayah:185},
+  {bn:"তোমরা আমাকে স্মরণ করো, আমি তোমাদের স্মরণ করব", en:"Remember Me, and I will remember you.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:152},
+  {bn:"নিশ্চয়ই আল্লাহ ধৈর্যশীলদের সঙ্গে আছেন", en:"Indeed, Allah is with the patient.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:153},
+  {bn:"আমি তো নিকটেই আছি; আহ্বানকারী যখন আমাকে ডাকে, আমি তার ডাকে সাড়া দিই", en:"I am near; I answer the call of the caller when he calls upon Me.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:186},
+  {bn:"নিশ্চয়ই আল্লাহ সৎকর্মশীলদের ভালোবাসেন", en:"Indeed, Allah loves those who do good.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:195},
+  {bn:"হতে পারে তোমরা কোনো কিছু অপছন্দ করো, অথচ তা তোমাদের জন্য কল্যাণকর", en:"It may be that you dislike a thing while it is good for you.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:216},
+  {bn:"আল্লাহ কারো ওপর তার সাধ্যের বাইরে বোঝা চাপান না", en:"Allah does not burden a soul beyond its capacity.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:286},
+  {bn:"তোমরা হতাশ হয়ো না, দুঃখ করো না; তোমরাই বিজয়ী হবে, যদি তোমরা মুমিন হও", en:"Do not lose heart and do not grieve; you will prevail if you are believers.", surahBn:"আলে ইমরান", surahEn:"Aal-e-Imran", ayah:139},
+  {bn:"জেনে রেখো, আল্লাহর স্মরণেই অন্তর প্রশান্তি পায়", en:"Verily, in the remembrance of Allah do hearts find rest.", surahBn:"রা'দ", surahEn:"Ar-Ra'd", ayah:28},
+  {bn:"তোমরা যদি কৃতজ্ঞতা প্রকাশ করো, আমি অবশ্যই তোমাদের আরও বাড়িয়ে দেবো", en:"If you are grateful, I will surely increase you.", surahBn:"ইবরাহিম", surahEn:"Ibrahim", ayah:7},
+  {bn:"যে সৎকর্ম করে — পুরুষ হোক বা নারী — এবং মুমিন হয়, আমি তাকে উত্তম জীবন দান করব", en:"Whoever does good, whether male or female, and is a believer — We will give them a good life.", surahBn:"নাহল", surahEn:"An-Nahl", ayah:97},
+  {bn:"তুমি ছাড়া কোনো ইলাহ নেই, তুমি পবিত্র; নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত", en:"There is no god but You; glory be to You; indeed, I was of the wrongdoers.", surahBn:"আম্বিয়া", surahEn:"Al-Anbiya", ayah:87},
+  {bn:"যারা আমার পথে চেষ্টা-সাধনা করে, আমি অবশ্যই তাদের আমার পথ দেখিয়ে দেবো", en:"Those who strive in Our cause — We will surely guide them to Our ways.", surahBn:"আনকাবুত", surahEn:"Al-Ankabut", ayah:69},
+  {bn:"তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না; নিশ্চয়ই আল্লাহ সব গুনাহ ক্ষমা করে দেন", en:"Do not despair of Allah's mercy; indeed, Allah forgives all sins.", surahBn:"জুমার", surahEn:"Az-Zumar", ayah:53},
+  {bn:"তোমরা আমাকে ডাকো, আমি তোমাদের ডাকে সাড়া দেবো", en:"Call upon Me, and I will answer you.", surahBn:"গাফির", surahEn:"Ghafir", ayah:60},
+  {bn:"সৎকাজের প্রতিদান সৎকাজ ছাড়া আর কী হতে পারে?", en:"Is the reward for good anything but good?", surahBn:"রহমান", surahEn:"Ar-Rahman", ayah:60},
+  {bn:"যে আল্লাহকে ভয় করে, আল্লাহ তার জন্য বের হওয়ার পথ করে দেন", en:"Whoever fears Allah — He will make a way out for them.", surahBn:"তালাক", surahEn:"At-Talaq", ayah:2},
+  {bn:"যে আল্লাহর ওপর ভরসা করে, তার জন্য আল্লাহই যথেষ্ট", en:"Whoever puts their trust in Allah — He is sufficient for them.", surahBn:"তালাক", surahEn:"At-Talaq", ayah:3},
+  {bn:"তিনিই মৃত্যু ও জীবন সৃষ্টি করেছেন, যাতে তোমাদের পরীক্ষা করেন — কে তোমাদের মধ্যে আমলে উত্তম", en:"He created death and life to test you — which of you is best in deeds.", surahBn:"মুলক", surahEn:"Al-Mulk", ayah:2},
+  {bn:"শীঘ্রই তোমার রব তোমাকে এত দেবেন যে, তুমি সন্তুষ্ট হয়ে যাবে", en:"And soon your Lord will give you, and you will be satisfied.", surahBn:"দুহা", surahEn:"Ad-Duha", ayah:5},
+  {bn:"আর তোমার রবের নিয়ামতের কথা বর্ণনা করো", en:"And proclaim the blessings of your Lord.", surahBn:"দুহা", surahEn:"Ad-Duha", ayah:11},
+  {bn:"নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি আছে", en:"Indeed, with hardship comes ease.", surahBn:"ইনশিরাহ", surahEn:"Ash-Sharh", ayah:5},
+  {bn:"আমরা কেবল তোমারই ইবাদত করি এবং কেবল তোমারই সাহায্য চাই", en:"You alone we worship, and You alone we ask for help.", surahBn:"ফাতিহা", surahEn:"Al-Fatihah", ayah:5},
+  {bn:"ধৈর্য ও সালাতের মাধ্যমে সাহায্য চাও", en:"Seek help through patience and prayer.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:45},
+  {bn:"হে আমাদের রব! আমাদের দুনিয়ায় কল্যাণ দাও এবং আখিরাতে কল্যাণ দাও", en:"Our Lord, give us good in this world and good in the Hereafter.", surahBn:"বাকারা", surahEn:"Al-Baqarah", ayah:201},
+  {bn:"হে আমাদের রব! হেদায়েতের পর আমাদের অন্তর বাঁকা করে দিও না", en:"Our Lord, do not let our hearts deviate after You have guided us.", surahBn:"আলে ইমরান", surahEn:"Aal-e-Imran", ayah:8},
+  {bn:"নিশ্চয়ই সৎকাজ মন্দকাজ দূর করে দেয়", en:"Indeed, good deeds wipe out bad deeds.", surahBn:"হুদ", surahEn:"Hud", ayah:114},
+  {bn:"নিশ্চয়ই এই কুরআন সবচেয়ে সঠিক পথ দেখায়", en:"Indeed, this Quran guides to the straightest path.", surahBn:"ইসরা", surahEn:"Al-Isra", ayah:9},
+  {bn:"রহমানের বান্দারা তারাই, যারা পৃথিবীতে নম্রভাবে চলে", en:"The servants of the Most Merciful are those who walk humbly on the earth.", surahBn:"ফুরকান", surahEn:"Al-Furqan", ayah:63},
+  {bn:"মানুষের সামনে অহংকার করে গাল ফুলিও না", en:"Do not turn your cheek away from people in arrogance.", surahBn:"লুকমান", surahEn:"Luqman", ayah:18},
+  {bn:"হে মুমিনগণ! আল্লাহকে ভয় করো এবং সঠিক কথা বলো", en:"O believers! Fear Allah and speak the right words.", surahBn:"আহযাব", surahEn:"Al-Ahzab", ayah:70},
+  {bn:"নিশ্চয়ই আল্লাহর কাছে তোমাদের মধ্যে সবচেয়ে সম্মানিত সেই, যে সবচেয়ে বেশি তাকওয়াবান", en:"Indeed, the most honoured of you in Allah's sight is the most God-conscious.", surahBn:"হুজুরাত", surahEn:"Al-Hujurat", ayah:13},
+  {bn:"তিনি তোমাদের সঙ্গে আছেন, তোমরা যেখানেই থাকো", en:"He is with you wherever you are.", surahBn:"হাদিদ", surahEn:"Al-Hadid", ayah:4},
+  {bn:"তোমরা যথাসাধ্য আল্লাহকে ভয় করো", en:"Fear Allah as much as you can.", surahBn:"তাগাবুন", surahEn:"At-Taghabun", ayah:16},
+  {bn:"হে মুমিনগণ! ধৈর্য ধরো, ধৈর্যে অটল থাকো, প্রস্তুত থাকো এবং আল্লাহকে ভয় করো, যাতে তোমরা সফল হও", en:"O believers! Be patient, stand firm, remain watchful, and fear Allah, so that you may succeed.", surahBn:"আলে ইমরান", surahEn:"Aal-e-Imran", ayah:200},
+  {bn:"নিশ্চয়ই আল্লাহ তাদের সঙ্গে আছেন, যারা তাকওয়া অবলম্বন করে এবং যারা সৎকর্মশীল", en:"Indeed, Allah is with those who are God-conscious and those who do good.", surahBn:"নাহল", surahEn:"An-Nahl", ayah:128}
+];
+function dailyAyahFor(d=new Date()){ return DAILY_AYAH[dayOfYear(d) % DAILY_AYAH.length]; }
+let homeQuoteKey = "";
+function renderHomeQuote(){
+  const el = $("#home-quote"); if (!el) return;
+  const key = `${todayKey()}|${settings.lang}`;
+  if (key === homeQuoteKey) return;
+  homeQuoteKey = key;
+  const a = dailyAyahFor();
+  const txt = settings.lang==="bn" ? a.bn : (a.en || a.bn);
+  const ref = settings.lang==="bn" ? `— সূরা ${a.surahBn}, আয়াত ${num(a.ayah)} —` : `— Surah ${a.surahEn}, Ayah ${a.ayah} —`;
+  el.innerHTML = `${escHtml(txt)}<br><span>${escHtml(ref)}</span>`;
+}
+
+/* Fix #65: the current waqt for the Home background + the Tahajjud pill.
+   The background follows the most recent waqt that started: Fajr→dawn,
+   Dhuhr→midday, Asr→golden, Maghrib→sunset, Isha→night, Tahajjud→night
+   (the last third of the night, from Lastthird until Fajr). */
+function isTahajjudNow(now=locNow()){
+  if (!timings) return false;
+  const lt = toMin(timings.Lastthird), fj = toMin(timings.Fajr);
+  if (lt==null || fj==null || lt >= fj) return false;
+  const m = now.getHours()*60 + now.getMinutes();
+  return m >= lt && m < fj;
+}
+function currentWaqtId(now=locNow()){
+  if (!timings) return null;
+  const m = now.getHours()*60 + now.getMinutes();
+  const at = id => toMin(timings[id]);
+  if (isTahajjudNow(now)) return "Tahajjud";
+  if (at("Isha")!=null && m >= at("Isha")) return "Isha";
+  if (at("Maghrib")!=null && m >= at("Maghrib")) return "Maghrib";
+  if (at("Asr")!=null && m >= at("Asr")) return "Asr";
+  if (at("Dhuhr")!=null && m >= at("Dhuhr")) return "Dhuhr";
+  if (at("Fajr")!=null && m >= at("Fajr")) return "Fajr";
+  return "Isha"; // before Fajr (and before the last third): last night's Isha
+}
+const HOME_BG_FILE = {Fajr:"home-bg-fajr.webp", Dhuhr:"home-bg-dhuhr.webp", Asr:"home-bg-asr.webp", Maghrib:"home-bg.webp", Isha:"home-bg-night.webp", Tahajjud:"home-bg-night.webp"};
+function homeBgFile(waqtId){ return HOME_BG_FILE[waqtId] || "home-bg.webp"; }
+let lastHomeBgWaqt = "";
+function applyHomeBackground(now=locNow()){
+  const w = currentWaqtId(now);
+  if (!w || w === lastHomeBgWaqt) return;
+  lastHomeBgWaqt = w;
+  if (document.body) document.body.dataset.homeBg = w;
 }
 
 function renderPrayers(){
@@ -2522,7 +2622,7 @@ function renderPrayers(){
     return;
   }
   const now = locNow();
-  const pc = $("#prayer-city"); if (pc) pc.textContent = hasLocation() ? `${settings.city}, ${settings.country}` : "—";
+  const pc = $("#prayer-city"); if (pc) pc.textContent = hasLocation() ? `${displayCity()}, ${displayCountry()}` : "—";
   renderHomeLocation();
   const nx = nextPrayer(now);
   /* Fix #64 (7 Dec 2026): the selected design has no countdown ring —
@@ -2533,11 +2633,34 @@ function renderPrayers(){
      the next pill keeps the "next" mark. */
   const ev = nextEvent(now);
   const evName = ev.kind==="nafl" ? naflRotateName(now) : ev.name;
-  const currentPid = (ev.kind==="prayer" && ev.state==="current")
+  let currentPid = (ev.kind==="prayer" && ev.state==="current")
     ? (PRAYERS.find(p=>pname(p.id)===evName)?.id ?? null) : null;
-  list.innerHTML = PRAYER_IDS.map(pid=>{
-    const p = PRAYERS.find(x=>x.id===pid);
-    const isNext = pid===nx.id && !nx.tomorrow;
+  /* Fix #65: in the last third of the night the current waqt is Tahajjud
+     (nextEvent still reports Isha, whose window runs to Fajr) — the
+     Tahajjud pill goes gold and Isha stops being current. */
+  const tahajjudNow = isTahajjudNow(now);
+  if (tahajjudNow) currentPid = "Tahajjud";
+  /* Fix #65: the countdown to the end of the current waqt, ticking every
+     second (renderPrayers runs on the 1 s tick). It lives inside the gold
+     current pill, as in the v3 mockup — "বাকি ০৮:৪২:৪০". No separate ring. */
+  const countdownText = (()=>{
+    if (!currentPid) return "";
+    /* Tahajjud ends at Fajr — and at that hour nextEvent reports Fajr
+       as UPCOMING (not current), so ev.state is not "current" even
+       though Tahajjud is the current waqt. Its end is still ev.at
+       (the Fajr instant). Without this the gold Tahajjud pill showed
+       the last-third label and no countdown. */
+    const end = currentPid==="Tahajjud"
+      ? (ev.kind==="prayer" && ev.name===pname("Fajr") ? ev.at : null)
+      : (ev.state==="current" ? ev.at : null);
+    if (!end) return "";
+    const s = Math.max(0, Math.floor((end.getTime() - now.getTime())/1000));
+    const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
+    return `${Lb("বাকি", "Left")} ${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
+  })();
+  list.innerHTML = HOME_PRAYER_IDS.map(pid=>{
+    const isTah = pid==="Tahajjud";
+    const isNext = isTah ? (ev.kind==="tahajjud" && ev.state==="upcoming") : (pid===nx.id && !nx.tomorrow);
     const isCurrent = pid===currentPid;
     const done = isDone(pid);
     const off = settings.offsets[pid] || 0;
@@ -2546,20 +2669,31 @@ function renderPrayers(){
        (the old start–end range is gone with the ring home). */
     const dot = (isNext || off!==0) ? `<span class="orange-dot" aria-hidden="true"></span>` : "";
     const cls = ["prayer-row", isCurrent?"current":"", isNext?"next":"", "tappable"].filter(Boolean).join(" ");
+    /* Fix #65: Tahajjud shows its last-third label, not a clock time;
+       the current pill shows the live countdown instead. */
+    const sub = (isCurrent && countdownText) ? `<small class="p-countdown">${countdownText}</small>`
+      : isTah ? `<small>${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</small>` : "";
+    const range = isTah ? "" : `<span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])}</span>`;
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
-      <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}</span>
-      <span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])}</span>
+      <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}${sub}</span>
+      ${range}
       <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="নামাজ পড়েছি" aria-label="নামাজ পড়েছি"></button></div>`;
   }).join("");
+  /* Fix #65: waqt background + daily ayah, refreshed on the same tick. */
+  applyHomeBackground(now);
+  renderHomeQuote();
   $$("#prayer-list [data-pray]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); togglePrayer(b.dataset.pray); });
   $$("#prayer-list [data-detail]").forEach(r=>{
     r.onclick=e=>{ if (e.target.closest("[data-pray]")) return; openPrayerDetail(r.dataset.detail); };
     r.onkeydown=e=>{ if (e.key==="Enter" || e.key===" "){ e.preventDefault(); openPrayerDetail(r.dataset.detail); } };
   });
   /* Fix #64: the location pill shows the saved place (Bengali country
-     name); tapping it GPS-detects (wired in bindEvents). */
+     name); tapping it GPS-detects (wired in bindEvents).
+     Fix #65: the place name follows the app language (displayCity /
+     displayCountry) — Bengali when the app is Bengali, English when it
+     is English. */
   const pl = $("#pill-loc");
-  if (pl) pl.textContent = hasLocation() ? `📍 ${settings.city}, ${countryBn(settings.country)}` : `📍 ${Lb("অবস্থান সেট করুন", "Set location")}`;
+  if (pl) pl.textContent = hasLocation() ? `📍 ${displayCity()}, ${displayCountry()}` : `📍 ${Lb("অবস্থান সেট করুন", "Set location")}`;
   renderSunLine();
   renderNafl();
   renderForbidden();
@@ -4972,10 +5106,16 @@ function fireDhikrReminder(kind){
 function checkDhikrReminders(){
   if (document.hidden) return;
   const now = Date.now();
-  if (settings.duroodRemOn && now - lastDuroodRemAt >= (settings.duroodRemMin || 30) * 60000){
+  /* Fix #65: when the native exact alarm is armed for a kind, IT is the
+     reminder — the in-app tick must not fire the same reminder a second
+     time (while the app was open the user heard the durood twice per
+     interval, once from each path, sometimes overlapping). The tick stays
+     the only path on the web build (no plugin) and when the native alarm
+     is not armed. */
+  if (settings.duroodRemOn && !(dhikrScheduleState.durood > 0) && now - lastDuroodRemAt >= (settings.duroodRemMin || 30) * 60000){
     lastDuroodRemAt = now; fireDhikrReminder("durood");
   }
-  if (settings.astaghRemOn && now - lastAstaghRemAt >= (settings.astaghRemMin || 30) * 60000){
+  if (settings.astaghRemOn && !(dhikrScheduleState.istighfar > 0) && now - lastAstaghRemAt >= (settings.astaghRemMin || 30) * 60000){
     lastAstaghRemAt = now; fireDhikrReminder("astagh");
   }
 }
@@ -5229,9 +5369,22 @@ function playAzan(){
    the announcement — the foreground tick must stay quiet, or the same
    prayer rings twice at once (once from the alarm, once from the tick). */
 function nativeAzanArmed(){
+  /* Fix #65: the notification permission is NOT part of this gate any
+     more. The native exact alarm + foreground-service media path needs
+     no notification permission — and on his phone notifications are OFF
+     by his own order, so the old gate was always false and the
+     foreground tick spoke a SECOND announcement at every prayer time
+     the app was open, in parallel with the native alarm. */
   return (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins && window.Capacitor.Plugins.PrayerAlarm) &&
-    alarmStatus.checked && alarmStatus.notifications && alarmStatus.exact && alarmStatus.skipped === 0;
+    alarmStatus.checked && alarmStatus.exact && alarmStatus.skipped === 0;
 }
+/* Fix #65: the foreground tick must announce a waqt ONCE — the in-memory
+   rungToday guard dies when the WebView reloads, so a reload inside the
+   same prayer minute could speak the announcement a second time. The
+   announced waqt is recorded in localStorage (today only). */
+function announcedKey(p){ return `${todayKey()}_${p}`; }
+function wasAnnounced(p){ try { const o = JSON.parse(LS.getItem("dd_announced") || "{}"); return !!o[announcedKey(p)]; } catch(e){ return false; } }
+function markAnnounced(p){ try { const o = JSON.parse(LS.getItem("dd_announced") || "{}"); const k = announcedKey(p); const today = todayKey(); for (const key of Object.keys(o)) if (!key.startsWith(today)) delete o[key]; o[k] = 1; LS.setItem("dd_announced", JSON.stringify(o)); } catch(e){} }
 function checkAzan(){
   if (!timings || !settings.azan) return;
   const now = locNow(); const key = `${todayKey()}_${now.getHours()}:${now.getMinutes()}`;
@@ -5257,12 +5410,12 @@ function checkAzan(){
          was open. */
       const snd = soundFor(p);
       if (!nativeAzanArmed() && snd==="azan"){
-        playAzan();
-        /* Fix #49: Friday Dhuhr speaks the Jumu'ah sentence instead
+        /* Fix #65: once per waqt — never twice (see wasAnnounced).
+           Fix #49: Friday Dhuhr speaks the Jumu'ah sentence instead
            (azanSpeakText judges the location day, like preazanText). */
-        speakText(azanSpeakText(p, now), "bn-BD");
+        if (!wasAnnounced(p)){ playAzan(); speakText(azanSpeakText(p, now), "bn-BD"); markAnnounced(p); }
       } else if (!nativeAzanArmed() && snd==="reminder"){
-        playNotifVoice(p, now, "reminder-time");
+        if (!wasAnnounced(p)){ playNotifVoice(p, now, "reminder-time"); markAnnounced(p); }
       }
       toast(`🕌 ${Lb("নামাজের সময় হয়েছে", "Time for prayer")} — ${p}`);
     }
@@ -5408,7 +5561,12 @@ const FORB_IDS = [41,42,43], DUHA_ID = 44;
    {id, at: Date, type, title, body, sound, prayerId}. `sound` is one of
    azan | durood | istighfar | reminder | none and maps to a res/raw mp3
    on the native side (and to an LN channel sound in the fallback).
-   Every entry is the NEXT occurrence of that item. */
+   Every entry is the NEXT occurrence of that item.
+   Fix #65: prayer-family entries carry clock:true — the native scheduler
+   arms them with setAlarmClock (the strongest delivery on the platform)
+   instead of setExactAndAllowWhileIdle, so Realme/ColorOS deep sleep
+   cannot hold them until unlock. Dhikr interval reminders carry no clock
+   flag and keep setExactAndAllowWhileIdle. */
 /* Fix #60 (28 Nov 2026, audit): one native sound per alarm, and the
    picker finally means what it says. Azan wins when selected; an
    EXPLICIT non-azan choice ("notification", or "beep"/"ring" saved by
@@ -5464,7 +5622,7 @@ function buildPrayerAlarmList(){
          re-sync replaces them. The body is the exact Fix #8 sentence
          (Friday Dhuhr: the Jumu'ah sentence via preazanText). */
       list.push({ id: (j===0 ? PREAZAN5_IDS : PREAZAN_IDS)[i], at: preAt, type: preazanType(id, locNow(preAt)),
-        title: "My Deen — " + name, body: preazanText(id, locNow(preAt)), sound: "none", prayerId: id, speak: false,
+        title: "My Deen — " + name, body: preazanText(id, locNow(preAt)), sound: "none", prayerId: id, speak: false, clock: true,
         /* Fix #43: speakText is set EXPLICITLY (the same sentence as
            the body) so a stale body can never lose the waqt name —
            but with speak:false (Fix #59) the native receiver does
@@ -5507,7 +5665,7 @@ function buildPrayerAlarmList(){
        speaks a third time, at the prayer time itself, as he asked. */
     const azanEntry = { id: AZAN_IDS[i], at, type: snd==="azan" ? "azan-v2" : snd==="reminder" ? preazanType(id, locNow(at)) : "azan-v2-silent", title: "My Deen — " + name,
       body: Lb("মিসওয়াক ও অজু করে নামাজের জন্য প্রস্তুত হোন", "Use miswak and perform wudu to prepare for prayer"),
-      sound: snd, prayerId: id, speak: snd==="azan" };
+      sound: snd, prayerId: id, speak: snd==="azan", clock: true };
     /* Fix #49: Friday Dhuhr speaks the Jumu'ah sentence — azanSpeakText
        judges the prayer's own day (locNow(at)), like preazanText does
        for the reminders. Other days and prayers use AZAN_SPEAK_TEXTS. */
@@ -5521,24 +5679,24 @@ function buildPrayerAlarmList(){
     if (lt != null){
       const at = nextOcc(atMin(lt + (settings.offsets.Tahajjud||0)));
       list.push({ id: TAHAJJUD_ID, at, type: "tahajjud", title: "My Deen — " + Lb("তাহাজ্জুদ", "Tahajjud"),
-        body: TAHAJJUD_TEXT, sound: "none", prayerId: "Tahajjud" });
+        body: TAHAJJUD_TEXT, sound: "none", prayerId: "Tahajjud", clock: true });
     }
   }
   if (settings.alarmOn.Sehri){
     const im = toMin(timings.Imsak);
     if (im != null) list.push({ id: SEHRI_ID, at: nextOcc(atMin(im + (settings.offsets.Sehri||0))), type: "sehri",
-      title: "My Deen — " + Lb("সেহরি", "Sehri"), body: Lb("সেহরির সময় হয়েছে", "It is time for Sehri"), sound: "reminder", prayerId: "Sehri" });
+      title: "My Deen — " + Lb("সেহরি", "Sehri"), body: Lb("সেহরির সময় হয়েছে", "It is time for Sehri"), sound: "reminder", prayerId: "Sehri", clock: true });
   }
   if (settings.alarmOn.Iftar){
     const mg = toMin(timings.Maghrib);
     if (mg != null) list.push({ id: IFTAR_ID, at: nextOcc(atMin(mg + (settings.offsets.Iftar||0))), type: "iftar",
-      title: "My Deen — " + Lb("ইফতার", "Iftar"), body: Lb("ইফতারের সময় হয়েছে", "It is time for Iftar"), sound: "reminder", prayerId: "Iftar" });
+      title: "My Deen — " + Lb("ইফতার", "Iftar"), body: Lb("ইফতারের সময় হয়েছে", "It is time for Iftar"), sound: "reminder", prayerId: "Iftar", clock: true });
   }
   forbiddenWindows().forEach((w, i)=>{
     if (!settings.alarmOn[w.id]) return;
     list.push({ id: FORB_IDS[i], at: nextOcc(atMin(w.start + (settings.offsets[w.id]||0))), type: "forbidden",
       title: "My Deen — " + Lb(w.bn, w.en),
-      body: Lb("সালাতের নিষিদ্ধ সময় শুরু হয়েছে", "A forbidden prayer time has begun"), sound: "none", prayerId: w.id });
+      body: Lb("সালাতের নিষিদ্ধ সময় শুরু হয়েছে", "A forbidden prayer time has begun"), sound: "none", prayerId: w.id, clock: true });
   });
   if (settings.alarmOn.Duha){
     const sr = toMin(timings.Sunrise);
@@ -5552,7 +5710,7 @@ function buildPrayerAlarmList(){
       const dSnd = soundFor("Duha");
       list.push({ id: DUHA_ID, at: nextOcc(atMin(sr + 15 + (settings.offsets.Duha||0))),
         type: dSnd==="azan" ? "azan-v2" : dSnd==="none" ? "duha-silent" : "duha",
-        title: "My Deen — " + nt("duha"), body: Lb("দুহার নামাজের সময় হয়েছে", "It is time for Duha prayer"), sound: dSnd, prayerId: "Duha", speak: false });
+        title: "My Deen — " + nt("duha"), body: Lb("দুহার নামাজের সময় হয়েছে", "It is time for Duha prayer"), sound: dSnd, prayerId: "Duha", speak: false, clock: true });
     }
   }
   return list;
@@ -5577,7 +5735,7 @@ async function syncPrayerAlarms(){
         // install, with the exact-alarm permission still missing, EVERY
         // alarm was silently skipped and the user only found out when the
         // azan never rang. Now the skipped count is recorded and shown.
-        const r = await PA.scheduleAlarms({ alarms: list.map(a=>({ id:a.id, at:a.at.getTime(), type:a.type, title:a.title, body:a.body, sound:a.sound, prayerId:a.prayerId, speak: !!a.speak, speakText: a.speakText || "" })) });
+        const r = await PA.scheduleAlarms({ alarms: list.map(a=>({ id:a.id, at:a.at.getTime(), type:a.type, title:a.title, body:a.body, sound:a.sound, prayerId:a.prayerId, speak: !!a.speak, speakText: a.speakText || "", clock: !!a.clock })) });
         alarmStatus.checked = true;
         alarmStatus.scheduled = (r && typeof r.scheduled === "number") ? r.scheduled : list.length;
         alarmStatus.skipped = (r && typeof r.skipped === "number") ? r.skipped : 0;
@@ -5729,7 +5887,7 @@ function renderHomeLocation(){
     const co0 = $("#home-loc-coords"); if (co0) co0.textContent = "";
     return;
   }
-  txt.textContent = `${settings.city}, ${settings.country}`;
+  txt.textContent = `${displayCity()}, ${displayCountry()}`;
   if (st) st.textContent = settings.locManual
     ? (Lb("ম্যানুয়ালি সেট করা — নামাজের সময় ও কিবলা এই শহর অনুযায়ীই হিসাব করা হয়; অটো GPS এটিকে বদলাবে না। GPS দিয়ে সেট করতে নিচের অটো বোতামে চাপ দিন।", "Set manually — prayer times & Qibla are calculated for this city, and auto GPS will not override it. Tap the auto button below to switch to GPS."))
     : (settings.useCoords
@@ -5744,6 +5902,20 @@ function renderHomeLocation(){
    through unchanged. */
 const COUNTRY_BN = { "Malaysia":"মালয়েশিয়া", "Bangladesh":"বাংলাদেশ", "India":"ভারত", "Singapore":"সিঙ্গাপুর", "Indonesia":"ইন্দোনেশিয়া", "Thailand":"থাইল্যান্ড", "Saudi Arabia":"সৌদি আরব", "United Arab Emirates":"সংযুক্ত আরব আমিরাত", "United Kingdom":"যুক্তরাজ্য", "United States":"যুক্তরাষ্ট্র", "Canada":"কানাডা", "Australia":"অস্ট্রেলিয়া", "Pakistan":"পাকিস্তান", "Nepal":"নেপাল", "Sri Lanka":"শ্রীলঙ্কা", "Turkey":"তুরস্ক", "Egypt":"মিশর", "Qatar":"কাতার", "Kuwait":"কুয়েত", "Oman":"ওমান", "Bahrain":"বাহরাইন", "Brunei":"ব্রুনাই" };
 function countryBn(name){ return COUNTRY_BN[String(name || "").trim()] || String(name || ""); }
+/* Fix #65: the location pill shows the place name in the app's current
+   language — Bengali when the app is Bengali, English when it is
+   English. Both names are stored at detection time (cityBn / cityEn);
+   the pill falls back to the saved city when a name in the current
+   language was never fetched (e.g. detected before this build). */
+function displayCity(){
+  if (settings.lang==="bn" && settings.cityBn) return settings.cityBn;
+  if (settings.cityEn) return settings.cityEn;
+  return settings.city || "";
+}
+function displayCountry(){
+  if (settings.lang==="bn") return countryBn(settings.country);
+  return settings.country || "";
+}
 /* Fix #64: the sunrise/sunset line — it moved from the Home pill into
    the নামাজ view. Fix #51: clear labels for sunrise and sunset — the
    times are unchanged (same timings.Sunrise/Sunset source as before),
@@ -5846,6 +6018,9 @@ async function detectLocation(auto){
       const a = (j && j.address) || {};
       const city = villageNameOf(a);
       if (city) settings.city = city;
+      /* Fix #65: remember which language this name is in, so the pill
+         can show it when the app is in that language. */
+      if (city){ if (settings.lang==="bn") settings.cityBn = city; else if (settings.lang==="en") settings.cityEn = city; }
       if (a.country) settings.country = a.country;
     } catch(e){ /* city name stays as-is; coordinates still work */ }
     saveSettings();
@@ -5926,10 +6101,23 @@ async function detectLocationPill(){
     settings.locPermGranted = true;
     settings.locId = coordsKeyOf(); settings.coordsLoc = settings.locId;
     try {
-      const j = await fetchJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${settings.lat}&longitude=${settings.lon}&localityLanguage=${settings.lang}`, 10000);
-      const city = normalizeCityName(j && (j.city || j.locality || ""));
-      if (city) settings.city = city;
-      if (j && j.countryName) settings.country = j.countryName;
+      /* Fix #65: fetch the place name in BOTH languages at once (the
+         app's language + the other of bn/en), so the location pill can
+         follow the app language later without another detection — and
+         fall back to the English name when no Bengali name comes back. */
+      const lang = (settings.lang==="bn" || settings.lang==="en") ? settings.lang : "en";
+      const other = lang==="bn" ? "en" : "bn";
+      const [r1, r2] = await Promise.allSettled([
+        fetchJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${settings.lat}&longitude=${settings.lon}&localityLanguage=${lang}`, 10000),
+        fetchJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${settings.lat}&longitude=${settings.lon}&localityLanguage=${other}`, 10000)
+      ]);
+      const nameOf = r => { const j = (r && r.status==="fulfilled") ? r.value : null; return normalizeCityName(j && (j.city || j.locality || "")); };
+      const n1 = nameOf(r1), n2 = nameOf(r2);
+      const j1 = (r1 && r1.status==="fulfilled") ? r1.value : null;
+      if (n1) settings.city = n1;
+      if (lang==="bn"){ if (n1) settings.cityBn = n1; if (n2) settings.cityEn = n2; }
+      else { if (n1) settings.cityEn = n1; if (n2) settings.cityBn = n2; }
+      if (j1 && j1.countryName) settings.country = j1.countryName;
     } catch(e){ /* city name stays as-is; coordinates still work */ }
     saveSettings();
     store.set("loc_last_ok", Date.now());
@@ -6200,7 +6388,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 36; // Fix #64: bumped 35 → 36 for Build 36 (selected Gold Mosque Sunset home UI)
+const APP_BUILD_NUMBER = 37; // Fix #65: bumped 36 → 37 for Build 37 (countdown in gold pill, 3-item nav, waqt backgrounds, daily ayah, language-following location name)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6296,10 +6484,9 @@ GPS location is used only when you grant permission, to compute prayer times and
 /* ---------------- init ---------------- */
 function bindEvents(){
   $$("#bottom-nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
-  /* Fix #64: the More button has no data-view (its forEach handler above
-     would call showView(undefined)) — it opens the আরও menu instead,
-     like the header hamburger. Menu items navigate (showView closes it). */
-  const navMore = $("#btn-nav-more"); if (navMore) navMore.onclick=()=>toggleMoreMenu();
+  /* Fix #65: the bottom-nav আরও button is gone (3-item nav) — the header
+     hamburger is the only menu opener now. Menu items navigate (showView
+     closes it). */
   const btnMenu = $("#btn-menu"); if (btnMenu) btnMenu.onclick=()=>toggleMoreMenu();
   const moreClose = $("#btn-more-close"); if (moreClose) moreClose.onclick=()=>closeMoreMenu();
   $$("#more-menu [data-more-view]").forEach(b=>b.onclick=()=>showView(b.dataset.moreView));
