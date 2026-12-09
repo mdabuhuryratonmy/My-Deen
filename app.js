@@ -6388,7 +6388,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 37; // Fix #65: bumped 36 → 37 for Build 37 (countdown in gold pill, 3-item nav, waqt backgrounds, daily ayah, language-following location name)
+const APP_BUILD_NUMBER = 38; // Fix #66: bumped 37 → 38 for Build 38 (waqt scenes: birds in different positions per waqt, user feedback)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);

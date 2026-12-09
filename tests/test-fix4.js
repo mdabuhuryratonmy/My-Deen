@@ -3674,10 +3674,10 @@ Object.assign(settings, _savedTz);
       const _av62 = { textContent: "" };
       els["#about-version"] = _av62;
       renderAboutVersion();
-      check("Fix #62 (UPDATED Fix #65): Settings → About shows the installed build (Build ৩৭)",
-        _av62.textContent === "সংস্করণ: Build ৩৭", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #65): the build number is one constant (APP_BUILD_NUMBER = 37)",
-        APP_BUILD_NUMBER === 37, "build 37");
+      check("Fix #62 (UPDATED Fix #66): Settings → About shows the installed build (Build ৩৮)",
+        _av62.textContent === "সংস্করণ: Build ৩৮", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #66): the build number is one constant (APP_BUILD_NUMBER = 38)",
+        APP_BUILD_NUMBER === 38, "build 38");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3898,7 +3898,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #65: APP_BUILD_NUMBER is 37", APP_BUILD_NUMBER===37, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #66: APP_BUILD_NUMBER is 38", APP_BUILD_NUMBER===38, `build ${APP_BUILD_NUMBER}`);
 
         // -- Countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
