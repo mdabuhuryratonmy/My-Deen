@@ -101,8 +101,20 @@ public final class AlarmScheduler {
        v7 migration did not heal the dhikr channels on his phone, for
        reasons the app cannot observe from code). A version bump
        deletes + recreates every sounding channel once more, with its
-       sound, on the next app open. */
-    public static final int CHANNEL_VERSION = 8;
+       sound, on the next app open.
+       Fix #71: 8 → 9, and this time the dhikr channel IDs themselves
+       move v4 → v5 (silent twins likewise). The Astaghfirullah
+       notification arrived with no sound again (root cause unproven);
+       a channel once created — or restored by Auto Backup — silent can
+       never be repaired in place, so the reminders move to IDs that
+       have never existed on his phone. The v9 migration deletes the
+       retired v4 pair (sound + silent twins, listed in the
+       sounding-channel list below) and ensureChannels deletes them
+       again unconditionally before creating v5 with the raw sounds,
+       so no silent v4 state can survive and no backed-up silent v5
+       state can attach. Names, descriptions, sounds and importance are
+       unchanged — only the IDs move. */
+    public static final int CHANNEL_VERSION = 9;
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -117,11 +129,17 @@ public final class AlarmScheduler {
         ONLY so the v7 migration deletes it; it is no longer created
         below, so no alarm can ever play the tune again. Fix #63: v8
         re-heals the dhikr channels (Build 34's reminders arrived
-        silent) — see the CHANNEL_VERSION note above. */
+        silent) — see the CHANNEL_VERSION note above. Fix #71: the
+        current dhikr pair is v5; the retired v4 pair AND its silent
+        twins stay in this list ONLY so the v9 migration deletes them
+        (the one deliberate exception to "no silent channels here" —
+        they are never created below again). */
     private static final String[] SOUNDING_CHANNEL_IDS = {
         "preazan-v2", "preazan-fajr", "preazan-dhuhr", "preazan-asr",
         "preazan-maghrib", "preazan-isha", "preazan-jumuah",
-        "duha", "prayer-reminder", "dhikr-durood-v4", "dhikr-istighfar-v4",
+        "duha", "prayer-reminder", "dhikr-durood-v5", "dhikr-istighfar-v5",
+        "dhikr-durood-v4", "dhikr-istighfar-v4",
+        "dhikr-durood-v4-silent", "dhikr-istighfar-v4-silent",
         DuroodUnlockReceiver.CHANNEL_REMINDER, DuroodUnlockReceiver.CHANNEL_ISTIGHFAR
     };
 
@@ -599,19 +617,31 @@ public final class AlarmScheduler {
             nm.deleteNotificationChannel("dhikr-istighfar-v3");
             nm.deleteNotificationChannel("dhikr-durood-v3-silent");
             nm.deleteNotificationChannel("dhikr-istighfar-v3-silent");
-            createChannel(nm, ctx, "dhikr-durood-v4", "Durood reminders", "Durood Sharif reminders",
+            // Fix #71: the Astaghfirullah notification arrived with no
+            // sound again (root cause unproven) — same repair a fourth
+            // time: delete the v4 channels (sound + silent twins) and
+            // create v5 with the raw sounds + HIGH importance. A v5
+            // channel has never existed on his phone, so no backed-up
+            // silent state can attach to it; CHANNEL_VERSION 9 makes
+            // the migration delete the v4 pair (and any restored v5)
+            // before this creation runs. Names/descriptions unchanged.
+            nm.deleteNotificationChannel("dhikr-durood-v4");
+            nm.deleteNotificationChannel("dhikr-istighfar-v4");
+            nm.deleteNotificationChannel("dhikr-durood-v4-silent");
+            nm.deleteNotificationChannel("dhikr-istighfar-v4-silent");
+            createChannel(nm, ctx, "dhikr-durood-v5", "Durood reminders", "Durood Sharif reminders",
                     NotificationManager.IMPORTANCE_HIGH, R.raw.durood);
-            createChannel(nm, ctx, "dhikr-istighfar-v4", "Istighfar reminders", "Astaghfirullah reminders",
+            createChannel(nm, ctx, "dhikr-istighfar-v5", "Istighfar reminders", "Astaghfirullah reminders",
                     NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar);
             // Fix #33: silent variants of the dhikr channels — same HIGH
             // importance (the notification still pops up) but rawRes -1,
             // so no sound is set at all. The sound switch works by
-            // scheduling into the v4 channel (sound on) or the -silent
+            // scheduling into the v5 channel (sound on) or the -silent
             // channel (sound off), because Android never updates an
             // existing channel's sound.
-            createChannel(nm, ctx, "dhikr-durood-v4-silent", "Durood reminders (silent)", "Durood Sharif reminders without sound",
+            createChannel(nm, ctx, "dhikr-durood-v5-silent", "Durood reminders (silent)", "Durood Sharif reminders without sound",
                     NotificationManager.IMPORTANCE_HIGH, -1);
-            createChannel(nm, ctx, "dhikr-istighfar-v4-silent", "Istighfar reminders (silent)", "Astaghfirullah reminders without sound",
+            createChannel(nm, ctx, "dhikr-istighfar-v5-silent", "Istighfar reminders (silent)", "Astaghfirullah reminders without sound",
                     NotificationManager.IMPORTANCE_HIGH, -1);
         } catch (Exception ignored) {}
     }

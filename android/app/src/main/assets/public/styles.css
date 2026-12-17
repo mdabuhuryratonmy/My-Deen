@@ -497,6 +497,8 @@ body.home-bg[data-home-bg="fajr"]{background:url("img/home-bg-fajr.webp") center
 body.home-bg[data-home-bg="dhuhr"]{background:url("img/home-bg-dhuhr.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
 body.home-bg[data-home-bg="asr"]{background:url("img/home-bg-asr.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
 body.home-bg[data-home-bg="isha"], body.home-bg[data-home-bg="tahajjud"]{background:url("img/home-bg-night.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+body.home-bg[data-home-bg="makkah"]{background:url("img/home-bg-makkah.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
+body.home-bg[data-home-bg="madinah"]{background:url("img/home-bg-madinah.webp") center top / cover no-repeat fixed, linear-gradient(180deg,#07130d 0%, #0a1a13 40%, #0b1e2d 100%)}
 header .brand{flex:1; justify-content:center; text-align:center}
 .home-logo{font-size:28px; line-height:1}
 .home-quote{margin:10px 6px 0; text-align:center; font-size:17px; font-weight:700; line-height:1.6; color:var(--gold-l); text-shadow:0 1px 4px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.5)}
@@ -509,9 +511,8 @@ header .brand{flex:1; justify-content:center; text-align:center}
 #view-home #prayer-list .prayer-row .p-range{color:var(--gold-l)}
 #view-home #prayer-list .prayer-row.current{background:linear-gradient(135deg,#d4af37,#f0cb60); border-color:#f0cb60}
 #view-home #prayer-list .prayer-row.current .p-name, #view-home #prayer-list .prayer-row.current .p-range{color:#2a1f00}
-/* Fix #65: the live countdown inside the gold current pill ("বাকি ০৮:৪২:৪০") —
-   dark text on the gold pill, bold so it reads at a glance. */
-#view-home #prayer-list .prayer-row.current .p-name small.p-countdown{color:#2a1f00; font-weight:700; font-size:13px}
+/* Fix #72: the pill countdown rule is gone — the countdown lives in the
+   crescent ring disc now (see the Fix #72 section at the end). */
 #view-home #prayer-list .prayer-row.current .done-circle{border-color:#2a1f00}
 #view-home #prayer-list .prayer-row.current .done-circle.done{background:#0d7a5c; border-color:#0d7a5c}
 .allah-plaque{margin:0 0 14px; max-width:62%}
@@ -526,3 +527,101 @@ header .brand{flex:1; justify-content:center; text-align:center}
 .more-head b{font-size:16px}
 .more-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .more-grid button{display:flex; align-items:center; gap:8px; background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:12px; padding:11px 12px; font-size:15px; font-weight:600; text-align:left}
+
+/* ============ Fix #72 (17 Dec 2026) — hyper-realistic glass home ============
+   The user approved the natural hyper-realistic design: frosted-glass
+   cards over the scene photo, a large glass disc with a glowing golden
+   progress ring + crescent moon counting down to the next prayer,
+   full-width glass prayer pills (current = solid glowing gold), and
+   dark glass feature / bottom-nav bars with gold line icons. These
+   rules override the Fix #64 home rules above; every id, class and
+   data-i18n hook is unchanged. backdrop-filter blurs the scene where
+   the WebView supports it; the translucent dark background underneath
+   is the fallback, so text stays readable either way. */
+/* Header: elegant serif wordmark, gold tagline (design has no logo —
+   the 🌙 span stays in the DOM, just not painted). */
+header .brand h1{font-family:Georgia,"Times New Roman",serif; font-size:31px; font-weight:600; letter-spacing:.5px; color:#fff}
+header .brand small{font-size:13px; color:var(--gold-l)}
+.home-logo{display:none}
+header .dates{text-align:center; font-size:12.5px; margin-top:6px}
+/* Daily ayah: compact, above the location pill. */
+.home-quote{font-size:15.5px; line-height:1.5; margin-top:6px}
+.home-quote span{font-size:12px}
+/* Location pill: centred glass, thin gold border. */
+.home-loc-row{justify-content:center; margin:8px 0 4px}
+.loc-pill{background:rgba(6,24,18,.42); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(240,203,96,.7); padding:7px 20px; font-size:14.5px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.18)}
+/* Crescent ring disc. Sized with vw/vh so header + ring + pills fit a
+   1080×2400 phone screen; the plaque + feature bar scroll below. */
+.home-ring{position:relative; width:min(64vw,34vh,262px); aspect-ratio:1; margin:10px auto 14px; border-radius:50%;
+  background:radial-gradient(circle at 50% 38%, rgba(255,240,200,.14), rgba(6,24,18,.34) 68%);
+  -webkit-backdrop-filter:blur(10px) saturate(1.25); backdrop-filter:blur(10px) saturate(1.25);
+  border:1px solid rgba(240,203,96,.38);
+  box-shadow:0 14px 38px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22)}
+.ring-svg{position:absolute; inset:0; width:100%; height:100%}
+.ring-track{fill:none; stroke:rgba(240,203,96,.22); stroke-width:5}
+.ring-prog{fill:none; stroke:var(--gold-l); stroke-width:7; stroke-linecap:round;
+  transform:rotate(-90deg); transform-origin:50% 50%;
+  filter:drop-shadow(0 0 7px rgba(240,203,96,.85))}
+/* The crescent rides the ring tip: a full-disc wrapper rotated by JS
+   (frac × 360°), the moon glyph parked at the top of the ring. */
+.ring-crescent{position:absolute; inset:0; pointer-events:none}
+.ring-crescent svg{position:absolute; left:50%; top:6%; width:15%; height:15%;
+  transform:translate(-50%,-50%); fill:var(--gold-l);
+  filter:drop-shadow(0 0 8px rgba(240,203,96,.95))}
+.ring-center{position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; text-align:center; padding:12%;
+  text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.ring-next-label{font-size:14px; font-weight:600; color:#fff; opacity:.94}
+.ring-next-name{font-size:clamp(30px,9vw,42px); font-weight:800; line-height:1.15; color:#fff}
+.ring-remain{font-size:clamp(24px,7.4vw,34px); font-weight:800; line-height:1.25; color:var(--gold-l);
+  text-shadow:0 0 16px rgba(240,203,96,.65), 0 1px 4px rgba(0,0,0,.7); font-variant-numeric:tabular-nums; white-space:nowrap}
+.ring-next-at{font-size:14px; font-weight:600; color:#fff; opacity:.94}
+/* Prayer pills: full-width frosted glass, current solid glowing gold. */
+#view-home #prayer-list{align-items:stretch; gap:8px; margin-bottom:14px}
+#view-home #prayer-list .prayer-row{width:100%; min-width:0; padding:12px 16px; border-radius:16px;
+  background:rgba(6,24,18,.46); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(240,203,96,.55);
+  box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16)}
+#view-home #prayer-list .p-ic{display:none} /* design pills: name left, time right, no emoji */
+#view-home #prayer-list .p-name{font-size:17px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#view-home #prayer-list .p-range{font-size:16.5px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65)}
+/* Tahajjud: the last-third label sits at the right, like a time. */
+#view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name{display:flex; align-items:center; justify-content:space-between; gap:10px}
+#view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small{display:inline; font-size:14.5px; font-weight:600; color:#fff}
+#view-home #prayer-list .prayer-row.next{background:rgba(212,175,55,.20); border-color:rgba(240,203,96,.9)}
+#view-home #prayer-list .prayer-row.next .p-name{color:var(--gold-l)}
+#view-home #prayer-list .prayer-row.current{background:linear-gradient(135deg,#e9c34c,#f6d878); border-color:#f6d878;
+  box-shadow:0 0 24px rgba(240,203,96,.55), 0 6px 18px rgba(0,0,0,.35)}
+#view-home #prayer-list .prayer-row.current .p-name,
+#view-home #prayer-list .prayer-row.current .p-range,
+#view-home #prayer-list .prayer-row.current .p-name small{color:#2a1f00; text-shadow:none}
+#view-home #prayer-list .done-circle{border-color:rgba(240,203,96,.75)}
+/* Allah plaque: centred glass, matching the rest of the home. */
+.allah-plaque{max-width:none; text-align:center}
+.allah-box{background:rgba(6,24,18,.46); -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(240,203,96,.55); border-radius:16px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.16)}
+/* Feature bar + bottom nav: dark frosted glass, thin gold border,
+   gold line icons. */
+.home-feat-bar{gap:0; padding:12px 6px; border-radius:20px;
+  background:rgba(6,24,18,.52); -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+  border:1px solid rgba(240,203,96,.55);
+  box-shadow:0 8px 22px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16)}
+.home-feat-btn{gap:5px; font-size:12px}
+.home-feat-btn + .home-feat-btn{border-left:1px solid rgba(240,203,96,.28)}
+.home-feat-btn .fic{display:block; line-height:0}
+.home-feat-btn .fic svg, nav button .ic svg{width:25px; height:25px; fill:none;
+  stroke:var(--gold-l); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+nav{bottom:10px; width:calc(100% - 20px); max-width:540px; border-radius:22px;
+  background:rgba(5,20,15,.66); -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid rgba(240,203,96,.55);
+  box-shadow:0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+nav button{color:#e9e2cf; font-size:12px; font-weight:600; padding:7px 1px 6px;
+  text-shadow:0 1px 3px rgba(0,0,0,.65)}
+nav button .ic{display:block; line-height:0; margin-bottom:3px}
+nav button.on{color:var(--gold-l); font-weight:800}
+nav button.on .ic svg{filter:drop-shadow(0 0 7px rgba(240,203,96,.9))}
+nav button .ic svg .gear-teeth{stroke-width:3.4; stroke-dasharray:3.1 2.4}

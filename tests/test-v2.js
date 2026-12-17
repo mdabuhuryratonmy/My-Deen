@@ -122,6 +122,10 @@ check("LEARN_RAKATS Fajr 2 Dhuhr 4 Asr 4 Maghrib 3 Isha 4", JSON.stringify(LEARN
 // tawarruk/iftirash distinction lives in the POSE now, covered by the
 // poseFor checks below — the figure label is the same for all madhhabs.
 const FIG_LABELS = {takbir:"কান বরাবর হাত তুলুন", qiyam:"নাভির নিচে হাত বাঁধুন", qaumah:"সোজা হয়ে দাঁড়ান", ruku:"পিঠ সমতল, হাত হাঁটুতে", sujud:"সাত হাড়ে সিজদা", jalsa:"বাম পায়ে বসুন, ডান পা খাড়া", tashahhud:"তর্জনী উঁচু করুন", tashahhudFinal:"তর্জনী উঁচু করুন", salam:"ডানে মুখ ফিরান"};
+// Fix #68: figure captions follow the UI language (they were Bengali in
+// every language). The Bengali-label checks below run in bn mode; the
+// English caption is pinned separately after them.
+settings.lang="bn";
 check("prayerFigure poster: all 9 postures have 320x240 viewBox + gold guides + Bengali label, faceless", Object.entries(FIG_LABELS).every(([p, label])=>{
   const s = prayerFigure(p);
   return s.includes('viewBox="0 0 320 240"') && s.includes('#d4af37') && s.includes(label)
@@ -129,7 +133,7 @@ check("prayerFigure poster: all 9 postures have 320x240 viewBox + gold guides + 
 }));
 check("prayerFigure unknown posture falls back to the default standing label", prayerFigure("nope").includes("সোজা দাঁড়ান"));
 check("default learnMadhhab is hanafi", settings.learnMadhhab==="hanafi", settings.learnMadhhab);
-check("t() madhhab keys en/bn", t("learnMadhabLabel")==="Madhhab (school of thought)" && (()=>{settings.lang="bn"; const b=t("learnMadhabLabel"); settings.lang="en"; return b==="মাজহাব (ফিকহের ধারা)";})());
+check("t() madhhab keys en/bn", (()=>{settings.lang="en"; const e=t("learnMadhabLabel"); settings.lang="bn"; const b=t("learnMadhabLabel"); return e==="Madhhab (school of thought)" && b==="মাজহাব (ফিকহের ধারা)";})()); // Fix #68: explicit both sides — this block now runs in bn mode
 check("prayerFigure qiyam: hanafi below navel, shafii chest, maliki hanging, hanbali below navel", prayerFigure("qiyam","hanafi").includes("নাভির নিচে হাত বাঁধুন") && prayerFigure("qiyam","shafii").includes("বুকে হাত বাঁধুন") && prayerFigure("qiyam","maliki").includes("হাত ঝুলিয়ে দাঁড়ান") && prayerFigure("qiyam","hanbali").includes("নাভির নিচে হাত বাঁধুন"));
 check("prayerFigure takbir: hanafi ears, shafii shoulders", prayerFigure("takbir","hanafi").includes("কান বরাবর হাত তুলুন") && prayerFigure("takbir","shafii").includes("কাঁধ বরাবর হাত তুলুন"));
 check("prayerFigure qaumah: hanafi arms at sides, shafii re-folds on chest", prayerFigure("qaumah","hanafi").includes("সোজা হয়ে দাঁড়ান") && prayerFigure("qaumah","shafii").includes("আবার বুকে হাত বাঁধুন"));
@@ -138,6 +142,8 @@ check("prayerFigure tashahhudFinal: same label for all madhhabs, tawarruk lives 
 check("prayerFigure salam maliki one salam", prayerFigure("salam","maliki").includes("এক সালাম"));
 check("prayerFigure ruku back flat horizontal guide", prayerFigure("ruku").includes('y1="93" x2="196" y2="93"') && prayerFigure("ruku").includes("পিঠ সমতল, হাত হাঁটুতে"));
 check("prayerFigure sujud has 7 gold dots (seven bones)", (prayerFigure("sujud").match(/class="dm-dot"/g)||[]).length===7 && prayerFigure("sujud").includes('data-r="dots"'));
+settings.lang="en";
+check("Fix #68: prayerFigure caption is English in English UI (no Bengali label)", prayerFigure("ruku").includes("Back level, hands on knees") && !prayerFigure("ruku").includes("পিঠ সমতল"));
 // ---- Animated demo pose engine (ported from live PWA v16) ----
 check("pose engine: POSES has 10 poses", Object.keys(POSES).length===10 && ["stand","takbirEars","takbirShoulders","foldNavel","foldChest","ruku","sujud","jalsa","tash","tawarruk"].every(k=>POSES[k]));
 check("poseFor takbir: hanafi ears, others shoulders", poseFor("takbir","hanafi")===POSES.takbirEars && poseFor("takbir","shafii")===POSES.takbirShoulders && poseFor("takbir","maliki")===POSES.takbirShoulders);

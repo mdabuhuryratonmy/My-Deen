@@ -170,7 +170,61 @@ const STR = {  en: {
     savedDua:"🔖 Saved ✓",
     loadingAyahs:"Loading ayahs…",
     ayahPlaceholder:"Ayah number",
-    ruqyahNote:"Ayahs will load from the Quran. Tap the audio button to listen to the recitation.",},  ar: {
+    ruqyahNote:"Ayahs will load from the Quran. Tap the audio button to listen to the recitation.",
+    /* Fix #68 (17 Dec 2026): every static label follows the selected
+       language — these keys cover the header, home feature bar, namaz /
+       fasting / alarm / detail / calendar / settings statics and the
+       আরও menu that used to be hardcoded Bengali (or English). */
+    headerTagline:"Pray • Learn • Live Better",
+    menuTitle:"Menu",
+    closeTitle:"Close",
+    allahBox:"Return to the path of Allah — that is the success of life...",
+    featQuran:"Read the Quran",
+    featDuas:"Learn Duas",
+    featNamaz:"Prayer Guide",
+    featCalendar:"Islamic Calendar",
+    loadingTimes:"Loading times…",
+    loadingSurahs:"Loading surah list…",
+    loadingHijri:"Loading Hijri calendar…",
+    refSee:"See reference",
+    forbiddenNoteHome:"Prayer is forbidden at these times (exception: the same day's Asr at sunset)",
+    forbiddenRef:"Sahih Muslim 831 — prayer is forbidden at sunrise, exactly at midday and at sunset. The Asr exception: Sahih al-Bukhari 556 — whoever catches one rak'ah of Asr before sunset has caught the whole Asr.",
+    sehriNext:"Next Sehri",
+    iftarNext:"Next Iftar",
+    iftarLeft:"Time to Iftar",
+    viewLarger:"View larger ›",
+    notifDesc:"One authentic hadith, one Quran verse and one good-deed reminder every day — read below.",
+    noLocSet:"No location set",
+    fastingHadithTitle:"Hadith about Fasting",
+    fastingScheduleTitle:"Fasting Timetable",
+    alarmSetTitle:"Set Alarms",
+    alarmAllPrayers:"All Prayer Alarms",
+    alarmOnLabel:"Alarm on",
+    alarmFardTitle:"Fard Prayers",
+    alarmNaflTitle:"Nafl Prayers",
+    alarmForbiddenTitle:"Forbidden Times",
+    backToAlarm:"← Alarm",
+    prayerAlarmLabel:"Prayer Alarm",
+    sliderNote:"Use the slider to move the azan up to 30 minutes earlier or later (1-minute steps).",
+    minus30:"−30 min",
+    plus30:"+30 min",
+    exactTime:"Exact time",
+    calendarTitle:"Calendar",
+    profileDescFull:"Your name stays only on your phone — it is never sent to any server, and no login is needed.",
+    namePlaceholder:"Name",
+    editNameBtn:"✏️ Change name",
+    remindSoundLabel:"🔔 Reminder sound",
+    duroodTestBtn:"▶️ Test the durood",
+    batteryHint:"🔋 Keep My Deen's battery on \"Don't optimize\" and autostart on in your phone settings — then the durood plays on unlock. (Settings → Apps → My Deen → Battery)",
+    nav_namaz:"Prayer",
+    moreTitle:"More",
+    menuLearn:"📚 Learn",
+    menuQibla:"🕋 Qibla",
+    menuTasbih:"📿 Tasbih",
+    menuFasting:"🌙 Fasting",
+    menuAlarm:"🔔 Alarm",
+    menuCalendar:"📅 Calendar",
+    menuNotif:"📜 Notifications",},  ar: {
     nav_home:"الرئيسية",
     nav_quran:"القرآن",
     nav_tasbih:"المسبحة",
@@ -398,7 +452,59 @@ const STR = {  en: {
     savedDua:"🔖 সংরক্ষিত ✓",
     loadingAyahs:"আয়াত লোড হচ্ছে…",
     ayahPlaceholder:"আয়াত নম্বর",
-    ruqyahNote:"আয়াতগুলো কুরআন থেকে লোড হবে। অডিও বোতামে চাপ দিলে তিলাওয়াত শুনতে পারবেন।",},  ur: {
+    ruqyahNote:"আয়াতগুলো কুরআন থেকে লোড হবে। অডিও বোতামে চাপ দিলে তিলাওয়াত শুনতে পারবেন।",
+    /* Fix #68: see the en block — Bengali side is the exact text the
+       static HTML always showed. */
+    headerTagline:"নামাজ পড়ুন • শিখুন • আরও ভালো জীবন",
+    menuTitle:"মেনু",
+    closeTitle:"বন্ধ করুন",
+    allahBox:"আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...",
+    featQuran:"কোরআন পড়ুন",
+    featDuas:"দোয়া শিখুন",
+    featNamaz:"নামাজ গাইড",
+    featCalendar:"ইসলামিক ক্যালেন্ডার",
+    loadingTimes:"সময় লোড হচ্ছে…",
+    loadingSurahs:"সূরার তালিকা লোড হচ্ছে…",
+    loadingHijri:"হিজরি ক্যালেন্ডার লোড হচ্ছে…",
+    refSee:"রেফারেন্স দেখুন",
+    forbiddenNoteHome:"এই সময়গুলোতে সালাত আদায় নিষিদ্ধ (ব্যতিক্রম: সূর্যাস্তকালীন একই দিনের আসর সালাত)",
+    forbiddenRef:"সহিহ মুসলিম ৮৩১ — সূর্যোদয়, ঠিক দুপুর ও সূর্যাস্তের সময় সালাত নিষিদ্ধ। আসরের ব্যতিক্রম: সহিহ বুখারি ৫৫৬ — সূর্য ডোবার আগে আসরের এক রাকাত পেলে পুরো আসর পাওয়া গেল।",
+    sehriNext:"পরবর্তী সেহরি",
+    iftarNext:"পরবর্তী ইফতার",
+    iftarLeft:"ইফতারের বাকি",
+    viewLarger:"বড় করে দেখুন ›",
+    notifDesc:"প্রতিদিন একটি সহিহ হাদিস, কুরআনের একটি আয়াত ও একটি আমলের পরামর্শ — নিচে পড়ুন।",
+    noLocSet:"অবস্থান সেট করা নেই",
+    fastingHadithTitle:"রোজা সম্পর্কে হাদিস",
+    fastingScheduleTitle:"সাওমের সময়সূচি",
+    alarmSetTitle:"অ্যালার্ম সেট করুন",
+    alarmAllPrayers:"সকল নামাজের অ্যালার্ম",
+    alarmOnLabel:"অ্যালার্ম চালু",
+    alarmFardTitle:"ফরজ নামাজসমূহ",
+    alarmNaflTitle:"নফল নামাজসমূহ",
+    alarmForbiddenTitle:"নিষিদ্ধ সময়",
+    backToAlarm:"← অ্যালার্ম",
+    prayerAlarmLabel:"নামাজের অ্যালার্ম",
+    sliderNote:"স্লাইডার দিয়ে আজানের সময় ৩০ মিনিট আগে বা পরে করা যাবে (১ মিনিট ধাপে)।",
+    minus30:"−৩০ মিনিট",
+    plus30:"+৩০ মিনিট",
+    exactTime:"সময়মতো",
+    calendarTitle:"ক্যালেন্ডার",
+    profileDescFull:"আপনার নাম শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না, কোনো লগইন লাগে না।",
+    namePlaceholder:"নাম",
+    editNameBtn:"✏️ নাম বদলান",
+    remindSoundLabel:"🔔 রিমাইন্ডারের শব্দ",
+    duroodTestBtn:"▶️ দরুদ পরীক্ষা করুন",
+    batteryHint:"🔋 ফোনের সেটিংসে My Deen-এর ব্যাটারি \"Don't optimize\" রাখুন আর অটোস্টার্ট চালু রাখুন — তাহলে আনলক করলেই দরুদ বাজবে। (Settings → Apps → My Deen → Battery)",
+    nav_namaz:"নামাজ",
+    moreTitle:"আরও",
+    menuLearn:"📚 শিক্ষা",
+    menuQibla:"🕋 কিবলা",
+    menuTasbih:"📿 তাসবিহ",
+    menuFasting:"🌙 রোজা",
+    menuAlarm:"🔔 অ্যালার্ম",
+    menuCalendar:"📅 ক্যালেন্ডার",
+    menuNotif:"📜 নোটিফিকেশন",},  ur: {
     nav_home:"ہوم",
     nav_quran:"قرآن",
     nav_tasbih:"تسبیح",
@@ -1963,8 +2069,8 @@ const store = {
   get(k, d){ try { const v = LS.getItem("dd_"+k); return v==null? d : JSON.parse(v); } catch(e){ return d; } },
   set(k, v){ try { LS.setItem("dd_"+k, JSON.stringify(v)); } catch(e){} }
 };
-function toast(msg){ const el=$("#toast"); el.textContent=msg; el.classList.add("show");
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"), 2600); }
+function toast(msg, ms){ const el=$("#toast"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"), ms || 2600); }
 /* Fetch JSON with a hard timeout: a stalled mobile connection must never
    leave a section stuck on "loading" forever. Throws on timeout, HTTP
    error or invalid JSON, so callers can retry or fall back. */
@@ -2605,14 +2711,87 @@ function homeBgFile(waqtId){ return HOME_BG_FILE[waqtId] || "home-bg.webp"; }
 let lastHomeBgWaqt = "";
 function applyHomeBackground(now=locNow()){
   const w = currentWaqtId(now);
-  if (!w || w === lastHomeBgWaqt) return;
-  lastHomeBgWaqt = w;
-  if (document.body) document.body.dataset.homeBg = w;
+  if (!w) return;
+  /* Fix #69: currentWaqtId returns "Fajr"/"Dhuhr"/"Asr"/"Isha"/
+     "Tahajjud" (capitalised), but the styles.css scene selectors are
+     lowercase and attribute values are case-sensitive — so the scene
+     name is lowercased here. (Maghrib lowercases to "maghrib", which
+     has no scene rule — the sunset default is the Maghrib scene.)
+     Fix #72 (Boss, 17 Dec 2026): the background changes with time —
+     Friday (Jumu'ah) shows Makkah, Tahajjud shows Madinah, every
+     other waqt shows its own hyper-realistic natural scene. The
+     cache key carries the scene too, so crossing into Friday inside
+     the same waqt still switches the picture. */
+  const scene = now.getDay() === 5 ? "makkah" : w === "Tahajjud" ? "madinah" : w.toLowerCase();
+  const key = w + "|" + scene;
+  if (key === lastHomeBgWaqt) return;
+  lastHomeBgWaqt = key;
+  if (document.body) document.body.dataset.homeBg = scene;
+}
+
+/* Fix #72 (17 Dec 2026): the crescent ring countdown from the approved
+   hyper-realistic glass design. It counts down to the NEXT fard prayer;
+   the golden ring fills with the elapsed fraction of the segment from
+   the previous fard prayer's start to the next prayer's start, and the
+   crescent moon rides the ring tip. In the last third of the night the
+   segment is still Isha → Fajr, so Tahajjud counts toward Fajr and the
+   ring never jumps backward at the last-third boundary. In the morning
+   nafl period the segment is Fajr → Dhuhr; inside a forbidden window it
+   still counts to the next fard prayer. Returns null without timings. */
+const WAQT_PERIOD_BN = {Fajr:"ভোর", Dhuhr:"দুপুর", Asr:"বিকাল", Maghrib:"সন্ধ্যা", Isha:"রাত"};
+function homeRingState(now=locNow()){
+  if (!timings) return null;
+  const dayStart = new Date(now); dayStart.setHours(0,0,0,0);
+  const atMin = m => { const d = new Date(dayStart); d.setMinutes(m); return d; };
+  const nx = nextPrayer(now);
+  const endMin = toMin(timings[nx.id]);
+  if (endMin == null) return null;
+  const end = atMin(nx.tomorrow ? endMin + 1440 : endMin);
+  /* Segment start: the most recent fard start at or before now; before
+     Fajr that is last night's Isha (yesterday), after Isha it is
+     tonight's Isha counting to tomorrow's Fajr. */
+  let start = null;
+  for (const p of PRAYER_IDS){
+    const tm = toMin(timings[p]); if (tm == null) continue;
+    const s = atMin(tm);
+    if (s <= now && (!start || s > start)) start = s;
+  }
+  if (!start){
+    const isha = toMin(timings.Isha);
+    start = atMin(isha == null ? endMin - 1440 : isha - 1440);
+  }
+  const span = end.getTime() - start.getTime();
+  const frac = span > 0 ? Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / span)) : 0;
+  const remainSec = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
+  return {nextId: nx.id, start, end, frac, remainSec};
+}
+const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // r=88 in the index.html SVG
+function renderHomeRing(now=locNow()){
+  const disc = $("#home-ring");
+  if (!disc) return;
+  const st = homeRingState(now);
+  if (!st){ disc.classList.add("hidden"); return; }
+  disc.classList.remove("hidden");
+  const h = Math.floor(st.remainSec/3600), m = Math.floor(st.remainSec%3600/60), ss = st.remainSec%60;
+  $("#ring-next-label").textContent = Lb("পরের নামাজ", "Next prayer");
+  $("#ring-next-name").textContent = pname(st.nextId);
+  $("#ring-remain").textContent = `${Lb("বাকি", "Remaining")} ${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
+  $("#ring-next-at").textContent = settings.lang==="bn"
+    ? `${WAQT_PERIOD_BN[st.nextId] || ""} ${fmtTimeNoSuffix(timings[st.nextId])}`.trim()
+    : fmtTime(timings[st.nextId]);
+  const prog = $("#ring-prog");
+  if (prog){
+    prog.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+    prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - st.frac));
+  }
+  const crescent = $("#ring-crescent");
+  if (crescent) crescent.style.transform = `rotate(${(st.frac * 360).toFixed(2)}deg)`;
 }
 
 function renderPrayers(){
   const list = $("#prayer-list");
   if(!timings){
+    const ringDisc = $("#home-ring"); if (ringDisc) ringDisc.classList.add("hidden");
     if (!hasLocation()){
       list.innerHTML = `<p class="muted" style="line-height:1.7">${Lb("নামাজের সময় দেখতে আগে আপনার অবস্থান সেট করুন — কোনো শহর আগে থেকে সেট করা নেই।", "Set your location first to see prayer times — no city is pre-set.")}</p>
       <button class="btn block mt" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`;
@@ -2640,24 +2819,11 @@ function renderPrayers(){
      Tahajjud pill goes gold and Isha stops being current. */
   const tahajjudNow = isTahajjudNow(now);
   if (tahajjudNow) currentPid = "Tahajjud";
-  /* Fix #65: the countdown to the end of the current waqt, ticking every
-     second (renderPrayers runs on the 1 s tick). It lives inside the gold
-     current pill, as in the v3 mockup — "বাকি ০৮:৪২:৪০". No separate ring. */
-  const countdownText = (()=>{
-    if (!currentPid) return "";
-    /* Tahajjud ends at Fajr — and at that hour nextEvent reports Fajr
-       as UPCOMING (not current), so ev.state is not "current" even
-       though Tahajjud is the current waqt. Its end is still ev.at
-       (the Fajr instant). Without this the gold Tahajjud pill showed
-       the last-third label and no countdown. */
-    const end = currentPid==="Tahajjud"
-      ? (ev.kind==="prayer" && ev.name===pname("Fajr") ? ev.at : null)
-      : (ev.state==="current" ? ev.at : null);
-    if (!end) return "";
-    const s = Math.max(0, Math.floor((end.getTime() - now.getTime())/1000));
-    const h = Math.floor(s/3600), m = Math.floor(s%3600/60), ss = s%60;
-    return `${Lb("বাকি", "Left")} ${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
-  })();
+  /* Fix #72: the live countdown moved out of the gold pill into the
+     crescent ring disc above the pills (renderHomeRing, same 1 s tick).
+     The pill keeps only its name + time (Tahajjud keeps its last-third
+     label, as in the approved design). */
+  renderHomeRing(now);
   list.innerHTML = HOME_PRAYER_IDS.map(pid=>{
     const isTah = pid==="Tahajjud";
     const isNext = isTah ? (ev.kind==="tahajjud" && ev.state==="upcoming") : (pid===nx.id && !nx.tomorrow);
@@ -2669,15 +2835,14 @@ function renderPrayers(){
        (the old start–end range is gone with the ring home). */
     const dot = (isNext || off!==0) ? `<span class="orange-dot" aria-hidden="true"></span>` : "";
     const cls = ["prayer-row", isCurrent?"current":"", isNext?"next":"", "tappable"].filter(Boolean).join(" ");
-    /* Fix #65: Tahajjud shows its last-third label, not a clock time;
-       the current pill shows the live countdown instead. */
-    const sub = (isCurrent && countdownText) ? `<small class="p-countdown">${countdownText}</small>`
-      : isTah ? `<small>${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</small>` : "";
+    /* Fix #65: Tahajjud shows its last-third label, not a clock time.
+       Fix #72: no countdown text in any pill any more (ring disc). */
+    const sub = isTah ? `<small>${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</small>` : "";
     const range = isTah ? "" : `<span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])}</span>`;
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
       <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}${sub}</span>
       ${range}
-      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="নামাজ পড়েছি" aria-label="নামাজ পড়েছি"></button></div>`;
+      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}"></button></div>`;
   }).join("");
   /* Fix #65: waqt background + daily ayah, refreshed on the same tick. */
   applyHomeBackground(now);
@@ -2919,6 +3084,31 @@ function todayTip(){
    from any server, and a different verse is picked every day. */
 const DAILY_VERSES = [[2,152],[2,186],[2,153],[2,45],[3,139],[3,160],[3,173],[3,200],[4,110],[9,51],
   [13,28],[14,7],[20,114],[29,69],[39,53],[40,60],[55,13],[65,3],[94,6],[112,1]];
+/* Fix #68: English meaning for each daily verse (the bundled Quran text
+   carries Arabic + Bengali only, so the feed/notification showed Bengali
+   in English mode). Faithful meaning renderings of the same 20 verses. */
+const DAILY_VERSES_EN = {
+  "2:152":"So remember Me; I will remember you. Be grateful to Me and do not deny Me.",
+  "2:186":"And when My servants ask you about Me — I am near. I respond to the call of the caller when he calls upon Me.",
+  "2:153":"O you who believe! Seek help through patience and prayer. Indeed, Allah is with the patient.",
+  "2:45":"And seek help through patience and prayer; and indeed, it is difficult except for the humbly submissive.",
+  "3:139":"Do not lose heart and do not grieve; you will be superior if you are believers.",
+  "3:160":"If Allah helps you, none can overcome you; and if He forsakes you, who is there to help you after Him?",
+  "3:173":"Allah is sufficient for us, and He is the best Disposer of affairs.",
+  "3:200":"O you who believe! Be patient, outdo others in patience, stand firm, and fear Allah, so that you may succeed.",
+  "4:110":"Whoever does evil or wrongs himself, then seeks Allah's forgiveness, will find Allah Most Forgiving, Most Merciful.",
+  "9:51":"Say: Nothing will befall us except what Allah has decreed for us. He is our Protector, and upon Allah let the believers rely.",
+  "13:28":"Verily, in the remembrance of Allah do hearts find rest.",
+  "14:7":"If you are grateful, I will surely increase you; but if you deny, indeed My punishment is severe.",
+  "20:114":"My Lord, increase me in knowledge.",
+  "29:69":"And those who strive for Us — We will surely guide them to Our paths. And indeed, Allah is with the doers of good.",
+  "39:53":"Say: O My servants who have transgressed against themselves, do not despair of Allah's mercy. Indeed, Allah forgives all sins.",
+  "40:60":"Call upon Me; I will respond to you.",
+  "55:13":"Then which of the favours of your Lord will you both deny?",
+  "65:3":"And whoever relies upon Allah — He is sufficient for him.",
+  "94:6":"Indeed, with hardship comes ease.",
+  "112:1":"Say: He is Allah, the One."
+};
 const trunc = (s, n) => (s && s.length > n) ? s.slice(0, n-1) + "…" : (s || "");
 function verseTextFor(d){
   if (!Array.isArray(window.QURAN_AR)) return null;
@@ -2927,10 +3117,12 @@ function verseTextFor(d){
   const ar = (window.QURAN_AR[surah-1] || [])[ayah-1];
   if (!ar) return null;
   const bn = Array.isArray(window.QURAN_BN) ? ((window.QURAN_BN[surah-1] || [])[ayah-1] || "") : "";
+  const en = DAILY_VERSES_EN[surah + ":" + ayah] || "";
   const meta = (typeof surahMeta !== "undefined" && surahMeta) ? surahMeta[surah-1] : null;
   const name = meta ? meta.englishName : ("Surah " + surah);
-  return { ar, bn, surah, ayah,
-    ref: Lb(`সূরা ${name} • আয়াত ${num(ayah)}`, `Surah ${name} • Verse ${ayah}`) };
+  const nameBn = (meta && meta.bn) ? meta.bn : name;
+  return { ar, bn, en, surah, ayah,
+    ref: Lb(`সূরা ${nameBn} • আয়াত ${num(ayah)}`, `Surah ${name} • Verse ${ayah}`) };
 }
 async function renderNotifFeed(){
   const box = $("#notif-feed"); if (!box) return;
@@ -2939,20 +3131,20 @@ async function renderNotifFeed(){
   const fmtD = d => Lb(`${bnNum(d.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][d.getMonth()]} ${bnNum(d.getFullYear())}`, d.toDateString());
   let html = "";
   if (h) html += `<div class="notif-item today"><span class="n-tag">📖 ${Lb("আজকের হাদিস", "Today's Hadith")}</span>
-    <div class="n-ar arabic">${h.ar}</div><div class="n-bn">${h.bn}</div>
+    <div class="n-ar arabic">${h.ar}</div><div class="n-bn">${Lb(h.bn, h.en || h.bn)}</div>
     <div class="n-date">${fmtD(new Date())}</div></div>`;
   const v = verseTextFor(new Date());
   if (v) html += `<div class="notif-item today"><span class="n-tag">📖 ${Lb("আজকের আয়াত", "Today's Verse")}</span>
-    <div class="n-ar arabic">${v.ar}</div><div class="n-bn">${v.bn}</div>
+    <div class="n-ar arabic">${v.ar}</div><div class="n-bn">${Lb(v.bn, v.en || v.bn)}</div>
     <div class="n-date">${fmtD(new Date())}</div></div>`;
   if (tip) html += `<div class="notif-item today"><span class="n-tag">🤲 ${Lb("আজকের আমল", "Today's Reminder")}</span>
-    <div class="n-bn">${tip.bn}</div><div class="n-date">${fmtD(new Date())}</div></div>`;
+    <div class="n-bn">${Lb(tip.bn, tip.en || tip.bn)}</div><div class="n-date">${fmtD(new Date())}</div></div>`;
   const list = window.HADITHS || [];
   for (let i=1; i<=6; i++){
     const d = new Date(); d.setDate(d.getDate()-i);
     const item = list[dayOfYear(d) % list.length];
     html += `<div class="notif-item"><span class="n-tag">📖 ${Lb("হাদিস", "Hadith")}</span>
-      <div class="n-ar arabic">${item.ar}</div><div class="n-bn">${item.bn}</div>
+      <div class="n-ar arabic">${item.ar}</div><div class="n-bn">${Lb(item.bn, item.en || item.bn)}</div>
       <div class="n-date">${fmtD(d)}</div></div>`;
   }
   box.innerHTML = html;
@@ -2960,7 +3152,8 @@ async function renderNotifFeed(){
 function updateNotifBadge(){
   const seen = store.get("notif_seen", "");
   const hide = seen === todayKey();
-  const b = $("#notif-badge"); if (b) b.classList.toggle("hidden", hide);
+  const b = $("#notif-badge");
+  if (b){ b.textContent = num(1); b.classList.toggle("hidden", hide); }
 }
 
 /* ---------------- local profile (name + Gmail, phone-only) ---------------- */
@@ -2968,7 +3161,7 @@ function renderGreet(){
   const el = $("#greet-line"); if (!el) return;
   if (settings.profileName){
     el.classList.remove("hidden");
-    el.textContent = `আসসালামু আলাইকুম, ${settings.profileName} 🤍`;
+    el.textContent = `${Lb("আসসালামু আলাইকুম", "Assalamu alaikum")}, ${settings.profileName} 🤍`;
     el.style.cursor = "pointer";
     el.title = Lb("নাম বদলাতে ট্যাপ করুন", "Tap to change your name");
     el.onclick = ()=>{ editingProfile = true; renderLoginState(); showView("settings"); }; // Fix #27: tapping the salam re-opens the profile form for editing (wired here, not in init, so it survives every re-render)
@@ -3113,10 +3306,10 @@ function renderSurahList(filter="", tab="all"){
     // The list itself failed to download — that is NOT "no results".
     // Show a retry button instead of the misleading empty message.
     box.innerHTML = surahMetaLoading
-      ? `<p class="muted">সূরার তালিকা লোড হচ্ছে…</p>`
-      : `<p class="muted">সূরার তালিকা লোড হয়নি — ইন্টারনেট চালু আছে কিনা দেখে আবার চেষ্টা করুন।</p><button class="btn block" id="btn-retry-surah">🔄 আবার চেষ্টা করুন</button>`;
+      ? `<p class="muted">${t("loadingSurahs")}</p>`
+      : `<p class="muted">${Lb("সূরার তালিকা লোড হয়নি — ইন্টারনেট চালু আছে কিনা দেখে আবার চেষ্টা করুন।", "The surah list could not load — check your internet and try again.")}</p><button class="btn block" id="btn-retry-surah">🔄 ${Lb("আবার চেষ্টা করুন", "Try again")}</button>`;
     const rb = $("#btn-retry-surah");
-    if (rb) rb.onclick = async ()=>{ box.innerHTML = `<p class="muted">সূরার তালিকা লোড হচ্ছে…</p>`;
+    if (rb) rb.onclick = async ()=>{ box.innerHTML = `<p class="muted">${t("loadingSurahs")}</p>`;
       await loadSurahMeta(); renderSurahList($("#surah-search").value, currentQTab); renderQuranProgress(); };
     return;
   }
@@ -3144,9 +3337,14 @@ function renderSurahList(filter="", tab="all"){
     list = list.filter(s=> normName(s.englishName).includes(nf) || String(s.number)===f ||
       normName(s.englishNameTranslation||"").includes(nf) || normName(s.bn||"").includes(nf));
   }
+  /* Fix #68: the surah row follows the UI language — Bengali name +
+     মক্কি/মাদানি in Bengali mode (the English name/meaning/revelation
+     type showed inside the Bengali UI), English name + meaning +
+     Meccan/Medinan otherwise. */
+  const bnMode = settings.lang === "bn";
   box.innerHTML = list.map(s=>`<button class="surah-item" data-surah="${s.number}">
     <span class="num">${num(s.number)}</span>
-    <span class="nm"><b>${escHtml(s.englishName)}</b><small>${escHtml(s.englishNameTranslation||"")} • ${num(s.numberOfAyahs)} ${Lb("আয়াত", "Ayahs")} • ${escHtml(s.revelationType)}</small></span>
+    <span class="nm"><b>${escHtml(bnMode && s.bn ? s.bn : s.englishName)}</b><small>${bnMode ? "" : escHtml(s.englishNameTranslation||"") + " • "}${num(s.numberOfAyahs)} ${Lb("আয়াত", "Ayahs")} • ${bnMode ? (s.revelationType === "Meccan" ? "মক্কি" : s.revelationType === "Medinan" ? "মাদানি" : escHtml(s.revelationType)) : escHtml(s.revelationType)}</small></span>
     ${isSurahRead(s.number)?'<span class="read-mark">✅</span>':""}<span class="ar">${escHtml(s.name)}</span></button>`).join("") || `<p class="muted">${t("nothingFound")}</p>`;
   $$("#surah-list [data-surah]").forEach(b=>b.onclick=()=>openSurah(+b.dataset.surah));
 }
@@ -3154,8 +3352,11 @@ async function openSurah(n){
   currentSurah = n; stopAyahAudio();
   showView("reader");
   const meta = (surahMeta||[]).find(s=>s.number===n);
-  $("#reader-title").textContent = meta ? `${meta.englishName} — ${meta.name}` : `${Lb("সূরা", "Surah")} ${num(n)}`;
-  $("#reader-meta").textContent = meta ? `${meta.englishNameTranslation||""} • ${num(meta.numberOfAyahs)} ${Lb("আয়াত", "Ayahs")} • ${meta.revelationType}` : "";
+  /* Fix #68: reader title/meta follow the UI language (Bengali surah
+     name + মক্কি/মাদানি in Bengali mode). */
+  const bnMode = settings.lang === "bn";
+  $("#reader-title").textContent = meta ? `${bnMode && meta.bn ? meta.bn : meta.englishName} — ${meta.name}` : `${Lb("সূরা", "Surah")} ${num(n)}`;
+  $("#reader-meta").textContent = meta ? `${bnMode ? "" : (meta.englishNameTranslation||"") + " • "}${num(meta.numberOfAyahs)} ${Lb("আয়াত", "Ayahs")} • ${bnMode ? (meta.revelationType === "Meccan" ? "মক্কি" : meta.revelationType === "Medinan" ? "মাদানি" : meta.revelationType) : meta.revelationType}` : "";
   $("#ayah-list").innerHTML = `<p class="muted">${t("loadingAyahs")}</p>`;
   // 1) Bundled local text first — works fully offline, no network involved.
   if (await loadQuranFull()){
@@ -3175,7 +3376,7 @@ async function openSurah(n){
     store.set("quran_"+n, ayahs);
     renderAyahs(ayahs);
   } catch(e){
-    if (!cached) $("#ayah-list").innerHTML = `<p class="muted">${t("loadErr")} — ইন্টারনেট চালু করে আবার চেষ্টা করুন।</p>`;
+    if (!cached) $("#ayah-list").innerHTML = `<p class="muted">${Lb("লোড হয়নি, আবার চেষ্টা করুন — ইন্টারনেট চালু করে আবার চেষ্টা করুন।", "Could not load — turn on the internet and try again.")}</p>`;
     else toast(t("offline"));
   }
   finishOpenSurah(n);
@@ -3247,7 +3448,7 @@ function renderTasbih(){
   $("#tasbih-today").textContent = `${t("todayTotal")} ${num(total)}`;
   $("#tasbih-history").innerHTML = presets.map((p,i)=>{
     const c = today[i]||0;
-    return `<div class="win-row"><span>${p.bn} <span class="muted small">${p.ar}</span></span><b>${bnNum(c)}</b></div>`;
+    return `<div class="win-row"><span>${Lb(p.bn, p.en)} <span class="muted small">${p.ar}</span></span><b>${bnNum(c)}</b></div>`;
   }).join("");
 }
 function tapTasbih(){
@@ -3255,7 +3456,7 @@ function tapTasbih(){
   if (navigator.vibrate) navigator.vibrate(15);
   const k = todayKey(); const all = store.get("tasbih", {}); all[k]=all[k]||{};
   all[k][tasbih.dhikr]=(all[k][tasbih.dhikr]||0)+1; store.set("tasbih", all);
-  if (tasbih.count===settings.tasbihTarget) toast(`🎉 ${bnNum(settings.tasbihTarget)} পূর্ণ হলো — আলহামদুলিল্লাহ!`);
+  if (tasbih.count===settings.tasbihTarget) toast(Lb(`🎉 ${num(settings.tasbihTarget)} পূর্ণ হলো — আলহামদুলিল্লাহ!`, `🎉 ${settings.tasbihTarget} complete — Alhamdulillah!`));
   renderTasbih();
 }
 
@@ -3278,10 +3479,10 @@ function renderDuas(){
       : (d.ar||"").includes("أَسْتَغْفِرُ") ? "istighfar" : "";
     const playBtn = audioKind ? `<button class="mini-btn" data-play-dua="${audioKind}" title="${Lb("শুনুন","Listen")}">▶ ${Lb("শুনুন","Listen")}</button>` : "";
     return `<div class="dua"><div class="d-ar arabic">${d.ar}</div>
-    <div class="d-tr">${d.tr}</div><div class="d-bn">${d.bn}</div>
+    <div class="d-tr">${d.tr}</div><div class="d-bn">${Lb(d.bn, d.en || d.bn)}</div>
     <div class="row" style="justify-content:flex-end">${playBtn}
-    <button class="mini-btn ${isS?"on":""}" data-save-dua="${idx}">${isS?"🔖 সংরক্ষিত ✓":"🔖 সংরক্ষণ"}</button></div></div>`;
-  }).join("") || `<p class="muted">এই বিভাগে কোনো দোয়া নেই।</p>`;
+    <button class="mini-btn ${isS?"on":""}" data-save-dua="${idx}">${isS?Lb("🔖 সংরক্ষিত ✓","🔖 Saved ✓"):Lb("🔖 সংরক্ষণ","🔖 Save")}</button></div></div>`;
+  }).join("") || `<p class="muted">${t("noDuas")}</p>`;
   $$("#dua-list [data-play-dua]").forEach(b=>b.onclick=()=>{
     const kind = b.dataset.playDua;
     const a = $(kind==="durood" ? "#audio-durood" : "#audio-istighfar");
@@ -3596,16 +3797,17 @@ function drawPose(root, p){
     }
   }
 }
+/* Fix #68: figure captions follow the UI language (were Bengali-only). */
 function figLabel(posture, M){
-  if (posture === "takbir") return M === "hanafi" ? "কান বরাবর হাত তুলুন" : "কাঁধ বরাবর হাত তুলুন";
-  if (posture === "qiyam") return (M === "hanafi" || M === "hanbali") ? "নাভির নিচে হাত বাঁধুন" : M === "maliki" ? "হাত ঝুলিয়ে দাঁড়ান" : "বুকে হাত বাঁধুন";
-  if (posture === "qaumah") return (M === "shafii" || M === "hanbali") ? "উঠে আবার বুকে হাত বাঁধুন" : "সোজা হয়ে দাঁড়ান";
-  if (posture === "ruku") return "পিঠ সমতল, হাত হাঁটুতে";
-  if (posture === "sujud") return "সাত হাড়ে সিজদা";
-  if (posture === "jalsa") return "বাম পায়ে বসুন, ডান পা খাড়া";
-  if (posture === "tashahhud" || posture === "tashahhudFinal") return "তর্জনী উঁচু করুন";
-  if (posture === "salam") return M === "maliki" ? "এক সালাম (ডানে)" : "ডানে মুখ ফিরান";
-  return "সোজা দাঁড়ান";
+  if (posture === "takbir") return M === "hanafi" ? Lb("কান বরাবর হাত তুলুন", "Raise hands to the ears") : Lb("কাঁধ বরাবর হাত তুলুন", "Raise hands to the shoulders");
+  if (posture === "qiyam") return (M === "hanafi" || M === "hanbali") ? Lb("নাভির নিচে হাত বাঁধুন", "Fold hands below the navel") : M === "maliki" ? Lb("হাত ঝুলিয়ে দাঁড়ান", "Stand with arms at your sides") : Lb("বুকে হাত বাঁধুন", "Fold hands on the chest");
+  if (posture === "qaumah") return (M === "shafii" || M === "hanbali") ? Lb("উঠে আবার বুকে হাত বাঁধুন", "Rise and fold hands on the chest again") : Lb("সোজা হয়ে দাঁড়ান", "Stand up straight");
+  if (posture === "ruku") return Lb("পিঠ সমতল, হাত হাঁটুতে", "Back level, hands on knees");
+  if (posture === "sujud") return Lb("সাত হাড়ে সিজদা", "Prostrate on seven bones");
+  if (posture === "jalsa") return Lb("বাম পায়ে বসুন, ডান পা খাড়া", "Sit on the left foot, right foot upright");
+  if (posture === "tashahhud" || posture === "tashahhudFinal") return Lb("তর্জনী উঁচু করুন", "Raise the index finger");
+  if (posture === "salam") return M === "maliki" ? Lb("এক সালাম (ডানে)", "One salam (to the right)") : Lb("ডানে মুখ ফিরান", "Turn the face to the right");
+  return Lb("সোজা দাঁড়ান", "Stand straight");
 }
 function figGuides(posture, p, M){
   const G = GOLD_C, dash = `stroke="${G}" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round" fill="none"`;
@@ -3833,85 +4035,85 @@ const LEARN_DUAS = [
   tr:"Subhanaka Allahumma wa bihamdika, wa tabarakasmuka, wa ta'ala jadduka, wa la ilaha ghayruk.",
   bn:"হে আল্লাহ! আপনি পবিত্র, আপনারই সব প্রশংসা। আপনার নাম বরকতময়, আপনার মর্যাদা সর্বোচ্চ, আর আপনি ছাড়া কোনো ইলাহ নেই।",
   en:"Glory be to You, O Allah, and praise be to You. Blessed is Your name, exalted is Your majesty, and there is no god but You.",
-  ref:"আবু দাউদ ৭৭৬, তিরমিজি ২৪৩ / Abu Dawud 776, Tirmidhi 243"},
+  ref:"আবু দাউদ ৭৭৬, তিরমিজি ২৪৩", refEn:"Abu Dawud 776, Tirmidhi 243"},
  {tBn:"সূরা আল-ফাতিহা", tEn:"Surah Al-Fatiha",
   ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَٰنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾",
   tr:"Bismillahir-Rahmanir-Rahim. Alhamdu lillahi Rabbil-'alamin. Ar-Rahmanir-Rahim. Maliki yawmid-din. Iyyaka na'budu wa iyyaka nasta'in. Ihdinas-siratal-mustaqim. Siratal-ladhina an'amta 'alayhim, ghayril-maghdubi 'alayhim wa lad-dallin.",
   bn:"পরম করুণাময় অসীম দয়ালু আল্লাহর নামে। সব প্রশংসা আল্লাহর, যিনি সৃষ্টিজগতের রব। পরম করুণাময়, অসীম দয়ালু। বিচার দিনের মালিক। আমরা শুধু আপনারই ইবাদত করি এবং শুধু আপনার কাছেই সাহায্য চাই। আমাদের সরল পথ দেখান — তাদের পথ, যাদের আপনি অনুগ্রহ করেছেন; তাদের পথ নয়, যাদের ওপর গজব পড়েছে, আর না পথভ্রষ্টদের।",
   en:"In the name of Allah, the Most Gracious, the Most Merciful. All praise is for Allah, Lord of the worlds. The Most Gracious, the Most Merciful. Master of the Day of Judgement. You alone we worship, and You alone we ask for help. Guide us along the Straight Path — the path of those You have blessed; not of those who earned Your anger, nor of those who went astray.",
-  ref:"কুরআন ১:১–৭ / Quran 1:1–7"},
+  ref:"কুরআন ১:১–৭", refEn:"Quran 1:1–7"},
  {tBn:"রুকুর দোয়া", tEn:"Dua of Ruku",
   ar:"سُبْحَانَ رَبِّيَ الْعَظِيمِ",
   tr:"Subhana Rabbiyal-'Azim (3 times).",
   bn:"আমার মহান রব পবিত্র (৩ বার পড়ুন)।",
   en:"Glory be to my Lord, the Almighty (say 3 times).",
-  ref:"মুসলিম ৭৭২ / Muslim 772"},
+  ref:"মুসলিম ৭৭২", refEn:"Muslim 772"},
  {tBn:"কওমার দোয়া (রুকু থেকে উঠে)", tEn:"Dua of Qawmah (rising from Ruku)",
   ar:"سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا وَلَكَ الْحَمْدُ، حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
   tr:"Sami'allahu liman hamidah. Rabbana wa lakal-hamdu, hamdan kathiran tayyiban mubarakan fih.",
   bn:"যে আল্লাহর প্রশংসা করে, আল্লাহ তা শোনেন। হে আমাদের রব! আপনার জন্যই সব প্রশংসা — অনেক, পবিত্র ও বরকতময় প্রশংসা।",
   en:"Allah hears whoever praises Him. Our Lord, to You belongs all praise — abundant, pure and blessed praise.",
-  ref:"বুখারি ৭৯৫, ৭৯৯ / Bukhari 795, 799"},
+  ref:"বুখারি ৭৯৫, ৭৯৯", refEn:"Bukhari 795, 799"},
  {tBn:"সিজদার দোয়া", tEn:"Dua of Sujud",
   ar:"سُبْحَانَ رَبِّيَ الْأَعْلَى",
   tr:"Subhana Rabbiyal-A'la (3 times).",
   bn:"আমার সর্বোচ্চ রব পবিত্র (৩ বার পড়ুন)।",
   en:"Glory be to my Lord, the Most High (say 3 times).",
-  ref:"মুসলিম ৭৭২ / Muslim 772"},
+  ref:"মুসলিম ৭৭২", refEn:"Muslim 772"},
  {tBn:"দুই সিজদার মাঝের দোয়া", tEn:"Dua between the Two Prostrations",
   ar:"رَبِّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي، وَارْزُقْنِي",
   tr:"Rabbighfir li, warhamni, wahdini, wa 'afini, warzuqni.",
   bn:"হে আমার রব! আমাকে ক্ষমা করুন, আমার প্রতি রহম করুন, আমাকে হিদায়াত দিন, আমাকে সুস্থতা দিন এবং আমাকে রিজিক দিন।",
   en:"My Lord, forgive me, have mercy on me, guide me, grant me well-being, and provide for me.",
-  ref:"আবু দাউদ ৮৫০, ইবনে মাজাহ ৮৯৭ / Abu Dawud 850, Ibn Majah 897"},
+  ref:"আবু দাউদ ৮৫০, ইবনে মাজাহ ৮৯৭", refEn:"Abu Dawud 850, Ibn Majah 897"},
  {tBn:"তাশাহহুদ (আত্তাহিয়্যাতু)", tEn:"Tashahhud (At-Tahiyyat)",
   ar:"التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ",
   tr:"At-tahiyyatu lillahi was-salawatu wat-tayyibat. As-salamu 'alayka ayyuhan-nabiyyu wa rahmatullahi wa barakatuh. As-salamu 'alayna wa 'ala 'ibadillahis-salihin. Ashhadu an la ilaha illallah, wa ashhadu anna Muhammadan 'abduhu wa rasuluh.",
   bn:"সব মৌখিক, শারীরিক ও আর্থিক ইবাদত আল্লাহরই জন্য। হে নবী! আপনার ওপর শান্তি, আল্লাহর রহমত ও বরকত বর্ষিত হোক। আমাদের ওপর এবং আল্লাহর নেক বান্দাদের ওপর শান্তি বর্ষিত হোক। আমি সাক্ষ্য দিচ্ছি, আল্লাহ ছাড়া কোনো ইলাহ নেই; আর সাক্ষ্য দিচ্ছি, মুহাম্মাদ ﷺ তাঁর বান্দা ও রাসূল।",
   en:"All greetings, prayers and pure words are for Allah. Peace be upon you, O Prophet, and the mercy and blessings of Allah. Peace be upon us and upon the righteous servants of Allah. I bear witness that there is no god but Allah, and I bear witness that Muhammad is His servant and Messenger.",
-  ref:"বুখারি ৮৩১, মুসলিম ৪০২ / Bukhari 831, Muslim 402"},
+  ref:"বুখারি ৮৩১, মুসলিম ৪০২", refEn:"Bukhari 831, Muslim 402"},
  {tBn:"দরুদে ইবরাহিমি", tEn:"Durood Ibrahim",
   ar:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
   tr:"Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad, kama sallayta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala ali Muhammad, kama barakta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid.",
   bn:"হে আল্লাহ! মুহাম্মাদ ﷺ ও তাঁর পরিবারের ওপর রহমত বর্ষণ করুন, যেমন ইবরাহিম (আ.) ও তাঁর পরিবারের ওপর রহমত বর্ষণ করেছেন; নিশ্চয়ই আপনি প্রশংসিত, মহিমান্বিত। হে আল্লাহ! মুহাম্মাদ ﷺ ও তাঁর পরিবারের ওপর বরকত দিন, যেমন ইবরাহিম (আ.) ও তাঁর পরিবারের ওপর বরকত দিয়েছেন; নিশ্চয়ই আপনি প্রশংসিত, মহিমান্বিত।",
   en:"O Allah, send blessings upon Muhammad and the family of Muhammad, as You sent blessings upon Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad, as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious.",
-  ref:"বুখারি ৩৩৭০, মুসলিম ৪০৬ / Bukhari 3370, Muslim 406"},
+  ref:"বুখারি ৩৩৭০, মুসলিম ৪০৬", refEn:"Bukhari 3370, Muslim 406"},
  {tBn:"দোয়া মাসূরা", tEn:"Dua Masura",
   ar:"اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ، وَارْحَمْنِي، إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ",
   tr:"Allahumma inni zalamtu nafsi zulman kathira, wa la yaghfirudh-dhunuba illa Ant, faghfir li maghfiratan min 'indik, warhamni, innaka Antal-Ghafurur-Rahim.",
   bn:"হে আল্লাহ! আমি নিজের ওপর অনেক জুলুম করেছি। আপনি ছাড়া কেউ গুনাহ ক্ষমা করতে পারে না। তাই আপনার পক্ষ থেকে আমাকে ক্ষমা করুন এবং আমার প্রতি রহম করুন। নিশ্চয়ই আপনি ক্ষমাশীল, পরম দয়ালু।",
   en:"O Allah, I have wronged myself a great deal, and none forgives sins but You. So forgive me with forgiveness from You, and have mercy on me. Truly You are the Most Forgiving, the Most Merciful.",
-  ref:"বুখারি ৮৩৪, মুসলিম ২৭০৫ / Bukhari 834, Muslim 2705"},
+  ref:"বুখারি ৮৩৪, মুসলিম ২৭০৫", refEn:"Bukhari 834, Muslim 2705"},
  {tBn:"সূরা আল-কাওসার (১০৮)", tEn:"Surah Al-Kawthar (108)",
   ar:"إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ ﴿١﴾ فَصَلِّ لِرَبِّكَ وَانْحَرْ ﴿٢﴾ إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ ﴿٣﴾",
   tr:"Inna a'taynakal-kawthar. Fasalli li-Rabbika wanhar. Inna shani'aka huwal-abtar.",
   bn:"নিশ্চয়ই আমি আপনাকে কাওসার দান করেছি। সুতরাং আপনার রবের জন্য নামাজ পড়ুন ও কোরবানি করুন। নিশ্চয়ই আপনার শত্রুই নির্বংশ।",
   en:"Indeed, We have granted you Al-Kawthar. So pray to your Lord and sacrifice. Indeed, your enemy is the one cut off.",
-  ref:"কুরআন ১০৮ / Quran 108"},
+  ref:"কুরআন ১০৮", refEn:"Quran 108"},
  {tBn:"সূরা আল-আসর (১০৩)", tEn:"Surah Al-Asr (103)",
   ar:"وَالْعَصْرِ ﴿١﴾ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ﴿٢﴾ إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ ﴿٣﴾",
   tr:"Wal-'asr. Innal-insana lafi khusr. Illal-ladhina amanu wa 'amilus-salihati wa tawasaw bil-haqqi wa tawasaw bis-sabr.",
   bn:"সময়ের শপথ! নিশ্চয়ই মানুষ ক্ষতিগ্রস্ত। তবে তারা নয়, যারা ঈমান এনেছে, সৎকাজ করেছে, একে অপরকে হকের উপদেশ দিয়েছে ও ধৈর্যের উপদেশ দিয়েছে।",
   en:"By time! Indeed, mankind is in loss — except those who believe, do righteous deeds, urge one another to truth and urge one another to patience.",
-  ref:"কুরআন ১০৩ / Quran 103"},
+  ref:"কুরআন ১০৩", refEn:"Quran 103"},
  {tBn:"সূরা আল-ইখলাস (১১২)", tEn:"Surah Al-Ikhlas (112)",
   ar:"قُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾",
   tr:"Qul huwallahu Ahad. Allahus-Samad. Lam yalid wa lam yulad. Wa lam yakul-lahu kufuwan ahad.",
   bn:"বলুন: তিনি আল্লাহ, এক ও অদ্বিতীয়। আল্লাহ কারো মুখাপেক্ষী নন, সবাই তাঁর মুখাপেক্ষী। তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি। আর তাঁর সমতুল্য কেউ নেই।",
   en:"Say: He is Allah, the One. Allah, the Eternal Refuge. He neither begets nor is born. And there is none like unto Him.",
-  ref:"কুরআন ১১২ / Quran 112"},
+  ref:"কুরআন ১১২", refEn:"Quran 112"},
  {tBn:"সূরা আল-ফালাক (১১৩)", tEn:"Surah Al-Falaq (113)",
   ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾",
   tr:"Qul a'udhu bi-Rabbil-falaq. Min sharri ma khalaq. Wa min sharri ghasiqin idha waqab. Wa min sharri n-naffathati fil-'uqad. Wa min sharri hasidin idha hasad.",
   bn:"বলুন: আমি ভোরের রবের আশ্রয় চাই — তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে, অন্ধকার ঘনিয়ে এলে তার অনিষ্ট থেকে, গিরায় ফুঁ দেওয়া জাদুকরিনীদের অনিষ্ট থেকে এবং হিংসুকের হিংসার অনিষ্ট থেকে।",
   en:"Say: I seek refuge in the Lord of the daybreak — from the evil of what He created, from the evil of the darkness when it settles, from the evil of the blowers in knots, and from the evil of the envier when he envies.",
-  ref:"কুরআন ১১৩ / Quran 113"},
+  ref:"কুরআন ১১৩", refEn:"Quran 113"},
  {tBn:"সূরা আন-নাস (১১৪)", tEn:"Surah An-Nas (114)",
   ar:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
   tr:"Qul a'udhu bi-Rabbin-nas. Malikin-nas. Ilahin-nas. Min sharril-waswasil-khannas. Alladhi yuwaswisu fi sudurin-nas. Minal-jinnati wan-nas.",
   bn:"বলুন: আমি মানুষের রবের আশ্রয় চাই, মানুষের বাদশাহর, মানুষের ইলাহর — কুমন্ত্রণা দিয়ে সরে যাওয়ার অনিষ্ট থেকে, যে মানুষের বুকে কুমন্ত্রণা দেয়, জিন হোক বা মানুষ।",
   en:"Say: I seek refuge in the Lord of mankind, the King of mankind, the God of mankind — from the evil of the retreating whisperer, who whispers into the chests of mankind, from among jinn and mankind.",
-  ref:"কুরআন ১১৪ / Quran 114"}
+  ref:"কুরআন ১১৪", refEn:"Quran 114"}
 ];
 function renderLearn(){
   const M = learnMadhhab();
@@ -3937,7 +4139,7 @@ function renderLearn(){
     });
   }
   const dl = $("#learn-duas");
-  if (dl) dl.innerHTML = LEARN_DUAS.map((d,i)=>`<div class="dua" id="learn-dua-${i}"><h3>${L(d.tEn,d.tBn)}</h3><div class="d-ar arabic">${d.ar}</div><div class="d-tr">${d.tr}</div><div class="d-bn">${L(d.en,d.bn)}</div><div class="d-ref">${d.ref}</div></div>`).join("");
+  if (dl) dl.innerHTML = LEARN_DUAS.map((d,i)=>`<div class="dua" id="learn-dua-${i}"><h3>${L(d.tEn,d.tBn)}</h3><div class="d-ar arabic">${d.ar}</div><div class="d-tr">${d.tr}</div><div class="d-bn">${L(d.en,d.bn)}</div><div class="d-ref">${Lb(d.ref, d.refEn || d.ref)}</div></div>`).join("");
 }
 
 const RUQYAH = [
@@ -3948,36 +4150,59 @@ const RUQYAH = [
   {label:"সূরা নাস", labelEn:"Surah An-Nas", surah:114, from:1, to:6}
 ];
 async function renderRuqyah(){
-  const box = $("#ruqyah-list"); box.innerHTML = `<p class="muted">আয়াত লোড হচ্ছে…</p>`;
-  let html = "";
+  const box = $("#ruqyah-list"); box.innerHTML = `<p class="muted">${t("loadingAyahs")}</p>`;
+  /* Fix #68: ruqyah translation follows the selected language like the
+     Quran reader (it always showed Bengali, and the network fallback
+     hardcoded the Bengali edition). Sections are collected first, then
+     the language's edition texts are swapped in before rendering. */
+  const sections = [];
   const haveLocal = await loadQuranFull();
   for (const r of RUQYAH){
+    let ayahs = null;
     if (haveLocal){
       const all = localAyahs(r.surah);
-      if (all){
-        const sel = all.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to);
-        html += `<div class="card"><h3>${Lb(r.label, r.labelEn)}</h3>` + sel.map(a=>`
-          <div class="ayah"><div class="a-ar arabic">${escHtml(a.text)}</div>
-          ${a.bnText?`<div class="a-bn">${escHtml(a.bnText)}</div>`:""}
-          <div class="a-tools"><button class="mini-btn" data-rplay="${a.number}">▶️ শুনুন</button></div></div>`).join("") + `</div>`;
-        continue;
-      }
+      if (all) ayahs = all.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to)
+        .map(a=>({ number:a.number, numberInSurah:a.numberInSurah, text:a.text, trText:a.bnText || "" }));
     }
-    try {
-      const j = await fetchJson(`${QURAN}/surah/${r.surah}/editions/quran-uthmani,bn.bengali`, 15000);
-      if (!j || !Array.isArray(j.data) || !j.data[0] || !j.data[1]) throw new Error("bad ayah data");
-      const ar = j.data[0].ayahs.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to);
-      const bn = j.data[1].ayahs.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to);
-      html += `<div class="card"><h3>${Lb(r.label, r.labelEn)}</h3>` + ar.map((a,i)=>`
-        <div class="ayah"><div class="a-ar arabic">${escHtml(a.text)}</div>
-        ${bn[i]?`<div class="a-bn">${escHtml(bn[i].text)}</div>`:""}
-        <div class="a-tools"><button class="mini-btn" data-rplay="${a.number}">▶️ শুনুন</button></div></div>`).join("") + `</div>`;
-    } catch(e){ html += `<div class="card"><h3>${r.label}</h3><p class="muted">${t("loadErr")}</p></div>`; }
+    if (!ayahs){
+      try {
+        const j = await fetchJson(`${QURAN}/surah/${r.surah}/editions/${quranEditions()}`, 15000);
+        if (!j || !Array.isArray(j.data) || !j.data[0]) throw new Error("bad ayah data");
+        const ar = j.data[0].ayahs.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to);
+        const tr = (j.data[1] && Array.isArray(j.data[1].ayahs))
+          ? j.data[1].ayahs.filter(a=>a.numberInSurah>=r.from && a.numberInSurah<=r.to) : [];
+        ayahs = ar.map((a,i)=>({ number:a.number, numberInSurah:a.numberInSurah, text:a.text, trText:tr[i] ? tr[i].text : "" }));
+      } catch(e){ sections.push({ r, error:true }); continue; }
+    }
+    sections.push({ r, ayahs });
   }
-  box.innerHTML = html;
+  if (settings.lang !== "bn" && haveLocal){
+    const ed = quranTrEdition();
+    for (const s of sections){
+      if (!s.ayahs) continue;
+      if (!ed){ s.ayahs.forEach(a=>{ a.trText = ""; }); continue; }
+      const ck = "quran_tr_" + settings.lang + "_" + s.r.surah;
+      let texts = store.get(ck, null);
+      if (!Array.isArray(texts)){
+        try {
+          const j = await fetchJson(`${QURAN}/surah/${s.r.surah}/editions/quran-uthmani,${ed}`, 15000);
+          const tr = j && Array.isArray(j.data) ? j.data[1] : null;
+          if (tr && Array.isArray(tr.ayahs)){ texts = tr.ayahs.map(a=>a.text); store.set(ck, texts); }
+        } catch(e){ /* keep the bundled translation as fallback */ }
+      }
+      if (Array.isArray(texts)) s.ayahs.forEach(a=>{ if (texts[a.numberInSurah-1]) a.trText = texts[a.numberInSurah-1]; });
+    }
+  }
+  box.innerHTML = sections.map(s=> s.error
+    ? `<div class="card"><h3>${Lb(s.r.label, s.r.labelEn)}</h3><p class="muted">${t("loadErr")}</p></div>`
+    : `<div class="card"><h3>${Lb(s.r.label, s.r.labelEn)}</h3>` + s.ayahs.map(a=>`
+        <div class="ayah"><div class="a-ar arabic">${escHtml(a.text)}</div>
+        ${a.trText?`<div class="a-bn">${escHtml(a.trText)}</div>`:""}
+        <div class="a-tools"><button class="mini-btn" data-rplay="${a.number}">${Lb("▶️ শুনুন", "▶️ Listen")}</button></div></div>`).join("") + `</div>`
+  ).join("");
   $$("#ruqyah-list [data-rplay]").forEach(b=>b.onclick=()=>{
     const a=$("#audio-ayah"); a.src = ayahAudioUrl(+b.dataset.rplay);
-    a.play().catch(()=>toast("অডিও চালু হয়নি — ইন্টারনেট দেখুন"));
+    a.play().catch(()=>toast(Lb("অডিও চালু হয়নি — ইন্টারনেট দেখুন", "Audio did not start — check your internet")));
   });
 }
 
@@ -3997,12 +4222,12 @@ function renderQibla(){
     $("#qibla-loc").textContent = Lb("অবস্থান সেট করা নেই — আগে হোম থেকে অবস্থান সেট করুন।", "No location set — set your location from Home first.");
     return;
   }
-  $("#qibla-deg").textContent = isFinite(qiblaDeg) ? `${qiblaDeg.toFixed(1)}°` : "—";
+  $("#qibla-deg").textContent = isFinite(qiblaDeg) ? `${num(qiblaDeg.toFixed(1))}°` : "—";
   const dirs = ["উত্তর","উত্তর-পূর্ব","পূর্ব","দক্ষিণ-পূর্ব","দক্ষিণ","দক্ষিণ-পশ্চিম","পশ্চিম","উত্তর-পশ্চিম"];
   const dirsEn = ["North","North-East","East","South-East","South","South-West","West","North-West"];
   const idx = Math.round(qiblaDeg/45)%8;
   $("#qibla-dir").textContent = isFinite(qiblaDeg) ? Lb(dirs[idx], dirsEn[idx]) : "";
-  $("#qibla-loc").textContent = `${Lb("অবস্থান", "Location")}: ${settings.city}, ${settings.country}` + (isFinite(+settings.lat) && settings.lat != null ? ` (${settings.lat}, ${settings.lon})` : "");
+  $("#qibla-loc").textContent = `${Lb("অবস্থান", "Location")}: ${displayCity()}, ${displayCountry()}` + (isFinite(+settings.lat) && settings.lat != null ? ` (${num(settings.lat)}, ${num(settings.lon)})` : "");
   updateNeedle();
 }
 function updateNeedle(){
@@ -4051,20 +4276,20 @@ async function fetchHijriMonth(){
    hadith cards about fasting, and the Sehri/Iftar schedule — tapping a
    bell sets that Sehri/Iftar alarm (green = on, grey = off). */
 const FASTING_HADITHS = [
-  {ar:"الصِّيَامُ جُنَّةٌ", bn:"রোজা ঢালস্বরূপ।", ref:"সহিহ বুখারি ১৮৯৪"},
-  {ar:"لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِنْدَ فِطْرِهِ، وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ", bn:"রোজাদারের জন্য দুটি আনন্দ রয়েছে: একটি ইফতারের সময়, আরেকটি তার রবের সঙ্গে সাক্ষাতের সময়।", ref:"সহিহ বুখারি ১৯০৪"},
-  {ar:"مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", bn:"যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রোজা রাখে, তার আগের সব গুনাহ মাফ করে দেওয়া হয়।", ref:"সহিহ বুখারি ৩৮"},
-  {ar:"مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ", bn:"যে ব্যক্তি কোনো রোজাদারকে ইফতার করায়, সে তার সমান সওয়াব পাবে।", ref:"জামি' তিরমিজি ৮০৭"}
+  {ar:"الصِّيَامُ جُنَّةٌ", bn:"রোজা ঢালস্বরূপ।", ref:"সহিহ বুখারি ১৮৯৪", en:"Fasting is a shield.", refEn:"Sahih al-Bukhari 1894"},
+  {ar:"لِلصَّائِمِ فَرْحَتَانِ: فَرْحَةٌ عِنْدَ فِطْرِهِ، وَفَرْحَةٌ عِنْدَ لِقَاءِ رَبِّهِ", bn:"রোজাদারের জন্য দুটি আনন্দ রয়েছে: একটি ইফতারের সময়, আরেকটি তার রবের সঙ্গে সাক্ষাতের সময়।", ref:"সহিহ বুখারি ১৯০৪", en:"The fasting person has two joys: one at the time of breaking his fast, and one when he meets his Lord.", refEn:"Sahih al-Bukhari 1904"},
+  {ar:"مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ", bn:"যে ব্যক্তি ঈমান ও সওয়াবের আশায় রমজানের রোজা রাখে, তার আগের সব গুনাহ মাফ করে দেওয়া হয়।", ref:"সহিহ বুখারি ৩৮", en:"Whoever fasts Ramadan with faith and hope of reward, his past sins will be forgiven.", refEn:"Sahih al-Bukhari 38"},
+  {ar:"مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ", bn:"যে ব্যক্তি কোনো রোজাদারকে ইফতার করায়, সে তার সমান সওয়াব পাবে।", ref:"জামি' তিরমিজি ৮০৭", en:"Whoever gives iftar to a fasting person will have the same reward as him.", refEn:"Jami' at-Tirmidhi 807"}
 ];
 let fastHadithIdx = 0;
 function renderFastHadith(){
   const box = $("#fast-hadith"); if (!box) return;
   const h = FASTING_HADITHS[fastHadithIdx % FASTING_HADITHS.length];
   box.innerHTML = `<div class="fast-hadith-card"><div class="n-ar arabic">${h.ar}</div>
-    <div class="n-bn">${h.bn}</div><div class="n-date">${h.ref}</div></div>`;
+    <div class="n-bn">${Lb(h.bn, h.en || h.bn)}</div><div class="n-date">${Lb(h.ref, h.refEn || h.ref)}</div></div>`;
   const dots = $("#fast-hadith-dots");
   if (dots) dots.innerHTML = FASTING_HADITHS.map((_,i)=>
-    `<button class="dot ${i===fastHadithIdx % FASTING_HADITHS.length ? "on" : ""}" data-fh="${i}" aria-label="হাদিস ${num(i+1)}"></button>`).join("");
+    `<button class="dot ${i===fastHadithIdx % FASTING_HADITHS.length ? "on" : ""}" data-fh="${i}" aria-label="${Lb("হাদিস", "Hadith")} ${num(i+1)}"></button>`).join("");
   $$("#fast-hadith-dots [data-fh]").forEach(b=>b.onclick=()=>{ fastHadithIdx = +b.dataset.fh; renderFastHadith(); });
 }
 function renderFastSchedule(){
@@ -4116,7 +4341,7 @@ function renderFasting(){
   items.sort((a,b)=>a.date-b.date);
   const fmtD = d => Lb(`${bnNum(d.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][d.getMonth()]} — ${["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"][d.getDay()]}`, d.toDateString());
   box.innerHTML = items.slice(0,6).map(it=>`<div class="win-row"><span>${it.label}<br><small class="muted">${it.kind}</small></span><b>${fmtD(it.date)}</b></div>`).join("")
-    || `<p class="muted">তথ্য পাওয়া যায়নি।</p>`;
+    || `<p class="muted">${Lb("তথ্য পাওয়া যায়নি।", "No data available.")}</p>`;
   // Hijri month table
   if (hijriMonthData){
     $("#hijri-month").innerHTML = hijriMonthData.slice(0,31).map(d=>{
@@ -4423,14 +4648,14 @@ function fmtClockShort(d){
 function audioStateWord(a){
   if (!a) return Lb("এলিমেন্ট নেই", "No element");
   const rs = a.readyState;
-  const rsWord = (typeof rs === "number" && rs >= 4) ? "তৈরি" : rs === 3 ? "আংশিক" : rs === 2 ? "তথ্য এসেছে" : rs === 1 ? "মেটাডেটা" : "লোড হয়নি";
+  const rsWord = (typeof rs === "number" && rs >= 4) ? Lb("তৈরি", "Ready") : rs === 3 ? Lb("আংশিক", "Partial") : rs === 2 ? Lb("তথ্য এসেছে", "Data loaded") : rs === 1 ? Lb("মেটাডেটা", "Metadata") : Lb("লোড হয়নি", "Not loaded");
   const ns = a.networkState;
-  const nsWord = ns === 1 ? "আইডল" : ns === 2 ? "লোড হচ্ছে" : ns === 3 ? "সোর্স নেই" : "খালি";
+  const nsWord = ns === 1 ? Lb("আইডল", "Idle") : ns === 2 ? Lb("লোড হচ্ছে", "Loading") : ns === 3 ? Lb("সোর্স নেই", "No source") : Lb("খালি", "Empty");
   const err = a.error;
-  const errWord = err ? ("ত্রুটি" + (err.code !== undefined ? " " + err.code : "")) : "ত্রুটি নেই";
+  const errWord = err ? (Lb("ত্রুটি", "Error") + (err.code !== undefined ? " " + err.code : "")) : Lb("ত্রুটি নেই", "No error");
   const bufEnd = (a.buffered && typeof a.buffered.length === "number" && a.buffered.length > 0 && typeof a.buffered.end === "function") ? a.buffered.end(a.buffered.length - 1) : 0;
-  const playWord = a.paused === false ? "বাজছে" : "থেমে আছে";
-  return rsWord + " · নেট: " + nsWord + " · " + errWord + " · " + fmtDurSec(a.currentTime) + "/" + fmtDurSec(a.duration) + " · বাফার: " + fmtDurSec(bufEnd) + " · " + playWord;
+  const playWord = a.paused === false ? Lb("বাজছে", "Playing") : Lb("থেমে আছে", "Stopped");
+  return rsWord + Lb(" · নেট: ", " · Net: ") + nsWord + " · " + errWord + " · " + fmtDurSec(a.currentTime) + "/" + fmtDurSec(a.duration) + Lb(" · বাফার: ", " · Buffer: ") + fmtDurSec(bufEnd) + " · " + playWord;
 }
 function swStatusWord(){
   try {
@@ -4581,11 +4806,11 @@ function playPreviewEl(a, sound, context){
   if (typeof setTimeout === "function") previewAttempt.timer = setTimeout(previewWatchdogTick, 5000);
   let p = null;
   try { p = a.play(); } catch(e){
-    logAudioEvent(sound, Lb("play() ছুড়েছে: ", "play() threw: ") + (e && e.name ? e.name : "ত্রুটি"));
+    logAudioEvent(sound, Lb("play() ছুড়েছে: ", "play() threw: ") + (e && e.name ? e.name : Lb("ত্রুটি", "Error")));
     return false;
   }
   if (p && typeof p.catch === "function") p.catch(err=>{
-    logAudioEvent(sound, Lb("play() ব্যর্থ: ", "play() failed: ") + (err && err.name ? err.name : "ত্রুটি"));
+    logAudioEvent(sound, Lb("play() ব্যর্থ: ", "play() failed: ") + (err && err.name ? err.name : Lb("ত্রুটি", "Error")));
   });
   logAudioEvent(sound, context === "azan-time" ? Lb("ওয়াক্তের সময় আজান বাজানোর চেষ্টা", "Trying the azan at prayer time") :
     context === "reminder-time" ? Lb("ওয়াক্তের সময় ওয়াক্তের নাম বলার চেষ্টা", "Trying the waqt announcement at prayer time") :
@@ -4806,7 +5031,7 @@ const DUROOD_REMIND_SOUNDS = [
 ];
 function duroodRemindSoundName(id){
   const s = DUROOD_REMIND_SOUNDS.find(x=>x.id===id);
-  return s ? (settings.lang==="en" ? s.en : s.bn) : "";
+  return s ? Lb(s.bn, s.en) : "";
 }
 
 /* Fix #44: fill the reminder-sound <select> in Settings and wire its
@@ -4816,7 +5041,7 @@ function renderDuroodSoundSelect(){
   const sel = $("#set-durood-sound");
   if (!sel) return;
   const cur = settings.duroodRemindSound || "reminder";
-  sel.innerHTML = DUROOD_REMIND_SOUNDS.map(s=>`<option value="${s.id}" ${s.id===cur?"selected":""}>${settings.lang==="en"?s.en:s.bn}</option>`).join("");
+  sel.innerHTML = DUROOD_REMIND_SOUNDS.map(s=>`<option value="${s.id}" ${s.id===cur?"selected":""}>${Lb(s.bn, s.en)}</option>`).join("");
   sel.value = cur;
   sel.onchange = e=>{
     settings.duroodRemindSound = e.target.value;
@@ -4839,7 +5064,7 @@ async function refreshDuroodStats(){
     const r = await P.getDuroodStats();
     const today = (r && typeof r.today === "number") ? r.today : 0;
     const total = (r && typeof r.total === "number") ? r.total : 0;
-    row.textContent = Lb("আজ " + today + " বার • মোট " + total + " বার", "Today " + today + " • Total " + total);
+    row.textContent = Lb("আজ " + num(today) + " বার • মোট " + num(total) + " বার", "Today " + today + " • Total " + total);
     row.style.display = "";
   } catch(e){ if (row) row.style.display = "none"; }
 }
@@ -5004,8 +5229,8 @@ async function maybeFireDailyWebNotif(){
   if (store.get("daily_notif_shown", "") === todayKey()) return;
   const v = verseTextFor(new Date());
   store.set("daily_notif_shown", todayKey());
-  const parts = [h.bn + " (" + h.ref + ")"];
-  if (v && v.bn) parts.push(v.bn + " (" + v.ref + ")");
+  const parts = [Lb(h.bn, h.en || h.bn) + " (" + Lb(h.ref, h.refEn || h.ref) + ")"];
+  if (v && (v.bn || v.en)) parts.push(Lb(v.bn, v.en || v.bn) + " (" + v.ref + ")");
   try { new Notification("My Deen — " + Lb("আজকের হাদিস ও আয়াত", "Today's Hadith & Verse"),
     { body: parts.join("\n\n"), icon:"icons/icon-192.png" }); } catch(e){}
 }
@@ -5038,8 +5263,8 @@ async function scheduleNativeDaily(){
     if (!settings.dailyNotif){ await LN.cancel({ notifications: all.map(id=>({id})) }); return; }
     const perm = await LN.requestPermissions();
     if (perm && perm.display && perm.display !== "granted") return;
-    await LN.createChannel({ id: "daily", name: "Daily hadith & verse",
-      description: "A new hadith and a Quran verse every morning", importance: 4, vibration: true });
+    await LN.createChannel({ id: "daily", name: Lb("প্রতিদিনের হাদিস ও আয়াত", "Daily hadith & verse"),
+      description: Lb("প্রতিদিন সকালে নতুন একটি হাদিস ও কুরআনের একটি আয়াত", "A new hadith and a Quran verse every morning"), importance: 4, vibration: true });
     await loadQuranFull(); // bundled text — the verse bodies come from it
     const list = window.HADITHS || []; if (!list.length) return;
     const notifs = [];
@@ -5048,12 +5273,12 @@ async function scheduleNativeDaily(){
       if (d <= new Date()) continue;
       const h = list[dayOfYear(d) % list.length];
       notifs.push({ id: DAILY_HADITH_IDS[i], title: "My Deen — " + Lb("আজকের হাদিস", "Today's Hadith"),
-        body: trunc(h.bn, 170) + " (" + h.ref + ")",
+        body: trunc(Lb(h.bn, h.en || h.bn), 170) + " (" + Lb(h.ref, h.refEn || h.ref) + ")",
         schedule: { at: d, allowWhileIdle: true }, channelId: "daily",
         smallIcon: NOTIF_SMALL_ICON, largeIcon: NOTIF_LARGE_ICON });
       const v = verseTextFor(d);
-      if (v && v.bn) notifs.push({ id: DAILY_VERSE_IDS[i], title: "My Deen — " + Lb("আজকের আয়াত", "Today's Verse"),
-        body: trunc(v.bn, 170) + " (" + v.ref + ")",
+      if (v && (v.bn || v.en)) notifs.push({ id: DAILY_VERSE_IDS[i], title: "My Deen — " + Lb("আজকের আয়াত", "Today's Verse"),
+        body: trunc(Lb(v.bn, v.en || v.bn), 170) + " (" + v.ref + ")",
         schedule: { at: new Date(d.getTime() + 60000), allowWhileIdle: true }, channelId: "daily",
         smallIcon: NOTIF_SMALL_ICON, largeIcon: NOTIF_LARGE_ICON });
     }
@@ -5128,9 +5353,15 @@ async function scheduleNativeDhikr(){
   /* Fix #63: the channels the reminders ride on (single source of truth
      for the jobs below + the diagnostic state) — the sounding channel
      vs its silent twin decides whether a reminder plays or arrives
-     mute, and on Build 34 the diagnostic could not tell them apart. */
-  const _dChan = settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent";
-  const _iChan = settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent";
+     mute, and on Build 34 the diagnostic could not tell them apart.
+     Fix #71: fresh v5 channel IDs (v4 → v5, silent twins likewise) —
+     the Astaghfirullah notification arrived with no sound again, and a
+     channel once created/restored silent can never be repaired in
+     place, so the reminders move to IDs that have never existed on his
+     phone. The native side deletes the v4 pair and creates v5 with the
+     raw sounds (AlarmScheduler.ensureChannels, CHANNEL_VERSION 9). */
+  const _dChan = settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent";
+  const _iChan = settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent";
   try {
     if (typeof window.Capacitor === "undefined" || !window.Capacitor.Plugins) return;
     const PA = window.Capacitor.Plugins.PrayerAlarm;
@@ -5267,9 +5498,9 @@ function remPanel(kind, icon, titleBn, titleEn, on, min){
      plays its audio, off = it arrives silently. */
   const soundOn = kind === "durood" ? settings.duroodRemSound !== false : settings.astaghRemSound !== false;
   const ctl = `<div class="row" style="gap:10px;align-items:center;justify-content:center;margin-top:8px">
-    <button class="btn" data-rem-step="${kind}:-1" aria-label="কমান">−</button>
+    <button class="btn" data-rem-step="${kind}:-1" aria-label="${Lb("কমান", "Decrease")}">−</button>
     <span style="font-size:20px;font-weight:700;min-width:96px;text-align:center">${num(m)} ${Lb("মিনিট", "min")}</span>
-    <button class="btn" data-rem-step="${kind}:+1" aria-label="বাড়ান">+</button>
+    <button class="btn" data-rem-step="${kind}:+1" aria-label="${Lb("বাড়ান", "Increase")}">+</button>
   </div>
   <p class="muted small" style="margin:8px 0 0;text-align:center" id="rem-${kind}-label">${remStepLabel(kind, m)}</p>
   <div class="row between" style="margin-top:10px">
@@ -5679,7 +5910,7 @@ function buildPrayerAlarmList(){
     if (lt != null){
       const at = nextOcc(atMin(lt + (settings.offsets.Tahajjud||0)));
       list.push({ id: TAHAJJUD_ID, at, type: "tahajjud", title: "My Deen — " + Lb("তাহাজ্জুদ", "Tahajjud"),
-        body: TAHAJJUD_TEXT, sound: "none", prayerId: "Tahajjud", clock: true });
+        body: Lb(TAHAJJUD_TEXT, "It is time for Tahajjud — rise and prepare for prayer"), sound: "none", prayerId: "Tahajjud", clock: true });
     }
   }
   if (settings.alarmOn.Sehri){
@@ -5819,7 +6050,7 @@ async function scheduleNativeAzan(){
     // LocalNotifications (see the filter below). The silent channel stays
     // for the visual notification, which can never sound through it.
     // Fix #38: silent azan channel — "নিঃশব্দ" posts here, so no sound plays.
-    await LN.createChannel({ id: "azan-v2-silent", name: "Azan (silent)", description: "Prayer time alerts without sound", importance: 5, vibration: true });
+    await LN.createChannel({ id: "azan-v2-silent", name: Lb("আজান (নিঃশব্দ)", "Azan (silent)"), description: Lb("শব্দ ছাড়া নামাজের সময়ের সতর্কতা", "Prayer time alerts without sound"), importance: 5, vibration: true });
     // Fix #42: pre-azan reminders post on preazan-v2 — HIGH importance
     // with the reminder sound, so the reminder actually announces itself
     // (the old "preazan" channel was silent + DEFAULT importance, and
@@ -5829,25 +6060,25 @@ async function scheduleNativeAzan(){
     // schedule below uses channelId: a.type, so the per-waqt type
     // picks the right channel automatically. preazan-v2 stays for
     // stale alarms until the re-sync replaces them.
-    await LN.createChannel({ id: "preazan-v2", name: "Pre-azan reminders", description: "5 and 2 minutes before prayer time", sound: "reminder.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-fajr", name: "Pre-azan reminders (Fajr)", description: "Fajr reminder 5 and 2 minutes before prayer time", sound: "reminder_fajr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-dhuhr", name: "Pre-azan reminders (Dhuhr)", description: "Dhuhr reminder 5 and 2 minutes before prayer time", sound: "reminder_dhuhr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-asr", name: "Pre-azan reminders (Asr)", description: "Asr reminder 5 and 2 minutes before prayer time", sound: "reminder_asr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-maghrib", name: "Pre-azan reminders (Maghrib)", description: "Maghrib reminder 5 and 2 minutes before prayer time", sound: "reminder_maghrib.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-isha", name: "Pre-azan reminders (Isha)", description: "Isha reminder 5 and 2 minutes before prayer time", sound: "reminder_isha.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-jumuah", name: "Pre-azan reminders (Jumu'ah)", description: "Friday Jumu'ah reminder 5 and 2 minutes before prayer time", sound: "reminder_jumuah.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "tahajjud", name: "Tahajjud", description: "Tahajjud notification (no azan)", importance: 4, vibration: true });
-    await LN.createChannel({ id: "sehri", name: "Sehri", description: "Sehri alarm", importance: 4, vibration: true });
-    await LN.createChannel({ id: "iftar", name: "Iftar", description: "Iftar alarm", importance: 4, vibration: true });
-    await LN.createChannel({ id: "forbidden", name: "Forbidden times", description: "Forbidden prayer time alerts", importance: 4, vibration: true });
-    await LN.createChannel({ id: "duha", name: "Duha", description: "Duha prayer alarm", sound: "reminder.mp3", importance: 4, vibration: true });
+    await LN.createChannel({ id: "preazan-v2", name: Lb("আজানের আগের রিমাইন্ডার", "Pre-azan reminders"), description: Lb("নামাজের সময়ের ৫ ও ২ মিনিট আগে", "5 and 2 minutes before prayer time"), sound: "reminder.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-fajr", name: Lb("আজানের আগের রিমাইন্ডার (ফজর)", "Pre-azan reminders (Fajr)"), description: Lb("ফজরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Fajr reminder 5 and 2 minutes before prayer time"), sound: "reminder_fajr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-dhuhr", name: Lb("আজানের আগের রিমাইন্ডার (যোহর)", "Pre-azan reminders (Dhuhr)"), description: Lb("যোহরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Dhuhr reminder 5 and 2 minutes before prayer time"), sound: "reminder_dhuhr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-asr", name: Lb("আজানের আগের রিমাইন্ডার (আসর)", "Pre-azan reminders (Asr)"), description: Lb("আসরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Asr reminder 5 and 2 minutes before prayer time"), sound: "reminder_asr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-maghrib", name: Lb("আজানের আগের রিমাইন্ডার (মাগরিব)", "Pre-azan reminders (Maghrib)"), description: Lb("মাগরিবের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Maghrib reminder 5 and 2 minutes before prayer time"), sound: "reminder_maghrib.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-isha", name: Lb("আজানের আগের রিমাইন্ডার (ইশা)", "Pre-azan reminders (Isha)"), description: Lb("ইশার রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Isha reminder 5 and 2 minutes before prayer time"), sound: "reminder_isha.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-jumuah", name: Lb("আজানের আগের রিমাইন্ডার (জুমুআ)", "Pre-azan reminders (Jumu'ah)"), description: Lb("শুক্রবারের জুমুআর রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Friday Jumu'ah reminder 5 and 2 minutes before prayer time"), sound: "reminder_jumuah.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "tahajjud", name: Lb("তাহাজ্জুদ", "Tahajjud"), description: Lb("তাহাজ্জুদের নোটিফিকেশন (আজান নয়)", "Tahajjud notification (no azan)"), importance: 4, vibration: true });
+    await LN.createChannel({ id: "sehri", name: Lb("সেহরি", "Sehri"), description: Lb("সেহরির অ্যালার্ম", "Sehri alarm"), importance: 4, vibration: true });
+    await LN.createChannel({ id: "iftar", name: Lb("ইফতার", "Iftar"), description: Lb("ইফতারের অ্যালার্ম", "Iftar alarm"), importance: 4, vibration: true });
+    await LN.createChannel({ id: "forbidden", name: Lb("নিষিদ্ধ সময়", "Forbidden times"), description: Lb("সালাতের নিষিদ্ধ সময়ের সতর্কতা", "Forbidden prayer time alerts"), importance: 4, vibration: true });
+    await LN.createChannel({ id: "duha", name: Lb("দুহা", "Duha"), description: Lb("দুহার নামাজের অ্যালার্ম", "Duha prayer alarm"), sound: "reminder.mp3", importance: 4, vibration: true });
     // Fix #60: channels for the honest sound picker — a silent Duha
     // posts silently. Fix #62: the "prayer-reminder" LN channel is
     // RETIRED with the native one — a notification prayer now posts on
     // its waqt's per-waqt channel (voice clip), so no entry carries
     // that type any more; an orphaned channel would only ever play the
     // wrong tune. duha-silent stays (a silent Duha posts there).
-    await LN.createChannel({ id: "duha-silent", name: "Duha (silent)", description: "Duha prayer alarm without sound", importance: 4, vibration: true });
+    await LN.createChannel({ id: "duha-silent", name: Lb("দুহা (নিঃশব্দ)", "Duha (silent)"), description: Lb("শব্দ ছাড়া দুহার নামাজের অ্যালার্ম", "Duha prayer alarm without sound"), importance: 4, vibration: true });
     const soundFile = s => s==="azan" ? "azan.mp3" : s==="durood" ? "durood.mp3" : s==="istighfar" ? "istighfar.mp3" : s==="reminder" ? "reminder.mp3" : undefined;
     /* Fix #40: NO repeats here. The LN plugin repeats an `at` anchor
        with interval = (at − now) — whatever gap the sync happened to
@@ -5894,7 +6125,7 @@ function renderHomeLocation(){
     ? (Lb("GPS দিয়ে অটো সেট করা — নামাজের সময় ও কিবলা এই অবস্থান অনুযায়ী হিসাব করা হয়।", "Auto-set by GPS — prayer times & Qibla are calculated for this location."))
     : (Lb("শহরের নাম দিয়ে সেট করা আছে — GPS / ম্যাপ দিয়ে অটো সেট করতে নিচের বোতামে চাপ দিন।", "Set by city name — tap the button below to auto-set with GPS / map.")));
   const co = $("#home-loc-coords");
-  if (co) co.textContent = settings.useCoords ? `${settings.lat}, ${settings.lon}` : "";
+  if (co) co.textContent = settings.useCoords ? `${num(settings.lat)}, ${num(settings.lon)}` : "";
 }
 
 /* Fix #64: Bengali country names for the home location pill
@@ -6026,7 +6257,6 @@ async function detectLocation(auto){
     saveSettings();
     store.set("loc_last_ok", Date.now());
     try { LS.removeItem("dd_timings_cache"); } catch(e){}
-    closeLocSetup();
     await initPrayers(); await fetchQibla();
     toast(Lb(`📍 অবস্থান পাওয়া গেছে: ${settings.city}`, `📍 Location found: ${settings.city}`));
     return true;
@@ -6069,8 +6299,8 @@ async function detectLocation(auto){
    re-detects the location with GPS and reverse-geocodes with the free
    BigDataCloud client API (no key). No permission screen or flow —
    on failure the saved location simply stays and a short Bengali toast
-   says so. (The first-launch loc-setup modal + its GPS Allow button
-   are untouched.) */
+   says so. (Fix #67 removed the first-launch location modal — only a
+   small hint text shows now, see showLocHintOnce.) */
 async function detectLocationPill(){
   const getPos = () => new Promise((resolve, reject)=>{
     const opts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 600000 };
@@ -6122,7 +6352,6 @@ async function detectLocationPill(){
     saveSettings();
     store.set("loc_last_ok", Date.now());
     try { LS.removeItem("dd_timings_cache"); } catch(e){}
-    closeLocSetup();
     await initPrayers(); await fetchQibla();
     toast(Lb(`📍 অবস্থান পাওয়া গেছে: ${settings.city}`, `📍 Location found: ${settings.city}`));
     return true;
@@ -6132,15 +6361,19 @@ async function detectLocationPill(){
   }
 }
 
-/* ---------------- location setup screen ----------------
-   Shown on first launch (and whenever no location is set): GPS only —
-   "Allow location". There is deliberately NO default or pre-set city
-   anywhere, and no manual city entry (Fix #5). */
-function openLocSetup(){
-  const o = $("#loc-setup"); if (!o) return;
-  o.style.display = "flex";
+/* ---------------- location hint (Fix #67, 17 Dec 2026) ----------------
+   The user's order: no big location popup box and no "Later" button —
+   only a small text, shown once per app launch while no location is
+   set: "নামাজের সময়ের জন্য লোকেশন অন করুন". It fades by itself;
+   once a location is set it never appears. Tapping the location pill
+   (or the prayer-list "অবস্থান সেট করুন" button) GPS-detects directly.
+   There is deliberately NO default or pre-set city anywhere. */
+let locHintShown = false;
+function showLocHintOnce(){
+  if (locHintShown || hasLocation()) return;
+  locHintShown = true;
+  toast(Lb("নামাজের সময়ের জন্য লোকেশন অন করুন", "Turn on location for prayer times"), 4500);
 }
-function closeLocSetup(){ const o = $("#loc-setup"); if (o) o.style.display = "none"; }
 /* Village-first place naming (Fix #2): prefer the smallest place
    (village / hamlet), then the town / city, then the wider area. */
 /* Known geocoder spelling fixes (Build #19, Fix #7): OpenStreetMap
@@ -6294,17 +6527,18 @@ async function saveManualLocation(city, country){
   }
   saveSettings();
   try { LS.removeItem("dd_timings_cache"); } catch(e){}
-  closeLocSetup();
   await initPrayers(); await fetchQibla();
-  toast(Lb(`📍 অবস্থান সেট হয়েছে: ${settings.city}, ${settings.country}`, `📍 Location set: ${settings.city}, ${settings.country}`));
+  toast(Lb(`📍 অবস্থান সেট হয়েছে: ${displayCity()}, ${displayCountry()}`, `📍 Location set: ${displayCity()}, ${displayCountry()}`));
   return true;
 }
 
 
 /* ---------------- navigation & settings UI ---------------- */
-const METHODS = [[17,"Malaysia (JAKIM)"],[2,"ISNA (North America)"],[3,"Muslim World League"],[4,"Umm al-Qura (Makkah)"],
-  [5,"Egyptian General Authority"],[1,"Karachi"],[8,"Gulf Region"],[11,"Singapore"],[13,"Turkey (Diyanet)"],[14,"Russia"],
-  [15,"Moonsighting Committee"],[16,"Dubai"],[18,"Tunisia"],[19,"Algeria"],[20,"Indonesia"],[21,"Morocco"],[22,"Jordan"]];
+/* Fix #68: [id, English, Bengali] — the calculation-method names in
+   Settings follow the selected language (were English-only). */
+const METHODS = [[17,"Malaysia (JAKIM)","মালয়েশিয়া (জাকিম)"],[2,"ISNA (North America)","ইসনা (উত্তর আমেরিকা)"],[3,"Muslim World League","মুসলিম ওয়ার্ল্ড লীগ"],[4,"Umm al-Qura (Makkah)","উম্মুল কুরা (মক্কা)"],
+  [5,"Egyptian General Authority","মিশরীয় সাধারণ কর্তৃপক্ষ"],[1,"Karachi","করাচি"],[8,"Gulf Region","উপসাগরীয় অঞ্চল"],[11,"Singapore","সিঙ্গাপুর"],[13,"Turkey (Diyanet)","তুরস্ক (দিয়ানেত)"],[14,"Russia","রাশিয়া"],
+  [15,"Moonsighting Committee","মুনসাইটিং কমিটি"],[16,"Dubai","দুবাই"],[18,"Tunisia","তিউনিসিয়া"],[19,"Algeria","আলজেরিয়া"],[20,"Indonesia","ইন্দোনেশিয়া"],[21,"Morocco","মরক্কো"],[22,"Jordan","জর্ডান"]];
 /* Namaz Shikkha is paused at the owner's request (2026-11-17): the home
    card is hidden and this guard keeps the section unreachable, but all
    of its markup, data and code stay in place. Set to true to re-enable. */
@@ -6366,6 +6600,13 @@ function applyTheme(){ document.documentElement.setAttribute("data-theme", setti
   const dark = $("#set-dark"); if (dark) dark.checked = settings.theme==="dark"; }
 function applyLang(){
   $$("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  /* Fix #68: title/placeholder attributes follow the language too, and
+     so do the document title + meta description ("My Deen" stays). */
+  $$("[data-i18n-title]").forEach(el=>{ el.title = t(el.dataset.i18nTitle); });
+  $$("[data-i18n-ph]").forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+  document.title = Lb("My Deen — নামাজ, কুরআন, দোয়া", "My Deen — Prayer, Quran, Duas");
+  const md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute("content", Lb("My Deen — ফ্রি ইসলামিক অ্যাপ: নামাজের সময়, কুরআন তিলাওয়াত, তাসবিহ, দোয়া, কিবলা, রোজা। কোনো বিজ্ঞাপন নেই, কোনো অ্যাকাউন্ট নেই।", "My Deen — free Islamic app: prayer times, Quran recitation, tasbih, duas, Qibla, fasting. No ads, no account."));
   /* Fix #60: #btn-mark-read / #btn-autoplay carry data-i18n AND have
      JS-managed text — the loop above reset them to their default labels,
      contradicting their state. Re-apply the stateful labels (same logic
@@ -6382,16 +6623,34 @@ function applyLang(){
   naflBuiltKey = ""; // force the Nafl card to rebuild in the new language
   renderDates(); renderPrayers(); renderTracker(); renderDuaCats(); renderDuas(); renderLearn();
   renderNotifFeed(); renderGreet(); renderHomeLocation(); renderReminderSettings();
+  /* Fix #68: switching language refreshes EVERY view, not just Home —
+     home quote, tasbih, qibla, fasting, Quran progress + surah list,
+     alarm/detail/calendar pages, notif badge digits, About version and
+     the Settings selects (method names) all re-render in place. */
+  renderHomeQuote(); renderTasbih(); renderQibla(); renderFastHadith(); renderFasting();
+  renderQuranProgress();
+  const sq = $("#surah-search"); renderSurahList(sq ? sq.value : "", currentQTab);
+  renderAlarmPage(); if (detailId) renderDetailPage(); renderCalendarPage();
+  updateNotifBadge(); renderAboutVersion();
+  const pn0 = $("#set-profile-name"); const pnVal = pn0 ? pn0.value : null;
+  fillSettings();
+  if (pn0 && pnVal != null && document.activeElement === pn0) pn0.value = pnVal;
+  const pb = $("#privacy-body");
+  if (pb && pb.innerHTML) pb.innerHTML = `<p style="white-space:pre-line;line-height:1.8">${Lb(PRIVACY_BN, PRIVACY_EN)}</p>`;
+  const rl = $("#ruqyah-list");
+  if (rl && rl.children && rl.children.length) renderRuqyah();
+  const rv = $("#view-reader");
+  if (rv && rv.classList && rv.classList.contains("active") && currentSurah) openSurah(currentSurah);
 }
 /* Fix #62 (29 Nov 2026): the installed build, shown in Settings →
    About so the build on the phone is provable (Build 32 vs 33 were
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 38; // Fix #66: bumped 37 → 38 for Build 38 (waqt scenes: birds in different positions per waqt, user feedback)
+const APP_BUILD_NUMBER = 39; // Fix #72: bumped 38 → 39 for Build 39 (hyper-realistic glass home: crescent ring countdown + glass pills/bars, approved 17 Dec 2026; also carries Fixes #67–#71)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
-  if (el) el.textContent = Lb("সংস্করণ: Build ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
+  if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
 }
 function fillSettings(){
   renderAboutVersion(); // Fix #62: the installed build, provable on the phone
@@ -6425,7 +6684,7 @@ function fillSettings(){
   const sl0 = $("#set-lang");
   if (sl0) sl0.innerHTML = LANGS.map(l=>`<option value="${l.id}" ${settings.lang===l.id?"selected":""}>${l.native} (${l.name})</option>`).join("");
   $("#set-method").innerHTML = `<option value="0" ${settings.method===0?"selected":""}>${Lb("অটো — এলাকা অনুযায়ী (প্রস্তাবিত)", "Auto — by region (recommended)")}</option>`
-    + METHODS.map(m=>`<option value="${m[0]}" ${settings.method===m[0]?"selected":""}>${m[1]}</option>`).join("");
+    + METHODS.map(m=>`<option value="${m[0]}" ${settings.method===m[0]?"selected":""}>${Lb(m[2], m[1])}</option>`).join("");
   $("#set-school").value = String(effSchool());
   $("#set-azan").checked = settings.azan;
   $("#set-notif").checked = settings.notif;
@@ -6591,10 +6850,10 @@ function bindEvents(){
   $("#btn-back-settings").onclick=()=>showView("settings");
   $("#btn-ruqyah").onclick=()=>{ showView("ruqyah"); renderRuqyah(); };
   $("#btn-privacy").onclick=()=>{ $("#privacy-body").innerHTML = `<p style="white-space:pre-line;line-height:1.8">${Lb(PRIVACY_BN, PRIVACY_EN)}</p>`; showView("privacy"); };
-  const bla = $("#btn-loc-allow"); if (bla) bla.onclick=()=>detectLocation(false);
-  const blc = $("#btn-loc-close"); if (blc) blc.onclick=closeLocSetup;
+  // Fix #67: no location modal any more — the prayer-list "অবস্থান সেট
+  // করুন" button GPS-detects directly, like the location pill.
   const pl = $("#prayer-list");
-  if (pl) pl.addEventListener("click", e=>{ if (e.target.closest("[data-open-locsetup]")) openLocSetup(); });
+  if (pl) pl.addEventListener("click", e=>{ if (e.target.closest("[data-open-locsetup]")) detectLocation(false); });
   $("#surah-search").oninput=e=>renderSurahList(e.target.value, currentQTab);
   $$("[data-qtab]").forEach(b=>b.onclick=()=>{ currentQTab=b.dataset.qtab;
     $$("[data-qtab]").forEach(x=>x.classList.toggle("on", x===b)); renderSurahList($("#surah-search").value, currentQTab); });
@@ -6645,16 +6904,18 @@ document.addEventListener("DOMContentLoaded", async ()=>{
       list.innerHTML = LANGS.map(l=>`<button class="chip ${settings.lang===l.id?"on":""}" data-lang="${l.id}">${l.native} (${l.name})</button>`).join("");
       $$("#lang-first-list [data-lang]").forEach(b=>b.onclick=()=>{
         settings.lang = b.dataset.lang; saveSettings(); lf.style.display = "none"; applyLang();
+        showLocHintOnce(); // Fix #67: small location hint after language pick
       });
       lf.style.display = "flex";
     }
   }
   step(()=>renderTasbih()); step(()=>renderDuaCats()); step(()=>renderDuas()); step(()=>renderQibla());
   step(()=>renderNotifFeed()); step(()=>updateNotifBadge()); step(()=>renderGreet());
-  /* No location set → the location setup screen comes first: the user
-     picks "Allow location" (GPS) or "Set manually" (type a city).
-     There is no pre-set city to fall back to, ever. */
-  if (!hasLocation()) step(()=>openLocSetup());
+  /* Fix #67: no location set → no big popup, only the small hint text
+     once ("নামাজের সময়ের জন্য লোকেশন অন করুন"). Skipped while the
+     first-run language chooser is up — the hint shows right after the
+     language is picked instead. No pre-set city to fall back to, ever. */
+  if (!hasLocation() && HAD_SAVED_SETTINGS) step(()=>showLocHintOnce());
   step(()=>maybeFireDailyWebNotif());
   step(()=>syncDuroodToggleNative()); // Fix #35: no durood on open — the unlock durood is native-only (USER_PRESENT)
   /* Fix #37: start loading the two preview sounds at startup (the HTML

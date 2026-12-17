@@ -118,6 +118,8 @@ globalThis.__clearAnnounced=()=>{ try { LS.setItem("dd_announced", "{}"); } catc
 globalThis.checkDhikrReminders=checkDhikrReminders; globalThis.__setDhikrScheduleState=v=>{ dhikrScheduleState=v; };
 globalThis.__setDhikrLastFire=v=>{ lastDuroodRemAt = v; lastAstaghRemAt = v; }; // Fix #65 test hook: the tick compares against the last-fire timestamps (load time + any toggle/stepper touch) — the test pins them instead of guessing suite history
 globalThis.dayOfYear=dayOfYear;
+// Fix #72: crescent ring countdown state + render.
+globalThis.homeRingState=homeRingState; globalThis.renderHomeRing=renderHomeRing;
 // Fix #63: the permission chain is gone (its exposures went with it); the
 // developer-diagnostic gating + 12-hour Nafl rendering are exposed instead.
 globalThis.renderDiagVisibility=renderDiagVisibility; globalThis.toggleDevDiag=toggleDevDiag; globalThis.wireAboutDevTap=wireAboutDevTap;
@@ -302,23 +304,24 @@ globalThis.Date = RealDate16; settings.tzName = _tz16;
 // channelId/createChannel id anywhere in the schedule path.
 const _src18 = fs.readFileSync("/home/hatch/workspace/deen-day/www/app.js", "utf8");
 const _java18 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
-// Fix #33 rewrote the channel pick: sound on → the v4 channel with its
-// sound, sound off → the silent twin. The default (sound on) still
-// schedules on the v4 channel with the sound — that is what these check.
+// Fix #33 rewrote the channel pick: sound on → the sound channel with
+// its sound, sound off → the silent twin. The default (sound on) still
+// schedules on the sound channel (v4 then, v5 since Fix #71) — that is
+// what these check.
 // (Build #19, Fix #4: v2 → v3, same repair as Fix #18 — the v2 channel
 // on the user's phone was itself created without a working sound.
 // Fix #41 Step 3: v3 → v4 — v3 stayed silent on his phone through
 // clean installs of Builds 20/21/22; see the Step 3 block at the end.)
-check("Fix #18: JS schedules durood reminders on the v4 channel with durood.mp3 (sound on)",
-  _src18.includes('settings.duroodRemSound !== false ? "dhikr-durood-v4"') && _src18.includes('settings.duroodRemSound !== false ? "durood.mp3"'), "channelId dhikr-durood-v4");
-check("Fix #18: JS schedules istighfar reminders on the v4 channel with istighfar.mp3 (sound on)",
-  _src18.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v4"') && _src18.includes('settings.astaghRemSound !== false ? "istighfar.mp3"'), "channelId dhikr-istighfar-v4");
+check("Fix #18 (UPDATED Fix #71): JS schedules durood reminders on the v5 channel with durood.mp3 (sound on)",
+  _src18.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5"') && _src18.includes('settings.duroodRemSound !== false ? "durood.mp3"'), "channelId dhikr-durood-v5");
+check("Fix #18 (UPDATED Fix #71): JS schedules istighfar reminders on the v5 channel with istighfar.mp3 (sound on)",
+  _src18.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5"') && _src18.includes('settings.astaghRemSound !== false ? "istighfar.mp3"'), "channelId dhikr-istighfar-v5");
 check("Fix #18: the old channel IDs are gone from the JS schedule path (exact quoted ids)",
   !/"dhikr-durood"/.test(_src18) && !/"dhikr-istighfar"/.test(_src18), "no old ids in app.js");
-check("Fix #18: native creates the v4 channels with the raw sounds + HIGH importance",
-  _java18.includes('createChannel(nm, ctx, "dhikr-durood-v4"') && _java18.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-  _java18.includes('createChannel(nm, ctx, "dhikr-istighfar-v4"') && _java18.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
-  "native v4 channels");
+check("Fix #18 (UPDATED Fix #71): native creates the v5 channels with the raw sounds + HIGH importance",
+  _java18.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && _java18.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+  _java18.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && _java18.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
+  "native v5 channels");
 check("Fix #18: native deletes the old (possibly silent) dhikr channels",
   _java18.includes('deleteNotificationChannel("dhikr-durood")') && _java18.includes('deleteNotificationChannel("dhikr-istighfar")') &&
   _java18.includes('deleteNotificationChannel("dhikr-durood-v2")') && _java18.includes('deleteNotificationChannel("dhikr-istighfar-v2")'),
@@ -437,8 +440,11 @@ check("no manual-location references left in app.js",
   !src.includes('"#loc-city-in"') && !src.includes('"#btn-loc-save"') && !src.includes('"#btn-loc-manual-toggle"'));
 check("no manual-location wording left in app.js",
   !src.includes("শহরের নাম লিখে ম্যানুয়ালি") && !src.includes("or type your city in Settings") && !src.includes("নিচের শহর ব্যবহার হবে") && !src.includes("the city below is used"));
-check("loc-setup modal keeps GPS + Later only",
-  html.includes('id="btn-loc-allow"') && html.includes('id="btn-loc-close"'));
+check("Fix #67: no location popup box, no Later button — only the small hint text once",
+  !html.includes('id="loc-setup"') && !html.includes('id="btn-loc-allow"') &&
+  !html.includes('id="btn-loc-close"') && !html.includes("পরে করব / Later") &&
+  src.includes("নামাজের সময়ের জন্য লোকেশন অন করুন") &&
+  src.includes("function showLocHintOnce") && src.includes("locHintShown"));
 
 // ---- Fix #5 (part 2) rewritten by Fix #31: − / + stepper, 1 min per tap ----
 check("clampDhikrMin: 30→30, 0→1, 61→60, 10→10",
@@ -484,10 +490,13 @@ check("Fix #33: flipping the astagh sound switch off saves the flag",
 settings.duroodRemSound = true; settings.astaghRemSound = true;
 
 // ---- Fix #6 (rewritten Fix #64, 7 Dec 2026): the selected home ----
-check("Fix #64: Home has the location pill + prayer pills + quote (no ring hero any more)",
+check("Fix #64 (UPDATED Fix #72): Home has the location pill + crescent ring disc + prayer pills + quote (the approved glass design; the old ring hero stays gone)",
   html.includes('id="pill-loc"') && html.includes('id="prayer-list"') && html.includes('id="home-quote"') &&
+  html.includes('id="home-ring"') && html.includes('id="ring-prog"') && html.includes('id="ring-crescent"') &&
+  html.includes('id="ring-next-label"') && html.includes('id="ring-next-name"') &&
+  html.includes('id="ring-remain"') && html.includes('id="ring-next-at"') &&
   !html.includes('id="ring-hero"') && !html.includes('id="ring-name"') && !html.includes('id="ring-count"'),
-  "pills + quote, no ring");
+  "glass ring + pills + quote");
 check("Fix #64: Alarm + Calendar live in the আরও menu (not on Home any more)",
   html.includes('data-more-view="alarm"') && html.includes('data-more-view="calendar"') &&
   !html.includes('id="btn-home-alarm"') && !html.includes('id="btn-home-calendar"'),
@@ -516,8 +525,8 @@ check("feat tracker ring shows today's prayer %",
 // are gone (merged into the Quran view), Quran + Roza sit at the bottom.
 // Build #19, Fix #1: the duplicate home-top date card is gone — the
 // header date (#date-line) is now the only date on Home.
-const homeOrder = ["home-quote","pill-loc","prayer-list","allah-plaque","home-feat-bar","forbid-section","nafl-rows","nafl-strip","btn-go-fasting"];
-check("Fix #64: home sections are in the selected-design order (quote, location pill, prayer pills, Allah plaque, feature bar, then the নামাজ view: forbidden, nafl, fasting link)",
+const homeOrder = ["home-quote","pill-loc","home-ring","prayer-list","allah-plaque","home-feat-bar","forbid-section","nafl-rows","nafl-strip","btn-go-fasting"];
+check("Fix #64 (UPDATED Fix #72): home sections are in the approved-design order (quote, location pill, crescent ring, prayer pills, Allah plaque, feature bar, then the নামাজ view: forbidden, nafl, fasting link)",
   homeOrder.every((id,i)=> i===0 || html.indexOf(id) > html.indexOf(homeOrder[i-1])));
 check("Build #19 Fix #1: duplicate home date card is gone, header date stays the only date",
   !html.includes('id="home-date-hijri"') && !html.includes('id="home-date-greg"') && !html.includes('class="home-top"') && !html.includes('id="btn-home-share"') && !html.includes('id="btn-home-notif"') && !html.includes('id="home-notif-badge"') && html.includes('id="date-line"'));
@@ -562,7 +571,7 @@ check("each prayer gets two pre-azan reminders (5 min + 2 min before)",
     if (!az || pres.length!==2) return false;
     const diffs = pres.map(a=>(az.at - a.at + 86400000) % 86400000);
     return diffs.includes(5*60000) && diffs.includes(2*60000) &&
-      pres.every(a=>a.body===PREAZAN_TEXTS[pid] && a.sound==="none" && a.type===preazanType(pid, locNow(a.at)));
+      pres.every(a=>a.body===preazanText(pid, locNow(a.at)) && a.sound==="none" && a.type===preazanType(pid, locNow(a.at)));
   }));
 check("pre-azan ids are 31-35 (2 min) and 51-55 (5 min)",
   preList.map(a=>a.id).sort((x,y)=>x-y).join(",") === [...PREAZAN_IDS, ...PREAZAN5_IDS].sort((x,y)=>x-y).join(","));
@@ -1238,11 +1247,11 @@ Object.assign(settings, _savedTz);
     check("Fix #29: no #set-autoloc / #btn-detect-loc references left in app.js (they would crash on null)",
       !src.includes('"#set-autoloc"') && !src.includes('"#btn-detect-loc"'),
       "no stale refs");
-    check("Fix #29 (Fix #64): the one place is the home 📍 pill — tapping it GPS-detects (BigDataCloud reverse-geocode); the first-launch modal + GPS Allow button stay for first launch",
+    check("Fix #29 (Fix #64, updated Fix #67): the one place is the home 📍 pill — tapping it GPS-detects (BigDataCloud reverse-geocode); no first-launch modal, only the small hint text once",
       src.includes('pillLoc.onclick=()=>detectLocationPill()') &&
-      html.includes('id="btn-loc-allow"') && html.includes('id="loc-setup"') &&
-      html.includes("GPS দিয়ে অটো সেট করুন"),
-      "pill → GPS detect; modal stays");
+      !html.includes('id="loc-setup"') && !html.includes('id="btn-loc-allow"') &&
+      src.includes("showLocHintOnce") && src.includes("নামাজের সময়ের জন্য লোকেশন অন করুন"),
+      "pill → GPS detect; hint only");
     check("Fix #29: autoLoc still defaults on; saving settings never re-detects location (Fix #41 Step 2)",
       settings.autoLoc === true &&
       !src.slice(src.indexOf("async function saveSettingsFromUI"), src.indexOf("async function initPrayers")).includes("detectLocation"),
@@ -1314,19 +1323,19 @@ Object.assign(settings, _savedTz);
     const _as33 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
     check("Fix #33: sound defaults on in app.js (duroodRemSound / astaghRemSound)",
       src.includes("duroodRemSound:true") && src.includes("astaghRemSound:true"), "defaults on");
-    check("Fix #33: native scheduler picks the sound or the silent channel by the switch",
-      src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent"') &&
-      src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent"'),
+    check("Fix #33 (UPDATED Fix #71): native scheduler picks the v5 sound or v5-silent channel by the switch",
+      src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
+      src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"'),
       "channel pick");
     // Build #19, Fix #4: the JS createChannel calls are gone — the
     // native side is now the SOLE dhikr channel creator (no dual-creator
     // race), so the silent channels exist only in the native code.
     check("Fix #33: both silent channels are created natively (Build #19: native is the sole creator, no JS createChannel)",
-      !/createChannel\(\{ id: "dhikr-durood-v4"/.test(src) && !/createChannel\(\{ id: "dhikr-istighfar-v4"/.test(src) &&
-      _as33.includes('"dhikr-durood-v4-silent"') && _as33.includes('"dhikr-istighfar-v4-silent"'),
+      !/createChannel\(\{ id: "dhikr-durood-v5"/.test(src) && !/createChannel\(\{ id: "dhikr-istighfar-v5"/.test(src) &&
+      _as33.includes('"dhikr-durood-v5-silent"') && _as33.includes('"dhikr-istighfar-v5-silent"'),
       "silent channels");
-    check("Fix #33: native silent channels are HIGH importance with no sound (they still pop up, silently)",
-      _as33.includes('createChannel(nm, ctx, "dhikr-durood-v4-silent"') &&
+    check("Fix #33 (UPDATED Fix #71): native v5 silent channels are HIGH importance with no sound (they still pop up, silently)",
+      _as33.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
       _as33.includes('NotificationManager.IMPORTANCE_HIGH, -1)'),
       "silent, still pops up");
     check("Fix #33: foreground audio is gated on the switch (sound off = toast + notification only, no audio)",
@@ -1520,7 +1529,8 @@ Object.assign(settings, _savedTz);
       !src.includes("refreshPermStatus()") && !src.includes("askPermStep("),
       "no call sites");
 
-    // Fix #4: v4 dhikr channels (native is the sole creator) — see also
+    // Fix #4: dhikr channels (v4 then, v5 since Fix #71; native is the
+    // sole creator) — see also
     // the updated Fix #18 / Fix #33 checks above.
     check("Build #19 Fix #4: no JS createChannel for dhikr (native is the sole creator)",
       !/LN\.createChannel\(\{ id: "dhikr-/.test(src), "one creator");
@@ -1647,11 +1657,11 @@ Object.assign(settings, _savedTz);
     check("Fix #40: every sync cancels the azan-family ids through LN (kills stale LN repeats)",
       src.includes("const azanFamily = [...AZAN_IDS, ...PREAZAN_IDS, ...PREAZAN5_IDS, TAHAJJUD_ID, SEHRI_ID, IFTAR_ID, ...FORB_IDS, DUHA_ID];"),
       "azan-family LN cancel");
-    check("Fix #40: native creates the v4 dhikr channels WITH their sounds (durood/istighfar) + silent twins without",
-      javaSched.includes('"dhikr-durood-v4"') && javaSched.includes("R.raw.durood") &&
-      javaSched.includes('"dhikr-istighfar-v4"') && javaSched.includes("R.raw.istighfar") &&
-      javaSched.includes('"dhikr-durood-v4-silent"') && javaSched.includes('"dhikr-istighfar-v4-silent"'),
-      "v4 sound channels");
+    check("Fix #40 (UPDATED Fix #71): native creates the v5 dhikr channels WITH their sounds (durood/istighfar) + silent twins without",
+      javaSched.includes('"dhikr-durood-v5"') && javaSched.includes("R.raw.durood") &&
+      javaSched.includes('"dhikr-istighfar-v5"') && javaSched.includes("R.raw.istighfar") &&
+      javaSched.includes('"dhikr-durood-v5-silent"') && javaSched.includes('"dhikr-istighfar-v5-silent"'),
+      "v5 sound channels");
     // Functional Fix #40 block: alarm list, sync paths, dhikr channels, foreground tick.
     {
       const _saved40 = JSON.parse(JSON.stringify({ alarmOn: settings.alarmOn, alarmSound: settings.alarmSound, offsets: settings.offsets,
@@ -1679,7 +1689,7 @@ Object.assign(settings, _savedTz);
         check("Fix #40: every azan entry carries speak:true + its announcement (all 5 prayers)",
           ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
             const a = _al40.filter(x=>x.type.startsWith("azan-v2") && x.prayerId===pid);
-            return a.length===1 && a[0].speak===true && a[0].speakText===AZAN_SPEAK_TEXTS[pid];
+            return a.length===1 && a[0].speak===true && a[0].speakText===azanSpeakText(pid, locNow(a[0].at));
           }), "speak + speakText");
         check("Fix #40: exactly ONE azan entry per prayer per day (no duplicate ids)",
           (()=>{
@@ -1714,25 +1724,25 @@ Object.assign(settings, _savedTz);
           _lnSched40.every(a=>(a.notifications||[]).every(n=>n.channelId!=="azan-v2" && n.sound!=="azan.mp3")),
           "fallback never azan");
         delete globalThis.Capacitor;
-        // Durood reminder channels: sound on → v4 + sound; sound off → v4-silent, no sound.
+        // Durood reminder channels: sound on → v5 + sound; sound off → v5-silent, no sound (Fix #71).
         settings.duroodRemOn = true; settings.duroodRemMin = 10; settings.duroodRemSound = true;
         settings.astaghRemOn = true; settings.astaghRemMin = 2; settings.astaghRemSound = true;
         _lnSched40.length = 0;
         globalThis.Capacitor = { Plugins: { LocalNotifications: { cancel: async()=>({}), schedule: async(a)=>{ _lnSched40.push(a); return {}; } } } };
         await scheduleNativeDhikr();
         const _d40 = _lnSched40.flatMap(a=>a.notifications||[]);
-        check("Fix #40: durood reminders schedule on the v4 sound channel with durood.mp3 (sound on)",
-          _d40.filter(n=>n.channelId==="dhikr-durood-v4").length===24 && _d40.filter(n=>n.channelId==="dhikr-durood-v4").every(n=>n.sound==="durood.mp3"),
-          "durood v4 sound");
-        check("Fix #40: istighfar reminders schedule on the v4 sound channel with istighfar.mp3 (sound on)",
-          _d40.filter(n=>n.channelId==="dhikr-istighfar-v4").length===24 && _d40.filter(n=>n.channelId==="dhikr-istighfar-v4").every(n=>n.sound==="istighfar.mp3"),
-          "istighfar v4 sound");
+        check("Fix #40 (UPDATED Fix #71): durood reminders schedule on the v5 sound channel with durood.mp3 (sound on)",
+          _d40.filter(n=>n.channelId==="dhikr-durood-v5").length===24 && _d40.filter(n=>n.channelId==="dhikr-durood-v5").every(n=>n.sound==="durood.mp3"),
+          "durood v5 sound");
+        check("Fix #40 (UPDATED Fix #71): istighfar reminders schedule on the v5 sound channel with istighfar.mp3 (sound on)",
+          _d40.filter(n=>n.channelId==="dhikr-istighfar-v5").length===24 && _d40.filter(n=>n.channelId==="dhikr-istighfar-v5").every(n=>n.sound==="istighfar.mp3"),
+          "istighfar v5 sound");
         settings.duroodRemSound = false; settings.astaghRemSound = false;
         _lnSched40.length = 0;
         await scheduleNativeDhikr();
         const _d40s = _lnSched40.flatMap(a=>a.notifications||[]);
-        check("Fix #40: sound off schedules on the v4-silent channels with no sound",
-          _d40s.filter(n=>n.channelId==="dhikr-durood-v4-silent").length===24 && _d40s.filter(n=>n.channelId==="dhikr-istighfar-v4-silent").length===24 &&
+        check("Fix #40 (UPDATED Fix #71): sound off schedules on the v5-silent channels with no sound",
+          _d40s.filter(n=>n.channelId==="dhikr-durood-v5-silent").length===24 && _d40s.filter(n=>n.channelId==="dhikr-istighfar-v5-silent").length===24 &&
           _d40s.every(n=>!n.sound), "silent twins");
         delete globalThis.Capacitor;
         // Foreground tick: web (no native) speaks + plays once; native-armed stays quiet; silent stays silent.
@@ -2010,20 +2020,21 @@ Object.assign(settings, _savedTz);
           javaSched.includes('deleteNotificationChannel("dhikr-durood-v3")') && javaSched.includes('deleteNotificationChannel("dhikr-istighfar-v3")') &&
           javaSched.includes('deleteNotificationChannel("dhikr-durood-v3-silent")') && javaSched.includes('deleteNotificationChannel("dhikr-istighfar-v3-silent")'),
           "v3 deleted");
-        check("Fix #41 Step 3: native creates the v4 dhikr channels WITH their raw sounds + HIGH importance",
-          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v4"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v4"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
-          "v4 sound channels");
-        check("Fix #41 Step 3: native v4 silent twins are HIGH importance with no sound",
-          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v4-silent"') &&
-          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v4-silent"') &&
+        check("Fix #41 Step 3 (UPDATED Fix #71): native creates the v5 dhikr channels WITH their raw sounds + HIGH importance",
+          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
+          "v5 sound channels");
+        check("Fix #41 Step 3 (UPDATED Fix #71): native v5 silent twins are HIGH importance with no sound",
+          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
+          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v5-silent"') &&
           javaSched.includes("IMPORTANCE_HIGH, -1)"),
-          "v4 silent twins");
-        check("Fix #41 Step 3: JS schedules into v4 (the old v3 channelId pick is gone)",
-          src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent"') &&
-          src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent"') &&
-          !src.includes('? "dhikr-durood-v3"') && !src.includes('? "dhikr-istighfar-v3"'),
-          "v4 pick");
+          "v5 silent twins");
+        check("Fix #41 Step 3 (UPDATED Fix #71): JS schedules into v5 (the old v3/v4 channelId picks are gone)",
+          src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
+          src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"') &&
+          !src.includes('? "dhikr-durood-v3"') && !src.includes('? "dhikr-istighfar-v3"') &&
+          src.includes('? "dhikr-durood-v5"') && !src.includes('"dhikr-durood-v4"') && !src.includes('"dhikr-istighfar-v4"'),
+          "v5 pick");
         // Functional: drive the real scheduler with a recording LN mock.
         const _lnSched43 = [];
         globalThis.Capacitor = { Plugins: { LocalNotifications: {
@@ -2034,10 +2045,10 @@ Object.assign(settings, _savedTz);
         await scheduleNativeDhikr();
         const _n43 = _lnSched43.flatMap(a=>a.notifications||[]);
         const _d43 = _n43.filter(n=>n.id>=401 && n.id<=424), _a43 = _n43.filter(n=>n.id>=501 && n.id<=524);
-        check("Fix #41 Step 3: schedule drives 24 durood (401-424) on v4 with durood.mp3 + 24 istighfar (501-524) on v4 with istighfar.mp3",
-          _d43.length===24 && _d43.every(n=>n.channelId==="dhikr-durood-v4" && n.sound==="durood.mp3") &&
-          _a43.length===24 && _a43.every(n=>n.channelId==="dhikr-istighfar-v4" && n.sound==="istighfar.mp3"),
-          "24+24 on v4");
+        check("Fix #41 Step 3 (UPDATED Fix #71): schedule drives 24 durood (401-424) on v5 with durood.mp3 + 24 istighfar (501-524) on v5 with istighfar.mp3",
+          _d43.length===24 && _d43.every(n=>n.channelId==="dhikr-durood-v5" && n.sound==="durood.mp3") &&
+          _a43.length===24 && _a43.every(n=>n.channelId==="dhikr-istighfar-v5" && n.sound==="istighfar.mp3"),
+          "24+24 on v5");
         const _off43 = n => Math.round((new Date(n.schedule.at).getTime() - _t43) / 60000);
         check("Fix #41 Step 3: durood times run now+30m .. now+12h (one per interval, no gaps/duplicates)",
           _d43.length===24 && _off43(_d43[0])===30 && _off43(_d43[23])===720 &&
@@ -2051,10 +2062,10 @@ Object.assign(settings, _savedTz);
         _lnSched43.length = 0;
         await scheduleNativeDhikr();
         const _s43 = _lnSched43.flatMap(a=>a.notifications||[]);
-        check("Fix #41 Step 3: sound off schedules both kinds on the v4-silent twins with no sound",
-          _s43.filter(n=>n.channelId==="dhikr-durood-v4-silent").length===24 &&
-          _s43.filter(n=>n.channelId==="dhikr-istighfar-v4-silent").length===24 && _s43.every(n=>!n.sound),
-          "v4 silent twins");
+        check("Fix #41 Step 3 (UPDATED Fix #71): sound off schedules both kinds on the v5-silent twins with no sound",
+          _s43.filter(n=>n.channelId==="dhikr-durood-v5-silent").length===24 &&
+          _s43.filter(n=>n.channelId==="dhikr-istighfar-v5-silent").length===24 && _s43.every(n=>!n.sound),
+          "v5 silent twins");
         delete globalThis.Capacitor;
         // Fix #8 texts untouched by this step (verbatim, his exact words).
         check("Fix #41 Step 3: PREAZAN_TEXTS verbatim and untouched (Fix #8)",
@@ -2361,7 +2372,7 @@ Object.assign(settings, _savedTz);
         check("Fix #43: every sounding azan entry carries speakText === its waqt-name announcement",
           ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
             const a = _al43.find(x=>x.type==="azan-v2" && x.prayerId===pid);
-            return a && a.speak===true && a.speakText===AZAN_SPEAK_TEXTS[pid];
+            return a && a.speak===true && a.speakText===azanSpeakText(pid, locNow(a.at));
           }), "azan speakText");
         // The real sync with recording mocks: retry, fallback cancel, LN filter.
         const _lnSched43 = [], _lnCancel43 = [], _paCancel43 = [];
@@ -2518,8 +2529,9 @@ Object.assign(settings, _savedTz);
           _rec44.some(r=>r[0]==="setEnabled" && r[1].enabled===true) &&
           _rec44.some(r=>r[0]==="setReminderSound" && r[1].sound==="istighfar"), "sync both");
         await refreshDuroodStats();
-        check("Fix #44: the count line shows today + total from the plugin",
-          __$("#durood-count").textContent.includes("আজ 3 বার") && __$("#durood-count").textContent.includes("মোট 12 বার"), "count shown");
+        // Fix #68: digits follow the language — Bengali digits in bn mode.
+        check("Fix #44 (UPDATED Fix #68): the count line shows today + total from the plugin, Bengali digits in Bengali UI",
+          __$("#durood-count").textContent.includes("আজ ৩ বার") && __$("#durood-count").textContent.includes("মোট ১২ বার"), "count shown");
         delete globalThis.Capacitor;
       } finally {
         Object.assign(settings, _saved44);
@@ -3115,17 +3127,19 @@ Object.assign(settings, _savedTz);
       // (same IDs kept, so stored alarms keep working).
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
-      check("Fix #58: CHANNEL_VERSION is recorded in one place (8 — bumped by Fix #63) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 8;") &&
+      check("Fix #58 (UPDATED Fix #71): CHANNEL_VERSION is recorded in one place (9 — bumped by Fix #71) with the bump rule in the comment",
+        _sched58.includes("public static final int CHANNEL_VERSION = 9;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
-        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v7 marker");
+        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v9 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
-      check("Fix #58: the migration list holds exactly the six sounding channels (preazan-v2, duha, dhikr v4 pair, unlock reminder pair)",
+      check("Fix #58 (UPDATED Fix #59/#62/#71): the migration list holds the sounding channels (preazan family, duha, dhikr v5 pair, unlock reminder pair) plus the retired dhikr v4 pair + silent twins for deletion",
         _arr58.includes('"preazan-v2"') && _arr58.includes('"duha"') &&
+        _arr58.includes('"dhikr-durood-v5"') && _arr58.includes('"dhikr-istighfar-v5"') &&
         _arr58.includes('"dhikr-durood-v4"') && _arr58.includes('"dhikr-istighfar-v4"') &&
-        _arr58.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr58.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "6 sounding");
-      check("Fix #58: the migration list holds NO silent channel and NO azan channel (silent twins carry no sound; azan plays as media, untouched)",
-        !_arr58.includes("silent") && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only");
+        _arr58.includes('"dhikr-durood-v4-silent"') && _arr58.includes('"dhikr-istighfar-v4-silent"') &&
+        _arr58.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr58.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "sounding + retired v4");
+      check("Fix #58 (UPDATED Fix #71): the migration list holds NO current silent channel and NO azan channel (only the retired v4 silent twins, for deletion; azan plays as media, untouched)",
+        !_arr58.includes("dhikr-durood-v5-silent") && !_arr58.includes("dhikr-istighfar-v5-silent") && !_arr58.includes("duha-silent") && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only + retired v4");
       check("Fix #58: migrateChannelsIfNeeded returns early when the stored version is current, else deletes each sounding channel and stores the new version",
         _sched58.includes("public static void migrateChannelsIfNeeded(Context ctx)") &&
         _sched58.includes("prefs.getInt(KEY_CHANNEL_VERSION, 0) == CHANNEL_VERSION") &&
@@ -3137,9 +3151,9 @@ Object.assign(settings, _savedTz);
       check("Fix #58: the migration runs at the start of DuroodUnlockReceiver.ensureChannels, before its channels are created",
         _recv58.indexOf("AlarmScheduler.migrateChannelsIfNeeded(ctx);") <
         _recv58.indexOf('createChannel(nm, ctx, CHANNEL_REMINDER', _recv58.indexOf("public static void ensureChannels")), "receiver first");
-      check("Fix #58: channel IDs are NOT renamed — the v4 dhikr, preazan-v2, duha and unlock channels are still created with the same sounds",
-        _sched58.includes('createChannel(nm, ctx, "dhikr-durood-v4"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-        _sched58.includes('createChannel(nm, ctx, "dhikr-istighfar-v4"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.istighfar") &&
+      check("Fix #58 (UPDATED Fix #71): dhikr channel IDs moved v4 → v5; preazan-v2, duha and unlock channels keep their IDs and sounds",
+        _sched58.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+        _sched58.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.istighfar") &&
         _sched58.includes('createChannel(nm, ctx, "preazan-v2"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
         _sched58.includes('createChannel(nm, ctx, "duha"') &&
         _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
@@ -3150,9 +3164,9 @@ Object.assign(settings, _savedTz);
       check("Fix #58: azan path untouched — no azan channel is deleted by the migration and the sounding azan-v2 channel stays deleted",
         !_arr58.includes('"azan-v2"') && _sched58.includes('nm.deleteNotificationChannel("azan-v2");') &&
         !_sched58.includes('createChannel(nm, ctx, "azan-v2"'), "azan untouched");
-      check("Fix #58: JS schedule path unchanged — dhikr still schedules into the v4 channels (no rename to chase in JS)",
-        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v4" : "dhikr-durood-v4-silent"') &&
-        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v4" : "dhikr-istighfar-v4-silent"'), "JS v4");
+      check("Fix #58 (UPDATED Fix #71): JS schedule path follows the rename — dhikr schedules into the v5 channels",
+        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
+        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"'), "JS v5");
 
       // Fix #59 (28 Nov 2026, his decision — ALL audio in the one Helio
       // male voice): the Pradeep clips are dropped; durood + istighfar
@@ -3170,14 +3184,15 @@ Object.assign(settings, _savedTz);
       const _recv59 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _crypto59 = require("crypto");
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
-      check("Fix #59: the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 8 after the Fix #63 bump",
+      check("Fix #59 (UPDATED Fix #71): the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 9 after the Fix #71 bump",
         _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
-        _sched58.includes("public static final int CHANNEL_VERSION = 8;"), "v8 marker");
+        _sched58.includes("public static final int CHANNEL_VERSION = 9;"), "v9 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
-      check("Fix #59: the migration list holds the six new per-waqt channels plus the old six (12 sounding)",
+      check("Fix #59 (UPDATED Fix #71): the migration list holds the six per-waqt channels, the dhikr v5 pair and the retired v4 deletions",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
-         "preazan-v2", "duha", "dhikr-durood-v4", "dhikr-istighfar-v4"].every(id => _arr59.includes('"' + id + '"')) &&
-        _arr59.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr59.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "12 sounding");
+         "preazan-v2", "duha", "dhikr-durood-v5", "dhikr-istighfar-v5",
+         "dhikr-durood-v4", "dhikr-istighfar-v4", "dhikr-durood-v4-silent", "dhikr-istighfar-v4-silent"].every(id => _arr59.includes('"' + id + '"')) &&
+        _arr59.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr59.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "sounding + retired");
       check("Fix #59: the six per-waqt channels are created HIGH importance with their own Helio clip",
         ["fajr", "dhuhr", "asr", "maghrib", "isha", "jumuah"].every(w =>
           _sched58.includes('createChannel(nm, ctx, "preazan-' + w + '"') &&
@@ -3348,17 +3363,22 @@ Object.assign(settings, _savedTz);
       els["#cal-month"].innerHTML.includes("জানুয়ারি") && !els["#cal-month"].innerHTML.includes("January"), "cal bn");
     // (j) Surah search accepts Bengali names. renderSurahList takes the
     // filter as a parameter and renders into #surah-list; rows are
-    // .surah-item and show the English name (the Bengali name is the
-    // search key, not a displayed column).
+    // .surah-item. Fix #68: the displayed name follows the UI language —
+    // Bengali name in Bengali UI (lang is bn here), English name in
+    // English UI. The Bengali name stays a search key in both.
     renderSurahList("ফাতিহা");
-    check("Fix #60: surah search finds আল-ফাতিহা by the Bengali name 'ফাতিহা'",
-      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("Al-Faatiha"), "search ফাতিহা");
+    check("Fix #60 (UPDATED Fix #68): surah search finds আল-ফাতিহা by the Bengali name 'ফাতিহা', row shows the Bengali name in Bengali UI",
+      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("আল-ফাতিহা") && !els["#surah-list"].innerHTML.includes("Al-Faatiha"), "search ফাতিহা");
     renderSurahList("বাকারা");
-    check("Fix #60: surah search finds আল-বাকারা by 'বাকারা'",
-      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("Al-Baqara"), "search বাকারা");
+    check("Fix #60 (UPDATED Fix #68): surah search finds আল-বাকারা by 'বাকারা', row shows the Bengali name in Bengali UI",
+      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("আল-বাকারা") && !els["#surah-list"].innerHTML.includes("Al-Baqara"), "search বাকারা");
     renderSurahList("ইখলাস");
-    check("Fix #60: surah search finds আল-ইখলাস by 'ইখলাস'",
-      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("Al-Ikhlaas"), "search ইখলাস");
+    check("Fix #60 (UPDATED Fix #68): surah search finds আল-ইখলাস by 'ইখলাস', row shows the Bengali name in Bengali UI",
+      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("আল-ইখলাস") && !els["#surah-list"].innerHTML.includes("Al-Ikhlaas"), "search ইখলাস");
+    settings.lang = "en"; renderSurahList("ফাতিহা");
+    check("Fix #68: the same search in English UI shows the English surah name",
+      (els["#surah-list"].innerHTML.match(/surah-item/g)||[]).length===1 && els["#surah-list"].innerHTML.includes("Al-Faatiha"), "search en");
+    settings.lang = "bn";
     renderSurahList("");
     // (k) The Quran translation uses the app's spellings now.
     check("Fix #60: the bundled Bengali translation has no 'নামায' (97→0) and no 'এশা' (1→0)",
@@ -3402,9 +3422,9 @@ Object.assign(settings, _savedTz);
     {
       const _sched = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #62: AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so v8 removes it; CHANNEL_VERSION 8",
+      check("Fix #62 (UPDATED Fix #71): AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so the migration removes it; CHANNEL_VERSION 9",
         !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 8") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
+        _sched.includes("CHANNEL_VERSION = 9") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
     }
     check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
       !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
@@ -3671,13 +3691,15 @@ Object.assign(settings, _savedTz);
     }
     // (5) The installed build is visible: Settings → About shows Build ৩৬.
     {
-      const _av62 = { textContent: "" };
+      const _av62 = { textContent: "", style: {} }; // style: Fix #68 applyLang → fillSettings → wireAboutDevTap sets el.style.cursor
       els["#about-version"] = _av62;
       renderAboutVersion();
-      check("Fix #62 (UPDATED Fix #66): Settings → About shows the installed build (Build ৩৮)",
-        _av62.textContent === "সংস্করণ: Build ৩৮", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #66): the build number is one constant (APP_BUILD_NUMBER = 38)",
-        APP_BUILD_NUMBER === 38, "build 38");
+      // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
+      // Fix #72: Build 39 (glass home + Fixes #67–#71).
+      check("Fix #62 (UPDATED Fix #72 + Fix #68): Settings → About shows the installed build (বিল্ড ৩৯)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৩৯", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #72): the build number is one constant (APP_BUILD_NUMBER = 39)",
+        APP_BUILD_NUMBER === 39, "build 39");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3807,8 +3829,8 @@ Object.assign(settings, _savedTz);
       const _recv63b = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _az63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
       const _snd63 = _sched63.slice(_sched63.indexOf("SOUNDING_CHANNEL_IDS"), _sched63.indexOf("};", _sched63.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #63: CHANNEL_VERSION is 8 (v8 re-creates every sounding channel once more on next open)",
-        _sched63.includes("public static final int CHANNEL_VERSION = 8;"), "v8");
+      check("Fix #63 (UPDATED Fix #71): CHANNEL_VERSION is 9 (v9 deletes the retired dhikr v4 pair and re-creates every sounding channel once more on next open)",
+        _sched63.includes("public static final int CHANNEL_VERSION = 9;"), "v9");
       check("Fix #63: the dhikr alarms are native exact alarms now (arm/disarm/rearm + their own storage, not the prayer list)",
         _sched63.includes("armDhikr") && _sched63.includes("disarmDhikr") && _sched63.includes("rearmDhikrAfterFire") &&
         _sched63.includes("rearmDhikrOnBoot") && _sched63.includes('KEY_DHIKR_ALARMS'), "native dhikr");
@@ -3845,13 +3867,13 @@ Object.assign(settings, _savedTz);
     {
       check("Fix #64: Bengali country names for the location pill (Malaysia → মালয়েশিয়া, Bangladesh → বাংলাদেশ, unknown passes through)",
         countryBn("Malaysia") === "মালয়েশিয়া" && countryBn("Bangladesh") === "বাংলাদেশ" && countryBn("Nowhere") === "Nowhere", "countryBn");
-      const _pillFn64 = src.slice(src.indexOf("async function detectLocationPill"), src.indexOf("function openLocSetup"));
+      const _pillFn64 = src.slice(src.indexOf("async function detectLocationPill"), src.indexOf("function showLocHintOnce"));
       check("Fix #64: the location pill GPS-detects via BigDataCloud reverse-geocode (free client API, no key)",
         typeof detectLocationPill === "function" &&
         src.includes("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=") &&
         !/bigdatacloud[^"\n]*key=/.test(src), "bigdatacloud, no key");
       check("Fix #64: pill detection falls back quietly — no permission check, no modal; on failure it keeps the saved location and toasts",
-        !_pillFn64.includes("locPermStatus") && !_pillFn64.includes("openLocSetup") &&
+        !_pillFn64.includes("locPermStatus") && !_pillFn64.includes("showLocHintOnce") && !_pillFn64.includes("loc-setup") &&
         _pillFn64.includes("getCurrentPosition") && _pillFn64.includes("saveSettings()") && _pillFn64.includes("initPrayers()") &&
         src.includes("অবস্থান পাওয়া যায়নি — আগের অবস্থানই থাকছে"), "quiet fallback");
       check("Fix #64: a prayed pill shows the GREEN done tick (not gold) and the current pill is bright gold, the next one faint gold",
@@ -3898,16 +3920,19 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #66: APP_BUILD_NUMBER is 38", APP_BUILD_NUMBER===38, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72: APP_BUILD_NUMBER is 39", APP_BUILD_NUMBER===39, `build ${APP_BUILD_NUMBER}`);
 
-        // -- Countdown + Tahajjud pill (18:36, Asr current) --
+        // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
         const _pl65 = els["#prayer-list"].innerHTML;
-        check("Fix #65: the gold current pill shows a live countdown 'বাকি HH:MM:SS' in Bengali digits, inside the pill (no separate ring)",
+        check("Fix #65 (UPDATED Fix #72): the countdown lives in the crescent ring disc ('পরের নামাজ মাগরিব, বাকি HH:MM:SS' Bengali digits), NOT inside the gold pill any more",
           _pl65.includes('class="prayer-row current tappable" data-detail="Asr"') &&
-          /বাকি [০-৯]{2}:[০-৯]{2}:[০-৯]{2}/.test(_pl65) &&
-          _pl65.indexOf("বাকি") > _pl65.indexOf('data-detail="Asr"') &&
-          css.includes(".p-countdown"), "Asr gold + countdown");
+          !_pl65.includes("p-countdown") && !_pl65.includes("বাকি") &&
+          els["#ring-next-label"].textContent === "পরের নামাজ" &&
+          els["#ring-next-name"].textContent === "মাগরিব" &&
+          els["#ring-remain"].textContent === "বাকি ০০:২২:০০" &&
+          els["#ring-next-at"].textContent === "সন্ধ্যা ৬:৫৮" &&
+          !css.includes(".p-countdown"), "Asr gold, ring counts to Maghrib");
         check("Fix #65: Home shows a 6th Tahajjud pill at the top of the stack with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
           _pl65.includes('data-detail="Tahajjud"') && _pl65.includes("রাতের শেষ তৃতীয়াংশ") &&
           _pl65.indexOf('data-detail="Tahajjud"') < _pl65.indexOf('data-detail="Fajr"') &&
@@ -3917,10 +3942,13 @@ Object.assign(settings, _savedTz);
         // -- Tahajjud current in the last third (03:30) --
         _mock65(_at65(3, 30)); renderPrayers();
         const _pl65t = els["#prayer-list"].innerHTML;
-        check("Fix #65: at 03:30 (last third of the night) the Tahajjud pill is gold with the countdown, and Isha is not current",
+        check("Fix #65 (UPDATED Fix #72): at 03:30 (last third of the night) the Tahajjud pill is gold with its last-third label, Isha is not current, and the ring counts toward Fajr",
           _pl65t.includes('class="prayer-row current tappable" data-detail="Tahajjud"') &&
-          /বাকি [০-৯]{2}:[০-৯]{2}:[০-৯]{2}/.test(_pl65t) &&
-          !_pl65t.includes('class="prayer-row current tappable" data-detail="Isha"'), "Tahajjud gold at 03:30");
+          _pl65t.includes("রাতের শেষ তৃতীয়াংশ") && !_pl65t.includes("বাকি") &&
+          els["#ring-next-name"].textContent === "ফজর" &&
+          els["#ring-remain"].textContent === "বাকি ০২:১২:০০" &&
+          els["#ring-next-at"].textContent === "ভোর ৫:৪২" &&
+          !_pl65t.includes('class="prayer-row current tappable" data-detail="Isha"'), "Tahajjud gold at 03:30, ring → Fajr");
 
         // -- Waqt backgrounds --
         check("Fix #65: the home background switches by current waqt (Fajr→dawn, Dhuhr→midday, Asr→golden, Maghrib→sunset, Isha→night, Tahajjud→night, before-Fajr→night)",
@@ -3945,8 +3973,9 @@ Object.assign(settings, _savedTz);
           "5 scenes bundled");
 
         // -- Background preload (eager, before first paint) --
-        check("Fix #65: all five home backgrounds are preloaded in <head> so the photo shows as soon as the app opens, not late",
-          ["home-bg.webp","home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>
+        check("Fix #65 (UPDATED Fix #69): all five home backgrounds are preloaded in <head> so the photo shows as soon as the app opens, not late (the sunset default alone carries fetchpriority=high)",
+          html.includes('<link rel="preload" as="image" href="img/home-bg.webp" fetchpriority="high">') &&
+          ["home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>
             html.includes(`<link rel="preload" as="image" href="img/${f}">`)),
           "5 preload links");
 
@@ -4003,8 +4032,9 @@ Object.assign(settings, _savedTz);
         check("Fix #65: the unlock receiver plays ONLY the durood (DuroodPlayer.playOnce) — no pre-azan, no speak, no azan service on unlock",
           javaUnlock.includes("DuroodPlayer.playOnce") && !javaUnlock.includes("preazan") && !javaUnlock.includes("speakText") && !javaUnlock.includes("AzanPlaybackService"),
           "unlock = durood only");
-        check("Fix #65: the native receiver drops stale alarm deliveries (older than 10 minutes) instead of playing the pre-azan/azan hours late on unlock",
-          javaReceiver.includes("STALE_ALARM_WINDOW_MS") && javaReceiver.includes("isStaleDelivery") && javaReceiver.includes("if (!stale) startClipService"),
+        check("Fix #65 (UPDATED Fix #70): the native receiver drops stale alarm deliveries (older than the 2-minute sounding grace) instead of playing the pre-azan/azan late on unlock",
+          javaReceiver.includes("AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L") && !javaReceiver.includes("private static final long STALE_ALARM_WINDOW_MS") &&
+          javaReceiver.includes("isStaleDelivery") && javaReceiver.includes("if (!stale) startClipService"),
           "stale guard");
 
         // -- Once-per-waqt announcement (checkAzan) --
@@ -4083,10 +4113,10 @@ Object.assign(settings, _savedTz);
           javaDurood.includes("USAGE_MEDIA") && !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(javaDurood),
           "media stream");
         check("Fix #65: AzanPlaybackService plays the voice clips (durood, istighfar, reminders) on USAGE_MEDIA and keeps the azan on USAGE_NOTIFICATION",
-          javaService.includes("clipResId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA"),
+          javaService.includes("start.resId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA"),
           "clips media, azan notification");
         check("Fix #65: AzanPlaybackService queues a short clip arriving while another plays instead of cutting it dead (the istighfar is no longer killed by the durood)",
-          javaService.includes("clipQueue.offer(clipResId)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
+          javaService.includes("clipQueue.offer(start)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
           "clip queue");
         check("Fix #65: DuroodPlayer's lock handles OverlappingFileLockException (same-process double play) and dedups plays within 6 s (one unlock = one durood)",
           javaDurood.includes("OverlappingFileLockException") && javaDurood.includes("DEDUP_WINDOW_MS") && javaDurood.includes("recentlyPlayed(context)"),
@@ -4100,6 +4130,312 @@ Object.assign(settings, _savedTz);
         __setDhikrScheduleState({ durood: 0, istighfar: 0, at: 0, error: null, duroodChannel: "", istighfarChannel: "", duroodSound: true, istighfarSound: true, duroodNext: 0, istighfarNext: 0 });
         Object.keys(__getRungToday()).forEach(k=>delete __getRungToday()[k]);
         __clearAnnounced();
+      }
+    }
+    // ---- Fix #68 (17 Dec 2026, user order): the selected language
+    // applies EVERYWHERE — no mixed Bengali/English. Representative pins:
+    // feature bar, tagline, allah-box, back buttons, date line, the two
+    // protected reminder sections in both languages, applyLang refresh.
+    {
+      const _html68 = fs.readFileSync("/home/hatch/workspace/deen-day/www/index.html", "utf8");
+      const _lang68 = settings.lang;
+      settings.lang = "bn";
+      check("Fix #68: home feature bar labels carry data-i18n and Bengali text is exact",
+        ["featQuran","featDuas","featNamaz","featCalendar"].every(k=>_html68.includes(`data-i18n="${k}"`)) &&
+        t("featQuran")==="কোরআন পড়ুন" && t("featDuas")==="দোয়া শিখুন" &&
+        t("featNamaz")==="নামাজ গাইড" && t("featCalendar")==="ইসলামিক ক্যালেন্ডার", "feature bar bn");
+      settings.lang = "en";
+      check("Fix #68: home feature bar labels are English in English UI",
+        t("featQuran")==="Read the Quran" && t("featDuas")==="Learn Duas" &&
+        t("featNamaz")==="Prayer Guide" && t("featCalendar")==="Islamic Calendar", "feature bar en");
+      settings.lang = "bn";
+      check("Fix #68: header tagline translates (was hardcoded English)",
+        _html68.includes('data-i18n="headerTagline"') &&
+        t("headerTagline")==="নামাজ পড়ুন • শিখুন • আরও ভালো জীবন", t("headerTagline"));
+      settings.lang = "en";
+      check("Fix #68: header tagline in English UI",
+        t("headerTagline")==="Pray • Learn • Live Better", t("headerTagline"));
+      settings.lang = "bn";
+      check("Fix #68: allah-box text carries data-i18n, Bengali exact",
+        _html68.includes('data-i18n="allahBox"') &&
+        t("allahBox")==="আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...", t("allahBox"));
+      settings.lang = "en";
+      check("Fix #68: allah-box text is English in English UI",
+        t("allahBox")==="Return to the path of Allah — that is the success of life...", t("allahBox"));
+      settings.lang = "bn";
+      check("Fix #68: back buttons carry data-i18n (detail ← অ্যালার্ম, fasting/alarm/calendar ← হোম)",
+        _html68.includes('id="btn-back-detail" data-i18n="backToAlarm"') &&
+        _html68.includes('id="btn-back-fasting" data-i18n="learnBack"') &&
+        t("backToAlarm")==="← অ্যালার্ম" && t("learnBack")==="← হোম", "back bn");
+      settings.lang = "en";
+      check("Fix #68: back buttons are English in English UI",
+        t("backToAlarm")==="← Alarm" && t("learnBack")==="← Home", "back en");
+      // Date line follows the language: Bengali month + Bengali digits in
+      // bn mode (no English month), English date + no Bengali script in
+      // en mode.
+      settings.lang = "bn"; renderDates();
+      const _dlBn = els["#date-line"].innerHTML;
+      const _monBn68 = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][new Date().getMonth()];
+      const _monEn68 = ["January","February","March","April","May","June","July","August","September","October","November","December"][new Date().getMonth()];
+      check("Fix #68: date line is Bengali in Bengali UI (Bengali month, no English month)",
+        _dlBn.includes(_monBn68) && !_dlBn.includes(_monEn68), _dlBn);
+      settings.lang = "en"; renderDates();
+      const _dlEn = els["#date-line"].innerHTML;
+      check("Fix #68: date line is English in English UI (English date, no Bengali script)",
+        _dlEn.includes(String(new Date().getFullYear())) && !/[\u0980-\u09FF]/.test(_dlEn), _dlEn);
+      // The two protected reminder sections: exact Bengali headings in
+      // bn mode, English headings in en mode, master toggle + stepper +
+      // Sound toggle present in both.
+      settings.lang = "bn"; renderReminderSettings();
+      const _remBn = els["#reminder-settings"].innerHTML;
+      check("Fix #68: protected reminder sections keep exact Bengali headings + toggle/stepper/Sound in Bengali UI",
+        _remBn.includes("দরুদ শরিফ রিমাইন্ডার") && _remBn.includes("আস্তাগফিরুল্লাহ রিমাইন্ডার") &&
+        _remBn.includes('id="rem-durood-on"') && _remBn.includes('id="rem-astagh-on"') &&
+        _remBn.includes("data-rem-step") && _remBn.includes("সাউন্ড"), "protected bn");
+      settings.lang = "en"; renderReminderSettings();
+      const _remEn = els["#reminder-settings"].innerHTML;
+      check("Fix #68: protected reminder sections are English in English UI, controls intact",
+        _remEn.includes("Durood Sharif reminder") && _remEn.includes("Astaghfirullah reminder") &&
+        !_remEn.includes("দরুদ শরিফ রিমাইন্ডার") &&
+        _remEn.includes('id="rem-durood-on"') && _remEn.includes("data-rem-step") &&
+        _remEn.includes("Sound"), "protected en");
+      // applyLang refreshes everything without restart: document title
+      // follows the language, and it runs clean end to end.
+      settings.lang = "en"; applyLang();
+      check("Fix #68: applyLang sets the English document title",
+        document.title === "My Deen — Prayer, Quran, Duas", document.title);
+      settings.lang = "bn"; applyLang();
+      check("Fix #68: applyLang sets the Bengali document title",
+        document.title === "My Deen — নামাজ, কুরআন, দোয়া", document.title);
+      // English meanings exist for every dua / hadith / tip (en mode was
+      // showing Bengali meanings).
+      check("Fix #68: every dua, hadith and tip has an English meaning + reference",
+        globalThis.DUAS.every(d=>d.en && d.refEn) &&
+        globalThis.HADITHS.every(h=>h.en && h.refEn) &&
+        globalThis.ISLAMIC_TIPS.every(x=>x.en && x.refEn), "en meanings");
+      settings.lang = _lang68;
+    }
+    // ---- Fix #69/#70/#71 (17 Dec 2026, user reports) ----
+    // #69 background loads late (body class + dataset case + preload
+    // priority); #70 unlock durood + azan together (2-minute sounding
+    // grace); #71 Astaghfirullah notification with no sound (fresh v5
+    // dhikr channels, CHANNEL_VERSION 9, sounding fallback in the
+    // playback service, soundOn wiring pinned end to end).
+    {
+      // -- Fix #69: background paints immediately, waqt scenes apply --
+      check("Fix #69: <body> ships with class=\"home-bg\" so the Home photo paints on open, and showView still toggles it off for other views",
+        html.includes('<body class="home-bg">') &&
+        src.includes('document.body.classList.toggle("home-bg", v==="home")'), "body class + toggle");
+      check("Fix #69: only the default sunset preload carries fetchpriority=high; the four waqt variants stay normal priority",
+        html.includes('<link rel="preload" as="image" href="img/home-bg.webp" fetchpriority="high">') &&
+        !/home-bg-(fajr|dhuhr|asr|night)\.webp" fetchpriority/.test(html), "fetchpriority first only");
+      const _cssBg69 = [...css.matchAll(/data-home-bg="([^"]+)"/g)].map(m=>m[1]);
+      check("Fix #69/#72: CSS scene selectors and JS dataset values agree in case (all lowercase: fajr/dhuhr/asr/isha/tahajjud/makkah/madinah; JS lowercases the waqt id)",
+        _cssBg69.length >= 7 && _cssBg69.every(v=>v === v.toLowerCase()) &&
+        ["fajr","dhuhr","asr","isha","tahajjud","makkah","madinah"].every(v=>_cssBg69.includes(v)) &&
+        src.includes('now.getDay() === 5 ? "makkah" : w === "Tahajjud" ? "madinah" : w.toLowerCase()'), _cssBg69.join(","));
+      {
+        const _timings69 = __getTimings();
+        __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
+        document.body = { dataset: {}, classList: { toggle(){}, contains(){ return true; } } };
+        const _at69 = (h, m)=>{ const t = new Date(2026, 11, 17); t.setHours(h, m, 0, 0); return t; }; // Thursday
+        applyHomeBackground(_at69(5, 50));   // Fajr (may no-op if already last)
+        applyHomeBackground(_at69(13, 30));  // Dhuhr — always a change from Fajr
+        const _dhuhr69 = document.body.dataset.homeBg;
+        applyHomeBackground(_at69(3, 30));   // Tahajjud (last third) → Madinah (Fix #72)
+        const _tah69 = document.body.dataset.homeBg;
+        check("Fix #69/#72: applyHomeBackground writes the lowercase scene the CSS selectors match (dhuhr; Tahajjud shows Madinah)",
+          _dhuhr69 === "dhuhr" && _tah69 === "madinah", `${_dhuhr69}/${_tah69}`);
+        const _fri72 = new Date(2026, 11, 18); _fri72.setHours(13, 30, 0, 0); // Friday Dhuhr
+        applyHomeBackground(_fri72);
+        const _mak72 = document.body.dataset.homeBg;
+        const _friTah72 = new Date(2026, 11, 18); _friTah72.setHours(3, 30, 0, 0); // Friday Tahajjud
+        applyHomeBackground(_friTah72);
+        check("Fix #72: Friday background is Makkah all day (Dhuhr and Tahajjud alike)",
+          _mak72 === "makkah" && document.body.dataset.homeBg === "makkah",
+          `${_mak72}/${document.body.dataset.homeBg}`);
+        delete document.body;
+        if (_timings69) __setTimings(_timings69);
+      }
+      // -- Fix #70: azan only at prayer time; unlock = durood only --
+      check("Fix #70: the sounding grace is 2 minutes (AZAN_SOUNDING_GRACE_MS), the old 10-minute window is gone, and legacy at=0 alarms are never stale",
+        javaReceiver.includes("AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L") &&
+        !javaReceiver.includes("private static final long STALE_ALARM_WINDOW_MS") && !javaReceiver.includes("10 * 60 * 1000") &&
+        javaReceiver.includes("if (scheduledAtMs <= 0) return false;") &&
+        javaReceiver.includes("System.currentTimeMillis() - scheduledAtMs > AZAN_SOUNDING_GRACE_MS"), "2-minute grace");
+      check("Fix #70: a stale pre-azan/azan delivery posts the silent visual only — no clip, no TTS — while the notification and tomorrow's re-arm still happen",
+        javaReceiver.includes('boolean stale = (type.startsWith("preazan") || "azan-v2".equals(type))') &&
+        javaReceiver.includes('if (!stale) startClipService(context, id, title, body, "azan")') &&
+        javaReceiver.includes("if (stale) toSpeak = null;") &&
+        javaReceiver.includes("NotificationManagerCompat.from(context).notify(id, builder.build())") &&
+        javaReceiver.includes("AlarmScheduler.rescheduleNextDay(context, alarm)"), "stale = visual only");
+      // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION 9 --
+      const _ensure71 = javaSched.slice(javaSched.indexOf("public static void ensureChannels"));
+      check("Fix #71: CHANNEL_VERSION is 9 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
+        javaSched.includes("public static final int CHANNEL_VERSION = 9;") &&
+        ["dhikr-durood-v4","dhikr-istighfar-v4","dhikr-durood-v4-silent","dhikr-istighfar-v4-silent"].every(id=>
+          _ensure71.includes(`deleteNotificationChannel("${id}")`) &&
+          _ensure71.indexOf(`deleteNotificationChannel("${id}")`) < _ensure71.indexOf('createChannel(nm, ctx, "dhikr-durood-v5"')) &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v5", "Durood reminders", "Durood Sharif reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood)') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v5", "Istighfar reminders", "Astaghfirullah reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar)') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v5-silent"') &&
+        !javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v4"') &&
+        !javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v4"'), "v4 deleted, v5 created");
+      check("Fix #71: JS and the receiver fallback use the v5 channels; no quoted v4 dhikr channel id remains in the JS schedule path or the receiver",
+        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
+        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"') &&
+        !src.includes('"dhikr-durood-v4"') && !src.includes('"dhikr-istighfar-v4"') &&
+        javaReceiver.includes('"dhikr-istighfar-v5"') && javaReceiver.includes('"dhikr-durood-v5"') &&
+        !javaReceiver.includes('"dhikr-durood-v4"') && !javaReceiver.includes('"dhikr-istighfar-v4"'), "v5 everywhere");
+      // -- Fix #71: sounding fallback in AzanPlaybackService --
+      check("Fix #71: a dhikr clip failing before it starts posts a sounding fallback on its v5 channel (player-null, start-throw, immediate-error and foreground paths), at most once per start",
+        javaService.includes("postDhikrFallback(start, gen)") &&
+        javaService.includes("postDhikrFallback(start, -1)") &&
+        (javaService.match(/postDhikrFallback\(start,/g) || []).length >= 5 &&
+        javaService.includes('"dhikr-istighfar-v5"') && javaService.includes('"dhikr-durood-v5"') &&
+        javaService.includes("fallbackPosted.compareAndSet(false, true)") &&
+        javaService.includes("NotificationManagerCompat.from(this).notify(start.id,"), "dhikr fallback");
+      check("Fix #71: the fallback never fires for the azan/pre-azan (dhikr gate), a superseded start (generation guard), or a clip that already started; queue/focus/streams unchanged",
+        javaService.includes("if (start == null || !start.isDhikr()) return;") &&
+        javaService.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
+        javaService.includes("if (!start.started || playbackPositionMs(m) <= 100)") &&
+        javaService.includes("clipQueue.offer(start)") && javaService.includes("clipQueue.poll()") &&
+        javaService.includes("start.resId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA") &&
+        !javaService.includes('"azan-v2"'), "fallback gates");
+      // -- Fix #71: soundOn wiring, settings → JS arm → native extra → receiver --
+      check("Fix #71: soundOn wiring end to end — settings duroodRemSound/astaghRemSound → JS duroodSound/astaghSound → plugin armDhikr → stored soundOn → PendingIntent extra → receiver dhikr branch",
+        src.includes("duroodSound: settings.duroodRemSound !== false") &&
+        src.includes("astaghSound: settings.astaghRemSound !== false") &&
+        javaPlugin.includes('call.getBoolean("duroodSound", true)') &&
+        javaPlugin.includes('call.getBoolean("astaghSound", true)') &&
+        javaPlugin.includes('AlarmScheduler.armDhikr(ctx, "durood", dMin, dSound, dTitle, dBody)') &&
+        javaPlugin.includes('AlarmScheduler.armDhikr(ctx, "istighfar", aMin, aSound, aTitle, aBody)') &&
+        javaSched.includes('a.put("soundOn", soundOn)') &&
+        javaSched.includes('i.putExtra("soundOn", alarm.optBoolean("soundOn", true))') &&
+        javaReceiver.includes('boolean soundOn = intent.getBooleanExtra("soundOn", true);') &&
+        javaReceiver.includes('if (soundOn) fgsOk = startClipService(context, id, title, body, "dhikr-istighfar".equals(type) ? "istighfar" : "durood");'),
+        "soundOn end to end");
+      {
+        const _saved71 = { duroodRemOn: settings.duroodRemOn, duroodRemMin: settings.duroodRemMin, duroodRemSound: settings.duroodRemSound,
+          astaghRemOn: settings.astaghRemOn, astaghRemMin: settings.astaghRemMin, astaghRemSound: settings.astaghRemSound };
+        const _args71 = [];
+        globalThis.Capacitor = { Plugins: { PrayerAlarm: { setDhikrReminders: async (a)=>{ _args71.push(a); return { duroodArmed: !!a.duroodOn, astaghArmed: !!a.astaghOn, duroodNext: Date.now()+300000, astaghNext: Date.now()+600000 }; } }, LocalNotifications: { cancel: async()=>({}) } } };
+        try {
+          settings.duroodRemOn = true; settings.astaghRemOn = true;
+          settings.duroodRemSound = false; settings.astaghRemSound = true;
+          await scheduleNativeDhikr();
+          settings.duroodRemSound = true; settings.astaghRemSound = false;
+          await scheduleNativeDhikr();
+          check("Fix #71: the JS arm passes each kind's own Sound toggle through (durood off/istighfar on, then flipped — never crossed)",
+            _args71.length === 2 &&
+            _args71[0].duroodSound === false && _args71[0].astaghSound === true &&
+            _args71[1].duroodSound === true && _args71[1].astaghSound === false,
+            JSON.stringify(_args71.map(a=>[a.duroodSound, a.astaghSound])));
+        } finally {
+          Object.assign(settings, _saved71);
+          delete globalThis.Capacitor;
+        }
+      }
+      check("Fix #69/#70/#71 (UPDATED Fix #72): APP_BUILD_NUMBER is 39 (bumped for Build 39, carrying Fixes #67–#72)",
+        APP_BUILD_NUMBER === 39, `build ${APP_BUILD_NUMBER}`);
+
+      /* ---- Fix #72: hyper-realistic glass home (crescent ring) ---- */
+      {
+        const _saved72 = { lang: settings.lang, tzName: settings.tzName, city: settings.city,
+          cityBn: settings.cityBn, cityEn: settings.cityEn, country: settings.country };
+        const _timings72 = __getTimings();
+        const _RealDate72 = Date;
+        const _at72 = (h, m, s=0)=>{ const t = new _RealDate72(); t.setHours(h, m, s, 0); return t; };
+        const _mock72 = (t)=>{ globalThis.Date = class extends _RealDate72 { constructor(...a){ super(...(a.length ? a : [t.getTime()])); } static now(){ return t.getTime(); } }; };
+        try {
+          settings.lang = "bn"; settings.tzName = "";
+          settings.city = "Chemor"; settings.cityBn = "চেমর"; settings.cityEn = "Chemor"; settings.country = "Malaysia";
+          __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
+
+          const _st72a = homeRingState(_at72(18, 36));
+          check("Fix #72: ring state at 18:36 — next Maghrib, 22:00 left, ring 132/154 full (Asr start → Maghrib start)",
+            _st72a.nextId === "Maghrib" && _st72a.remainSec === 1320 &&
+            Math.abs(_st72a.frac - 132/154) < 0.001, JSON.stringify({n:_st72a.nextId, r:_st72a.remainSec, f:_st72a.frac}));
+          const _st72b = homeRingState(_at72(19, 34));
+          check("Fix #72: ring halfway Maghrib → Isha at 19:34 (frac 0.5, next Isha)",
+            _st72b.nextId === "Isha" && Math.abs(_st72b.frac - 0.5) < 0.001 && _st72b.remainSec === 2160,
+            `frac ${_st72b.frac}`);
+          const _st72c = homeRingState(_at72(16, 24));
+          check("Fix #72: at the waqt start itself the ring restarts empty toward the next prayer",
+            _st72c.nextId === "Maghrib" && _st72c.frac === 0, `frac ${_st72c.frac}`);
+          const _st72d = homeRingState(_at72(3, 30));
+          check("Fix #72: Tahajjud (03:30, last third) counts toward Fajr — segment Isha → Fajr, no backward jump",
+            _st72d.nextId === "Fajr" && _st72d.remainSec === 7920 &&
+            Math.abs(_st72d.frac - 440/572) < 0.001, `frac ${_st72d.frac}`);
+          const _st72e = homeRingState(_at72(21, 0));
+          check("Fix #72: after Isha the ring counts to tomorrow's Fajr",
+            _st72e.nextId === "Fajr" && _st72e.remainSec === 8*3600 + 42*60 &&
+            Math.abs(_st72e.frac - 50/572) < 0.001, `remain ${_st72e.remainSec}`);
+          const _st72f = homeRingState(_at72(10, 0));
+          check("Fix #72: morning nafl period — ring counts Fajr → Dhuhr",
+            _st72f.nextId === "Dhuhr" && Math.abs(_st72f.frac - 258/438) < 0.001, `frac ${_st72f.frac}`);
+          const _st72g = homeRingState(_at72(18, 50));
+          check("Fix #72: inside the evening forbidden window the ring still counts to Maghrib",
+            _st72g.nextId === "Maghrib" && _st72g.remainSec === 480, `remain ${_st72g.remainSec}`);
+
+          // Crescent + dashoffset follow the fraction (19:34 = halfway).
+          _mock72(_at72(19, 34)); renderPrayers();
+          const _C72 = 2 * Math.PI * 88;
+          check("Fix #72: crescent rides the ring tip (rotate frac×360°) and the gold arc dashoffset matches",
+            els["#ring-crescent"].style.transform === "rotate(180.00deg)" &&
+            Math.abs(parseFloat(els["#ring-prog"].style.strokeDashoffset) - _C72 * 0.5) < 0.01 &&
+            Math.abs(parseFloat(els["#ring-prog"].style.strokeDasharray) - _C72) < 0.01,
+            els["#ring-crescent"].style.transform + " / " + els["#ring-prog"].style.strokeDashoffset);
+          check("Fix #72: ring centre in Bengali — পরের নামাজ / ইশা / বাকি ০০:৩৬:০০ / রাত ৮:১০, Bengali digits",
+            els["#ring-next-label"].textContent === "পরের নামাজ" &&
+            els["#ring-next-name"].textContent === "ইশা" &&
+            els["#ring-remain"].textContent === "বাকি ০০:৩৬:০০" &&
+            els["#ring-next-at"].textContent === "রাত ৮:১০",
+            els["#ring-remain"].textContent + " " + els["#ring-next-at"].textContent);
+
+          // English mode: whole ring in English, Latin digits.
+          settings.lang = "en";
+          _mock72(_at72(18, 36)); renderPrayers();
+          check("Fix #72: ring centre in English — Next prayer / Maghrib / Remaining 00:22:00 / 6:58 PM, Latin digits",
+            els["#ring-next-label"].textContent === "Next prayer" &&
+            els["#ring-next-name"].textContent === "Maghrib" &&
+            els["#ring-remain"].textContent === "Remaining 00:22:00" &&
+            els["#ring-next-at"].textContent === "6:58 PM",
+            els["#ring-remain"].textContent + " " + els["#ring-next-at"].textContent);
+          settings.lang = "bn";
+
+          // No timings → disc hidden; timings back → disc shown.
+          __setTimings(null); renderPrayers();
+          const _hidden72 = els["#home-ring"].classList.contains("hidden");
+          __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
+          renderPrayers();
+          check("Fix #72: ring disc hides without timings and returns with them",
+            _hidden72 && !els["#home-ring"].classList.contains("hidden"), "hidden toggle");
+
+          check("Fix #72: glass design in CSS — backdrop blur, ring disc, glowing gold arc + current pill, glass feature/nav bars",
+            css.includes("backdrop-filter:blur(") && css.includes(".home-ring{") &&
+            css.includes(".ring-prog{") && css.includes("stroke:var(--gold-l)") &&
+            css.includes(".ring-crescent") && css.includes("box-shadow:0 0 24px rgba(240,203,96,.55)") &&
+            css.includes(".home-feat-bar{") && css.includes("border-radius:22px") &&
+            !css.includes(".p-countdown"), "glass css");
+          check("Fix #72: gold SVG line icons in feature bar + bottom nav (7) and the crescent (1); hooks and labels intact, emoji icons gone",
+            (html.match(/<svg /g) || []).length >= 8 &&
+            html.includes('id="feat-home-quran"') && html.includes('data-view="home"') &&
+            html.includes('data-view="namaz"') && html.includes('data-view="settings"') &&
+            html.includes('data-i18n="featQuran"') && html.includes('data-i18n="nav_home"') &&
+            !html.includes('<span class="fic">📖</span>') && !html.includes('<span class="ic">🏠</span>'),
+            `${(html.match(/<svg /g) || []).length} svgs`);
+          check("Fix #72: ring strings are language pairs in app.js and the pill countdown is fully gone",
+            src.includes('Lb("পরের নামাজ", "Next prayer")') &&
+            src.includes('Lb("বাকি", "Remaining")') &&
+            !src.includes("p-countdown") && !html.includes("p-countdown"),
+            "Lb pairs, no pill countdown");
+        } finally {
+          globalThis.Date = _RealDate72;
+          Object.assign(settings, _saved72);
+          __setTimings(_timings72);
+        }
       }
     }
     }

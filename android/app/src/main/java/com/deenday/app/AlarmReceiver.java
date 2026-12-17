@@ -79,21 +79,37 @@ import org.json.JSONObject;
  * together with the unlock durood, and a whole day of queued alarms
  * arriving at once repeated the announcement over and over. The
  * scheduled fire time rides in the intent ("at"); a delivery more than
- * 10 minutes late is outside the waqt window, so the clip / TTS is
- * skipped and only the silent visual posts. The alarm still re-arms
- * for tomorrow below, so the next day is unaffected. A legacy alarm
- * with no "at" (0) plays as before.
+ * the sounding grace late is outside the waqt window, so the clip /
+ * TTS is skipped and only the silent visual posts. The alarm still
+ * re-arms for tomorrow below, so the next day is unaffected. A legacy
+ * alarm with no "at" (0) plays as before.
+ *
+ * Fix #70: the sounding grace is 2 minutes, not 10. The user reported
+ * unlocking the phone and hearing the azan together with the unlock
+ * durood: ColorOS held the azan alarm while the phone was locked and
+ * released it on unlock, still inside the old 10-minute window, so it
+ * sounded. His rule: the azan sounds only at prayer time, and unlock
+ * plays the durood only. A delivery more than 2 minutes after its
+ * scheduled "at" time is therefore stale — silent visual only, no
+ * clip and no TTS (the notification still posts and the alarm still
+ * re-arms for tomorrow). Legacy alarms with at=0 keep playing as
+ * before.
  */
 public class AlarmReceiver extends BroadcastReceiver {
-    /* Fix #65: a pre-azan / azan delivery more than this late is outside
-       its waqt window — see the class note. */
-    private static final long STALE_ALARM_WINDOW_MS = 10 * 60 * 1000L;
+    /* Fix #70 (was Fix #65's 10-minute STALE_ALARM_WINDOW_MS): a
+       pre-azan / azan delivery more than 2 minutes after its scheduled
+       time must NOT sound — the azan sounds only at prayer time, and
+       unlocking the phone plays the durood only (see the class note).
+       A delivery inside the 2-minute grace still sounds, so a slightly
+       late exact alarm at prayer time is not lost. */
+    private static final long AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L;
 
-    /** True when an alarm fired more than STALE_ALARM_WINDOW_MS after its
-        scheduled time. A missing "at" (legacy alarm, 0) is never stale. */
+    /** True when an alarm fired more than AZAN_SOUNDING_GRACE_MS after
+        its scheduled time. A missing "at" (legacy alarm, 0) is never
+        stale. */
     private static boolean isStaleDelivery(long scheduledAtMs) {
         if (scheduledAtMs <= 0) return false;
-        return System.currentTimeMillis() - scheduledAtMs > STALE_ALARM_WINDOW_MS;
+        return System.currentTimeMillis() - scheduledAtMs > AZAN_SOUNDING_GRACE_MS;
     }
 
     @Override
@@ -141,7 +157,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 boolean fgsOk = false;
                 if (soundOn) fgsOk = startClipService(context, id, title, body, "dhikr-istighfar".equals(type) ? "istighfar" : "durood");
                 visualChannel = fgsOk ? "prayer-visual"
-                        : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v4" : "dhikr-durood-v4") : "prayer-visual");
+                        : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v5" : "dhikr-durood-v5") : "prayer-visual");
             }
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, visualChannel)
                     // Fix #14: was android.R.drawable.ic_dialog_info (the
