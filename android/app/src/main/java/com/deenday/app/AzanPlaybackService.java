@@ -161,7 +161,7 @@ public class AzanPlaybackService extends Service {
             case "durood": return R.raw.durood;
             case "istighfar": return R.raw.istighfar;
             case "reminder": return R.raw.reminder; // fallback for an unknown pre-azan type (never the azan)
-            default: return R.raw.azan;
+            default: return R.raw.reminder; // Fix #76: unknown clip is never the azan
         }
     }
 

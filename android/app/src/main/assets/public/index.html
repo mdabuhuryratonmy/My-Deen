@@ -61,36 +61,37 @@
     <section class="view active" id="view-home">
       <div class="home-quote" id="home-quote">প্রত্যেক প্রাণীকেই মৃত্যুর স্বাদ গ্রহণ করতে হবে<br><span>— সূরা আলে ইমরান, আয়াত ১৮৫ —</span></div>
 
-      <div class="home-loc-row"><button class="loc-pill" id="pill-loc">📍 —</button></div>
-
-      <!-- Fix #72 (17 Dec 2026): the hyper-realistic glass home the user
-           approved — a large frosted-glass disc with a golden progress
-           ring and a crescent moon riding the ring tip, counting down to
-           the next prayer (renderHomeRing in app.js, on the 1 s tick).
-           It replaces the small countdown text inside the gold pill. -->
-      <div class="home-ring" id="home-ring" aria-hidden="true">
-        <svg class="ring-svg" viewBox="0 0 200 200" focusable="false">
-          <circle class="ring-track" cx="100" cy="100" r="88"></circle>
-          <circle class="ring-prog" id="ring-prog" cx="100" cy="100" r="88"></circle>
+      <!-- Fix #75 (17 Dec 2026): Boss-approved new home design —
+           arc with current prayer + remaining countdown, location /
+           sunrise / sunset pills, prayer card, alarm|calendar row,
+           feature tiles, 5-item bottom nav. All one screen. -->
+      <div class="home-ring arcbox" id="home-ring" aria-hidden="true">
+        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false">
+          <path class="ring-track" d="M 18 118 A 107 107 0 0 1 232 118"></path>
+          <path class="ring-prog" id="ring-prog" d="M 18 118 A 107 107 0 0 1 232 118"></path>
         </svg>
         <span class="ring-crescent" id="ring-crescent"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg></span>
         <div class="ring-center">
-          <small class="ring-next-label" id="ring-next-label"></small>
           <div class="ring-next-name" id="ring-next-name"></div>
+          <small class="ring-next-label" id="ring-next-label"></small>
           <div class="ring-remain" id="ring-remain"></div>
           <small class="ring-next-at" id="ring-next-at"></small>
         </div>
       </div>
 
-      <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
-
-      <div class="allah-plaque" id="allah-plaque">
-        <div class="allah-name arabic">الله</div>
-        <div class="allah-box" data-i18n="allahBox">আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...</div>
+      <div class="pillrow">
+        <button class="loc-pill pill" id="pill-loc">📍 —</button>
+        <span class="pill" id="pill-sunrise">🌅 —</span>
+        <span class="pill" id="pill-sunset">🌇 —</span>
       </div>
 
-      <!-- Fix #72: gold line icons (inline SVG) like the approved design,
-           replacing the emoji; ids, labels and data-i18n unchanged. -->
+      <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
+
+      <div class="optrow">
+        <button class="opt" id="btn-home-alarm"><span data-i18n="menuAlarm">🔔 অ্যালার্ম</span></button>
+        <button class="opt" id="btn-home-calendar"><span data-i18n="menuCalendar">📅 ক্যালেন্ডার</span></button>
+      </div>
+
       <div class="home-feat-bar" id="home-feat-bar">
         <button class="home-feat-btn" id="feat-home-quran"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5C10 4 7.5 3.5 4 3.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 5.5v14"/></svg></span><span data-i18n="featQuran">কোরআন পড়ুন</span></button>
         <button class="home-feat-btn" id="feat-home-duas"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.6 20.5c-2.9-.3-4.6-2.2-4.6-5V10a1.4 1.4 0 0 1 2.8 0V7.2a1.4 1.4 0 0 1 2.8 0v6.3"/><path d="M13.4 20.5c2.9-.3 4.6-2.2 4.6-5V10a1.4 1.4 0 0 0-2.8 0V7.2a1.4 1.4 0 0 0-2.8 0v6.3"/></svg></span><span data-i18n="featDuas">দোয়া শিখুন</span></button>
@@ -497,12 +498,12 @@
     </section>
   </main>
 
-  <nav id="bottom-nav"><!-- Fix #65 (7 Dec 2026): three items only — Home, Namaz, Settings (the user's correction on the Build 36 home UI). Shikkha (Quran) and the rest moved into the আরও menu (header hamburger opens the same menu), so every view stays reachable. Fix #64's five-item nav is superseded. -->
-    <!-- Fix #72: gold line icons (inline SVG) like the approved design,
-         replacing the emoji; data-view hooks and labels unchanged. -->
+  <nav id="bottom-nav"><!-- Fix #75: Boss-approved 5-item nav — Home, Features (নামাজ view), Quran, Duas, More (menu incl. Settings). -->
     <button data-view="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 11L12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span data-i18n="nav_home">হোম</span></button>
-    <button data-view="namaz"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 4.5c.8 2.2 5.5 3.6 5.5 8V21h-11v-8.5c0-4.4 4.7-5.8 5.5-8z"/><path d="M3 21h18M12 4.5V2.8"/><path d="M10 21v-3.6a2 2 0 0 1 4 0V21"/></svg></span><span data-i18n="nav_namaz">নামাজ</span></button>
-    <button data-view="settings"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="3.2"/><circle class="gear-teeth" cx="12" cy="12" r="7"/></svg></span><span data-i18n="nav_settings">সেটিংস</span></button>
+    <button data-view="namaz"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span><span data-i18n="nav_features">ফিচার্স</span></button>
+    <button data-view="quran"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5C10 4 7.5 3.5 4 3.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 5.5v14"/></svg></span><span data-i18n="nav_quran">কুরআন</span></button>
+    <button data-view="duas"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.6 20.5c-2.9-.3-4.6-2.2-4.6-5V10a1.4 1.4 0 0 1 2.8 0V7.2a1.4 1.4 0 0 1 2.8 0v6.3"/><path d="M13.4 20.5c2.9-.3 4.6-2.2 4.6-5V10a1.4 1.4 0 0 0-2.8 0V7.2a1.4 1.4 0 0 0-2.8 0v6.3"/></svg></span><span data-i18n="nav_duas">দোয়া</span></button>
+    <button data-view="more" id="btn-nav-more"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span data-i18n="nav_more">অন্যান্য</span></button>
   </nav>
 
   <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). Fix #65: Shikkha (Quran) lives here now. -->
@@ -517,6 +518,7 @@
       <button data-more-view="alarm" data-i18n="menuAlarm">🔔 অ্যালার্ম</button>
       <button data-more-view="calendar" data-i18n="menuCalendar">📅 ক্যালেন্ডার</button>
       <button data-more-view="notif" data-i18n="menuNotif">📜 নোটিফিকেশন</button>
+      <button data-more-view="settings" data-i18n="nav_settings">⚙️ সেটিংস</button>
     </div>
   </div>
 </div>

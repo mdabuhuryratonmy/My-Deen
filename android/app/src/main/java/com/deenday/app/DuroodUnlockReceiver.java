@@ -53,9 +53,9 @@ import java.util.Locale;
  */
 public class DuroodUnlockReceiver extends BroadcastReceiver {
     public static final int REMINDER_NOTIF_ID = 9001;
-    public static final String CHANNEL_REMINDER = "durood-unlock-reminder";
-    public static final String CHANNEL_ISTIGHFAR = "durood-unlock-istighfar";
-    public static final String CHANNEL_SILENT = "durood-unlock-silent";
+    public static final String CHANNEL_REMINDER = "durood-unlock-reminder-v2";
+    public static final String CHANNEL_ISTIGHFAR = "durood-unlock-istighfar-v2";
+    public static final String CHANNEL_SILENT = "durood-unlock-silent-v2";
     public static final String KEY_DUROOD_ON = "durood_on_unlock";
     public static final String KEY_REMIND_SOUND = "durood_remind_sound";
     public static final String KEY_COUNT_TOTAL = "durood_count_total";
@@ -91,6 +91,12 @@ public class DuroodUnlockReceiver extends BroadcastReceiver {
         // there (see UnlockKeepAliveService.isDuroodOn). In the main
         // process the same call falls back to the pref, which is fresh.
         if (!UnlockKeepAliveService.isDuroodOn(context)) return;
+        // Fix #78 (17 Dec 2026, Boss's order): EVERY unlock plays the
+        // durood — "যতবারই ফোনটা আনলক হবে ততবারই দরুদ শরীফ বাজবে".
+        // The Fix #76 60-second debounce is removed: it made repeated
+        // unlocks silent, which Boss reported on Build 43 the same
+        // night. The reminder notification stays quiet (LOW channels,
+        // Fix #76), so playing every time does not pop anything up.
         // Fix #57: no ensureChannels() here any more — postReminder()
         // creates the channels itself AFTER playback, so the channel
         // setup (binder calls) no longer sits on the playback-start
@@ -128,9 +134,9 @@ public class DuroodUnlockReceiver extends BroadcastReceiver {
             AlarmScheduler.migrateChannelsIfNeeded(ctx);
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) return;
-            createChannel(nm, ctx, CHANNEL_REMINDER, "দরুদের রিমাইন্ডার", NotificationManager.IMPORTANCE_HIGH, R.raw.reminder);
-            createChannel(nm, ctx, CHANNEL_ISTIGHFAR, "দরুদের রিমাইন্ডার (ইস্তিগফার)", NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar);
-            createChannel(nm, ctx, CHANNEL_SILENT, "দরুদের রিমাইন্ডার (নিঃশব্দ)", NotificationManager.IMPORTANCE_DEFAULT, 0);
+            createChannel(nm, ctx, CHANNEL_REMINDER, "দরুদের রিমাইন্ডার", NotificationManager.IMPORTANCE_LOW, 0); // Fix #76 quiet
+            createChannel(nm, ctx, CHANNEL_ISTIGHFAR, "দরুদের রিমাইন্ডার (ইস্তিগফার)", NotificationManager.IMPORTANCE_LOW, 0); // Fix #76 quiet
+            createChannel(nm, ctx, CHANNEL_SILENT, "দরুদের রিমাইন্ডার (নিঃশব্দ)", NotificationManager.IMPORTANCE_LOW, 0); // Fix #76 quiet
         } catch (Exception ignored) {}
     }
 
@@ -186,7 +192,9 @@ public class DuroodUnlockReceiver extends BroadcastReceiver {
                     .addAction(R.drawable.ic_check, "✅ দরুদ শুনুন", playPi)
                     .setAutoCancel(false)
                     .setOngoing(false)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setSilent(true)
+                    .setOnlyAlertOnce(true) // Fix #76: never heads-up
                     .setShowWhen(true);
             try {
                 android.graphics.Bitmap large = BitmapFactory.decodeResource(ctx.getResources(), R.drawable.ic_notification_large);

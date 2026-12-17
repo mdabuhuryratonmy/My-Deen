@@ -94,6 +94,16 @@ import org.json.JSONObject;
  * clip and no TTS (the notification still posts and the alarm still
  * re-arms for tomorrow). Legacy alarms with at=0 keep playing as
  * before.
+ *
+ * Fix #73 (17 Dec 2026): a stale prayer-family delivery posts NO
+ * notification at all. Fix #70 silenced the sound but still posted
+ * the silent visual, so on unlock the user saw a prayer-time
+ * notification together with the durood and ordered it OFF:
+ * unlock plays ONLY the durood; azan/notification only at actual
+ * prayer time. The stale guard now covers every prayer-family type
+ * (preazan*, azan-v2, azan-v2-silent, tahajjud, sehri, iftar,
+ * forbidden, duha/duha-silent); a stale delivery only re-arms for
+ * tomorrow. Dhikr interval reminders are untouched.
  */
 public class AlarmReceiver extends BroadcastReceiver {
     /* Fix #70 (was Fix #65's 10-minute STALE_ALARM_WINDOW_MS): a
@@ -108,7 +118,10 @@ public class AlarmReceiver extends BroadcastReceiver {
         its scheduled time. A missing "at" (legacy alarm, 0) is never
         stale. */
     private static boolean isStaleDelivery(long scheduledAtMs) {
-        if (scheduledAtMs <= 0) return false;
+        // Fix #76: a prayer-family alarm with NO scheduled time is a
+        // legacy/orphan alarm — ColorOS can deliver it at any random
+        // moment, and it must never sound the azan then. Treat as stale.
+        if (scheduledAtMs <= 0) return true;
         return System.currentTimeMillis() - scheduledAtMs > AZAN_SOUNDING_GRACE_MS;
     }
 
@@ -119,14 +132,18 @@ public class AlarmReceiver extends BroadcastReceiver {
             AlarmScheduler.ensureChannels(context);
             int id = intent.getIntExtra("id", 0);
             String type = intent.getStringExtra("type");
-            if (type == null || type.isEmpty()) type = "azan-v2";
+            if (type == null || type.isEmpty()) type = "prayer-visual"; // Fix #76: unknown alarm never defaults to azan
             // Fix #24: stale stored alarms from the old build carry
             // type "azan" — post them on the new channel too.
             if (type.equals("azan")) type = "azan-v2";
             // Fix #65: a pre-azan / azan alarm delivered LATE must not
             // speak (see the class note) — the scheduled fire time rides
             // in the intent ("at").
-            boolean stale = (type.startsWith("preazan") || "azan-v2".equals(type))
+            // Fix #73: every prayer-family type, not only preazan/azan.
+            boolean stale = (type.startsWith("preazan") || type.startsWith("azan-v2")
+                    || "tahajjud".equals(type) || "sehri".equals(type)
+                    || "iftar".equals(type) || "forbidden".equals(type)
+                    || type.startsWith("duha"))
                     && isStaleDelivery(intent.getLongExtra("at", 0));
             String title = intent.getStringExtra("title");
             String body = intent.getStringExtra("body");
@@ -176,7 +193,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             Bitmap largeIcon = BitmapFactory.decodeResource(
                     context.getResources(), R.drawable.ic_notification_large);
             if (largeIcon != null) builder.setLargeIcon(largeIcon);
-            NotificationManagerCompat.from(context).notify(id, builder.build());
+            // Fix #73: a stale delivery posts NO notification at all
+            // (unlock = durood only); it only re-arms below.
+            if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());
             // Build #19, Fix #5: speak the azan announcement aloud. The
             // notification above already posted; speaking runs on its
             // own thread with goAsync so the broadcast stays alive

@@ -62,19 +62,29 @@ public final class DuroodPlayer {
         by one — the "last play" timestamp stays honest, which is
         what the diagnostic relies on.) */
     public static boolean playOnce(Context context) {
-        // Fix #65: the Fix #63 lock had two holes, and the user heard the
-        // durood many times at once on one unlock — see acquirePlayLock.
+        // Fix #78 (17 Dec 2026, Boss's order): EVERY unlock plays the
+        // durood — "যতবারই ফোনটা আনলক হবে ততবারই দরুদ শরীফ বাজবে".
+        // The Fix #65 6-second dedup window swallowed quick lock→unlock
+        // cycles (testing unlock after unlock, each inside 6 s of the
+        // last play start, stayed silent), and a second unlock during
+        // the 3.72 s clip hit the busy lock and was dropped. Now the
+        // dedup only catches the SAME unlock delivered twice (manifest
+        // + dynamic receiver fire within 1500 ms of the play start),
+        // judged by when this call ARRIVED; a genuinely new unlock
+        // arriving during playback waits for the lock and then plays.
+        final long callMs = System.currentTimeMillis();
+        if (isSameUnlock(context, callMs)) return false;
         int lockResult = acquirePlayLock(context);
+        long waitDeadline = callMs + 6000L;
+        while ((lockResult == LOCK_BUSY || lockResult == LOCK_OVERLAP)
+                && System.currentTimeMillis() < waitDeadline) {
+            try { Thread.sleep(250L); } catch (InterruptedException ignored) {}
+            lockResult = acquirePlayLock(context);
+        }
         if (lockResult == LOCK_BUSY || lockResult == LOCK_OVERLAP) return false;
-        // Fix #65: one unlock = one durood. The manifest receiver and the
-        // keep-alive service's dynamic receiver can fire seconds apart
-        // for the SAME unlock; the file lock only excludes SIMULTANEOUS
-        // plays, so a second delivery arriving after the first clip
-        // finished would play again. A play started within the last 6 s
-        // (the clip is 3.72 s) is the same unlock — skip it. Separate
-        // unlocks minutes apart are unaffected, and so is the ✅ replay
-        // (it is a tap, minutes after the unlock, not within 6 s of one).
-        if (recentlyPlayed(context)) {
+        // Re-check after waiting: the play we queued behind may have
+        // been this same unlock's first delivery.
+        if (isSameUnlock(context, callMs)) {
             if (lockResult == LOCK_ACQUIRED) releasePlayLock();
             return false;
         }
@@ -101,15 +111,19 @@ public final class DuroodPlayer {
         return !errored[0];
     }
 
-    /* Fix #65: one unlock = one durood — the timestamp of the last play
-       start (SharedPreferences, visible across processes). */
+    /* Fix #65/#78: one unlock = one durood, every unlock plays — the
+       timestamp of the last play start (SharedPreferences, visible
+       across processes). A call that ARRIVED within 1500 ms after that
+       start is the same unlock's second delivery; a call arriving
+       later is a new unlock and must play, even seconds later. */
     private static final String KEY_LAST_PLAY_MS = "durood_last_play_ms";
-    private static final long DEDUP_WINDOW_MS = 6000L;
+    private static final long SAME_UNLOCK_WINDOW_MS = 1500L;
 
-    private static boolean recentlyPlayed(Context context) {
+    private static boolean isSameUnlock(Context context, long callMs) {
         try {
             long last = context.getSharedPreferences("mydeen", Context.MODE_PRIVATE).getLong(KEY_LAST_PLAY_MS, 0);
-            return last > 0 && System.currentTimeMillis() - last < DEDUP_WINDOW_MS;
+            long gap = callMs - last;
+            return last > 0 && gap >= 0 && gap < SAME_UNLOCK_WINDOW_MS;
         } catch (Exception e) { return false; }
     }
 

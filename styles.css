@@ -625,3 +625,99 @@ nav button .ic{display:block; line-height:0; margin-bottom:3px}
 nav button.on{color:var(--gold-l); font-weight:800}
 nav button.on .ic svg{filter:drop-shadow(0 0 7px rgba(240,203,96,.9))}
 nav button .ic svg .gear-teeth{stroke-width:3.4; stroke-dasharray:3.1 2.4}
+
+/* ============ Fix #74 (17 Dec 2026) — home fits ONE screen ============
+   Boss order: every home element (title, dates, verse, location,
+   countdown ring, 6 prayer rows, Allah plaque, 4 feature tiles, nav)
+   inside a single page, NO scrolling, no overlap. body.home-bg is set
+   only while Home is active (showView), so all rules are scoped to it.
+   The sticky transparent header caused the date/verse overlap when
+   scrolled — on Home the header is static and the whole app is a
+   100dvh flex column; the ring shrinks with viewport height. */
+body.home-bg{overflow:hidden}
+body.home-bg #app{height:100dvh; min-height:0; padding-bottom:76px}
+body.home-bg header{position:static; padding:6px 14px 2px}
+body.home-bg header .brand h1{font-size:24px}
+body.home-bg header .brand small{font-size:11px}
+body.home-bg header .icon-btn{width:34px; height:34px}
+body.home-bg header .dates{font-size:11.5px; line-height:1.35; margin-top:2px}
+body.home-bg header .greet{font-size:12px; margin-top:2px}
+body.home-bg main{flex:1; min-height:0; padding:2px 12px 0; display:flex}
+body.home-bg #view-home.active{display:flex; flex-direction:column; flex:1; min-height:0; width:100%}
+body.home-bg .home-quote{font-size:13.5px; line-height:1.35; margin:2px 4px 0}
+body.home-bg .home-quote span{font-size:11px; margin-top:0}
+body.home-bg .home-loc-row{margin:5px 0 2px}
+body.home-bg .loc-pill{padding:4px 16px; font-size:13px}
+body.home-bg .home-ring{width:min(50vw,21dvh,196px); margin:4px auto 6px; flex:0 1 auto; min-height:0}
+body.home-bg .ring-next-label{font-size:11.5px}
+body.home-bg .ring-next-name{font-size:clamp(22px,6.4vw,30px)}
+body.home-bg .ring-remain{font-size:clamp(18px,5.6vw,25px)}
+body.home-bg .ring-next-at{font-size:11.5px}
+body.home-bg #view-home #prayer-list{gap:5px; margin-bottom:6px}
+body.home-bg #view-home #prayer-list .prayer-row{padding:7px 14px; border-radius:13px}
+body.home-bg #view-home #prayer-list .p-name{font-size:15px}
+body.home-bg #view-home #prayer-list .p-range{font-size:14.5px}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small{font-size:12.5px}
+body.home-bg .allah-plaque{margin:0 0 6px}
+body.home-bg .allah-name{font-size:24px; line-height:1.15}
+body.home-bg .allah-box{margin-top:2px; padding:5px 10px; font-size:12.5px; line-height:1.4; border-radius:13px}
+body.home-bg .home-feat-bar{padding:7px 4px; margin-bottom:4px; border-radius:16px}
+body.home-bg .home-feat-btn{gap:3px; font-size:11px}
+body.home-bg .home-feat-btn .fic svg{width:20px; height:20px}
+
+/* ============ Fix #75 (17 Dec 2026) — Boss-approved new home design ============
+   Arc + current prayer/countdown, location/sunrise/sunset pills, prayer
+   card (icon+name+range+circle, current green), alarm|calendar row,
+   feature tiles, 5-item nav. One screen, no scroll, no overlap.
+   Background scene images unchanged (waqt/Friday/Tahajjud rules intact). */
+body.home-bg header .dates{font-size:11px; line-height:1.4; white-space:normal}
+body.home-bg .home-quote{font-size:12.5px; line-height:1.35; margin:3px 6px 0; color:var(--gold-l); font-weight:600; text-align:center; text-shadow:0 1px 4px rgba(0,0,0,.8)}
+body.home-bg .home-quote span{display:block; font-size:10.5px; color:#fff; font-weight:400}
+body.home-bg .arcbox{position:relative; width:min(68vw,250px); height:min(15.5dvh,118px); margin:2px auto 0; flex:0 1 auto;
+  background:none; border:none; box-shadow:none; border-radius:0;
+  -webkit-backdrop-filter:none; backdrop-filter:none}
+body.home-bg .arcbox .ring-svg{position:absolute; inset:0; width:100%; height:100%}
+body.home-bg .arcbox .ring-track{fill:none; stroke:rgba(240,203,96,.25); stroke-width:7; stroke-linecap:round}
+body.home-bg .arcbox .ring-prog{fill:none; stroke:var(--gold-l); stroke-width:7; stroke-linecap:round; transform:none;
+  filter:drop-shadow(0 0 7px rgba(240,203,96,.85))}
+body.home-bg .arcbox .ring-crescent{position:absolute; inset:auto; width:26px; height:26px; pointer-events:none}
+body.home-bg .arcbox .ring-crescent svg{position:static; width:100%; height:100%; transform:none; fill:var(--gold-l);
+  filter:drop-shadow(0 0 8px rgba(240,203,96,.95))}
+body.home-bg .arcbox .ring-center{position:absolute; left:0; right:0; bottom:0; top:auto; padding:0; display:block; text-align:center}
+body.home-bg .arcbox .ring-next-name{font-size:clamp(23px,7vw,28px); font-weight:700; line-height:1.1}
+body.home-bg .arcbox .ring-next-label{display:block; font-size:12px}
+body.home-bg .arcbox .ring-remain{font-size:clamp(19px,6vw,22px); line-height:1.15}
+body.home-bg .arcbox .ring-next-at{display:block; font-size:11px; opacity:.92}
+body.home-bg .pillrow{display:flex; gap:7px; margin:7px 0}
+body.home-bg .pillrow .pill{flex:1; display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(6,24,18,.55); border:1px solid rgba(240,203,96,.55); border-radius:999px;
+  padding:5px 4px; font-size:11.5px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden;
+  text-shadow:0 1px 3px rgba(0,0,0,.65)}
+body.home-bg #view-home #prayer-list{display:flex; flex-direction:column; gap:0; margin:0;
+  background:rgba(5,20,15,.62); border:1px solid rgba(240,203,96,.5); border-radius:18px; padding:5px 7px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3)}
+body.home-bg #view-home #prayer-list .prayer-row{display:flex; align-items:center; gap:9px; width:100%;
+  padding:6.5px 8px; border:none; border-radius:12px; background:none; box-shadow:none;
+  -webkit-backdrop-filter:none; backdrop-filter:none}
+body.home-bg #view-home #prayer-list .prayer-row + .prayer-row{border-top:1px solid rgba(240,203,96,.14)}
+body.home-bg #view-home #prayer-list .p-ic{display:flex; width:29px; height:29px; border-radius:50%; flex:0 0 auto;
+  align-items:center; justify-content:center; font-size:14px;
+  background:rgba(240,203,96,.14); border:1px solid rgba(240,203,96,.4)}
+body.home-bg #view-home #prayer-list .p-name{flex:1; font-size:15px; font-weight:600}
+body.home-bg #view-home #prayer-list .p-range{font-size:12.5px; white-space:nowrap; font-variant-numeric:tabular-nums}
+body.home-bg #view-home #prayer-list .done-circle{width:21px; height:21px; flex:0 0 auto; border-radius:50%;
+  border:2px solid rgba(240,203,96,.8); background:none; color:#fff; font-size:12px; line-height:1; padding:0}
+body.home-bg #view-home #prayer-list .prayer-row.done .done-circle{background:#0d7a5c; border-color:#0d7a5c}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:linear-gradient(135deg,#0d7a5c,#065f46);
+  box-shadow:0 0 18px rgba(13,122,92,.65)}
+body.home-bg #view-home #prayer-list .prayer-row.current .p-name,
+body.home-bg #view-home #prayer-list .prayer-row.current .p-range{color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.home-bg #view-home #prayer-list .prayer-row.current .done-circle{border-color:#fff; background:var(--gold-l); color:#2a1f00}
+body.home-bg #view-home #prayer-list .prayer-row.next{background:rgba(212,175,55,.16)}
+body.home-bg .optrow{display:flex; gap:8px; margin-top:7px}
+body.home-bg .optrow .opt{flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+  background:rgba(6,24,18,.55); border:1px solid rgba(240,203,96,.55); border-radius:14px;
+  padding:7px; font-size:13.5px; font-weight:600; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.65)}
+body.home-bg .home-feat-bar{margin-top:7px; padding:7px 4px}
+body.home-bg nav button{font-size:10.5px}
+body.home-bg nav button .ic svg{width:21px; height:21px}

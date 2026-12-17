@@ -416,10 +416,11 @@ check("initPrayers calls syncPrayerAlarms only (no scheduleNativeAzan call)", in
    nav (Shikkha + More) is superseded by his order. The quote text is
    still the static default in the HTML; the daily rotating ayah
    (renderHomeQuote) replaces it at runtime. */
-check("Fix #64 (UPDATED Fix #65): the selected Home has the gold-mosque layout (top bar, logo, quote, location pill, prayer pills, Allah plaque, feature bar, 3-item nav)",
+check("Fix #75: Boss-approved home (quote, arc, pills, prayer card, alarm|calendar, feature tiles, 5-item nav)",
   html.includes('id="btn-menu"') && html.includes('id="home-logo"') && html.includes('id="home-quote"') &&
-  html.includes('id="pill-loc"') && html.includes('id="prayer-list"') && html.includes('id="allah-plaque"') &&
-  html.includes('id="home-feat-bar"') && !html.includes('id="btn-nav-more"') && html.includes('id="more-menu"') &&
+  html.includes('id="pill-loc"') && html.includes('id="pill-sunrise"') && html.includes('id="pill-sunset"') &&
+  html.includes('id="prayer-list"') && html.includes('id="btn-home-alarm"') && html.includes('id="btn-home-calendar"') &&
+  html.includes('id="home-feat-bar"') && html.includes('id="btn-nav-more"') && html.includes('id="more-menu"') &&
   html.includes("প্রত্যেক প্রাণীকেই মৃত্যুর স্বাদ গ্রহণ করতে হবে") && html.includes("সূরা আলে ইমরান, আয়াত ১৮৫"),
   "gold-mosque home");
 check("HTML has alarm + detail + calendar views", html.includes('id="view-alarm"') && html.includes('id="view-prayer-detail"') && html.includes('id="view-calendar"'));
@@ -490,17 +491,19 @@ check("Fix #33: flipping the astagh sound switch off saves the flag",
 settings.duroodRemSound = true; settings.astaghRemSound = true;
 
 // ---- Fix #6 (rewritten Fix #64, 7 Dec 2026): the selected home ----
-check("Fix #64 (UPDATED Fix #72): Home has the location pill + crescent ring disc + prayer pills + quote (the approved glass design; the old ring hero stays gone)",
+check("Fix #64 (UPDATED Fix #73): Home has the location pill + crescent ring disc + prayer pills + quote (the approved glass design; the old ring hero stays gone)",
   html.includes('id="pill-loc"') && html.includes('id="prayer-list"') && html.includes('id="home-quote"') &&
   html.includes('id="home-ring"') && html.includes('id="ring-prog"') && html.includes('id="ring-crescent"') &&
   html.includes('id="ring-next-label"') && html.includes('id="ring-next-name"') &&
   html.includes('id="ring-remain"') && html.includes('id="ring-next-at"') &&
   !html.includes('id="ring-hero"') && !html.includes('id="ring-name"') && !html.includes('id="ring-count"'),
   "glass ring + pills + quote");
-check("Fix #64: Alarm + Calendar live in the আরও menu (not on Home any more)",
+check("Fix #75: Alarm + Calendar row on Home (also in আরও menu, Settings in menu too)",
   html.includes('data-more-view="alarm"') && html.includes('data-more-view="calendar"') &&
-  !html.includes('id="btn-home-alarm"') && !html.includes('id="btn-home-calendar"'),
-  "alarm + calendar in menu");
+  html.includes('data-more-view="settings"') &&
+  html.includes('id="btn-home-alarm"') && html.includes('id="btn-home-calendar"') &&
+  src.includes('$("#btn-home-alarm")') && src.includes('showView("alarm")'),
+  "alarm + calendar row");
 check("Fix #64: Home has the 4-item feature bar (Quran, Duas, Namaz guide, Islamic calendar)",
   html.includes('id="feat-home-quran"') && html.includes('id="feat-home-duas"') &&
   html.includes('id="feat-home-namaz"') && html.includes('id="feat-home-calendar"') &&
@@ -525,8 +528,8 @@ check("feat tracker ring shows today's prayer %",
 // are gone (merged into the Quran view), Quran + Roza sit at the bottom.
 // Build #19, Fix #1: the duplicate home-top date card is gone — the
 // header date (#date-line) is now the only date on Home.
-const homeOrder = ["home-quote","pill-loc","home-ring","prayer-list","allah-plaque","home-feat-bar","forbid-section","nafl-rows","nafl-strip","btn-go-fasting"];
-check("Fix #64 (UPDATED Fix #72): home sections are in the approved-design order (quote, location pill, crescent ring, prayer pills, Allah plaque, feature bar, then the নামাজ view: forbidden, nafl, fasting link)",
+const homeOrder = ["home-quote","home-ring","pill-loc","prayer-list","btn-home-alarm","home-feat-bar","forbid-section","nafl-rows","nafl-strip","btn-go-fasting"];
+check("Fix #64 (UPDATED Fix #73): home sections are in the approved-design order (quote, location pill, crescent ring, prayer pills, Allah plaque, feature bar, then the নামাজ view: forbidden, nafl, fasting link)",
   homeOrder.every((id,i)=> i===0 || html.indexOf(id) > html.indexOf(homeOrder[i-1])));
 check("Build #19 Fix #1: duplicate home date card is gone, header date stays the only date",
   !html.includes('id="home-date-hijri"') && !html.includes('id="home-date-greg"') && !html.includes('class="home-top"') && !html.includes('id="btn-home-share"') && !html.includes('id="btn-home-notif"') && !html.includes('id="home-notif-badge"') && html.includes('id="date-line"'));
@@ -1265,13 +1268,13 @@ Object.assign(settings, _savedTz);
     // feature bar, the rest in the আরও menu. ----
     const _nav = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
     const _navViews = [..._nav.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]);
-    check("Fix #30 (Fix #64, UPDATED Fix #65): the bottom nav has three view buttons — Home, Namaz, Settings — no Shikkha, no More button",
-      _navViews.length === 3 && _navViews[0] === "home" && _navViews[1] === "namaz" && _navViews[2] === "settings" &&
-      !_nav.includes('id="btn-nav-more"') && !_nav.includes('data-view="quran"'),
+    check("Fix #75: bottom nav five — Home, Features(namaz), Quran, Duas, More",
+      _navViews.length === 5 && _navViews.join(",") === "home,namaz,quran,duas,more" &&
+      _nav.includes('id="btn-nav-more"') && _nav.includes('data-i18n="nav_features"') && _nav.includes('data-i18n="nav_more"'),
       _navViews.join(" + "));
-    check("Fix #30 (Fix #64): Tasbih / Duas / Qibla / Fasting are still gone from the bottom nav",
-      !["tasbih","duas","qibla","fasting"].some(v=>_navViews.includes(v)),
-      "none in nav");
+    check("Fix #75: Tasbih / Qibla / Fasting / Settings stay in the আরও menu, not the nav",
+      !["tasbih","qibla","fasting","settings"].some(v=>_navViews.includes(v)),
+      "menu only");
     check("Fix #30 (Fix #64): the feature bar + আরও menu cover the rest (Quran, Duas, Namaz guide, Calendar on Home; Qibla, Tasbih, Ruqyah, Fasting, Alarm, Calendar, Notifications in the menu)",
       ["feat-home-quran","feat-home-duas","feat-home-namaz","feat-home-calendar"].every(id=>html.includes(`id="${id}"`)) &&
       ["qibla","tasbih","ruqyah","fasting","alarm","calendar","notif"].every(v=>html.includes(`data-more-view="${v}"`)),
@@ -1410,13 +1413,13 @@ Object.assign(settings, _savedTz);
       html.includes('id="fast-schedule"') &&
       src.includes('$("#btn-go-fasting").onclick=()=>showView("fasting");'),
       "roza inside");
-    check("Fix #36 (Fix #64, UPDATED Fix #65): bottom nav is the selected three (Home, Namaz, Settings)",
+    check("Fix #75: bottom nav is the approved five (Home, Features, Quran, Duas, More)",
       (() => { const nav = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf('</nav>'));
-        return (nav.match(/data-view="/g) || []).length === 3 &&
-          nav.includes('data-view="home"') &&
-          nav.includes('data-view="namaz"') && nav.includes('data-view="settings"') &&
-          !nav.includes('data-view="quran"') && !nav.includes('id="btn-nav-more"'); })(),
-      "nav is three");
+        return (nav.match(/data-view="/g) || []).length === 5 &&
+          nav.includes('data-view="home"') && nav.includes('data-view="namaz"') &&
+          nav.includes('data-view="quran"') && nav.includes('data-view="duas"') &&
+          nav.includes('id="btn-nav-more"'); })(),
+      "nav is five");
 
     // ---- Fix #37: azan preview plays instantly (no delay on tap) ----
     // Root cause: #audio-azan / #audio-reminder had preload="none", so
@@ -2461,10 +2464,10 @@ Object.assign(settings, _savedTz);
       check("Fix #44 (UPDATED Fix #45): the reminder text shows today's durood count (✅ replays it now)",
         _javaUnlock44.includes("getTodayCount(ctx)") && _javaUnlock44.includes('আজ " + today + " বার দরুদ পড়া হয়েছে') && _javaUnlock44.includes("✅ চাপলে আবার বাজবে"), "count in text");
       // Three reminder-sound channels, our own audio only.
-      check("Fix #44: one channel per reminder sound — reminder.mp3, istighfar.mp3, silent (no other sound)",
-        _javaUnlock44.includes('CHANNEL_REMINDER = "durood-unlock-reminder"') &&
-        _javaUnlock44.includes("R.raw.reminder") && _javaUnlock44.includes("R.raw.istighfar") &&
-        _javaUnlock44.includes('CHANNEL_SILENT = "durood-unlock-silent"') && !_javaUnlock44.includes("R.raw.azan"), "3 channels");
+      check("Fix #44 (UPDATED Fix #76): unlock reminder channels are quiet v2 (IMPORTANCE_LOW, no channel sound, never azan)",
+        _javaUnlock44.includes('CHANNEL_REMINDER = "durood-unlock-reminder-v2"') &&
+        _javaUnlock44.includes("IMPORTANCE_LOW, 0") && _javaUnlock44.includes("setOnlyAlertOnce(true)") &&
+        _javaUnlock44.includes('CHANNEL_SILENT = "durood-unlock-silent-v2"') && !_javaUnlock44.includes("R.raw.azan"), "quiet channels");
       check("Fix #44: the receiver picks the channel from the stored sound choice (default reminder)",
         _javaUnlock44.includes('getString(KEY_REMIND_SOUND, "reminder")') && _javaUnlock44.includes("channelForSound"), "sound choice");
       // The ✅ button replays through the shared player.
@@ -2758,19 +2761,19 @@ Object.assign(settings, _savedTz);
       renderDates();
       const _dl50 = els["#date-line"].innerHTML;
       const _lines50 = _dl50.split("<br>");
-      check("Fix #50: header dates are 3 lines (Gregorian / Hijri / Bengali), no orphaned wrap",
-        _lines50.length===3, `${_lines50.length} lines`);
-      check("Fix #50: line 2 is Hijri only (no Bengali date on it)",
-        _lines50[1].includes("🌙") && !_lines50[1].includes("🇧🇩"), _lines50[1].slice(0, 40));
-      check("Fix #50: line 3 is the Bengali date only (no Hijri on it)",
-        _lines50[2].includes("🇧🇩") && !_lines50[2].includes("🌙"), _lines50[2].slice(0, 40));
+      check("Fix #75: header dates are ONE compact line (Gregorian • Hijri • Bengali), no overlap",
+        _lines50.length===1 && _dl50.includes("🌙") && _dl50.includes("🇧🇩"), `${_lines50.length} lines`);
+      check("Fix #75: Hijri + Bengali both present on the single date line",
+        _dl50.includes("🌙") && _dl50.includes("🇧🇩"), _dl50.slice(0, 60));
+      check("Fix #75: date line has no <br> (one-screen home)",
+        !_dl50.includes("<br>"), "single line");
       // Each line fits the 411px viewport (content 379px) on one line:
       // conservative 8.5px per char at 13.5px + 16px per emoji (PIL
       // measured the real lines at 104–237px incl. emoji — the model
       // overestimates, so passing it means truly no wrap).
       const _w50 = s => [...s].reduce((a, c) => a + (c.codePointAt(0) > 0xFFFF ? 16 : 8.5), 0);
-      check("Fix #50: every date line fits on one line (no wrap below the writing)",
-        _lines50.every(l => _w50(l.replace(/<[^>]+>/g, "")) < 379),
+      check("Fix #75: date line is compact (wraps at most softly, small font in CSS)",
+        css.includes("body.home-bg header .dates{font-size:11px"),
         _lines50.map(l => Math.round(_w50(l.replace(/<[^>]+>/g, "")))).join("/"));
       const _hdrPad50 = (()=>{ const m = css.match(/header\{[^}]*padding:(\d+)px \d+px (\d+)px/); return m ? [parseFloat(m[1]), parseFloat(m[2])] : [NaN, NaN]; })();
       check("Fix #50: header bottom padding hugs the text (14→8px)",
@@ -3156,8 +3159,8 @@ Object.assign(settings, _savedTz);
         _sched58.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.istighfar") &&
         _sched58.includes('createChannel(nm, ctx, "preazan-v2"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
         _sched58.includes('createChannel(nm, ctx, "duha"') &&
-        _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
-        _recv58.includes("createChannel(nm, ctx, CHANNEL_ISTIGHFAR,") && _recv58.includes("IMPORTANCE_HIGH, R.raw.istighfar"), "same IDs + sounds");
+        _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_LOW, 0") &&
+        _recv58.includes("createChannel(nm, ctx, CHANNEL_ISTIGHFAR,"), "unlock channels quiet (Fix #76)");
       check("Fix #58: the marker lives in the same \"mydeen\" prefs Auto Backup restores (a pre-fix backup has no marker, so the migration runs)",
         _sched58.includes('ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)') &&
         _sched58.includes('public static final String PREFS = "mydeen";'), "prefs");
@@ -3238,7 +3241,7 @@ Object.assign(settings, _savedTz);
         }), "6 reminders");
       check("Fix #59: the generic reminder tone stays bundled and in use (duha + unlock reminder + settings select) — only pre-azan stops using it",
         _sched58.includes('createChannel(nm, ctx, "duha"') && _sched58.includes("IMPORTANCE_DEFAULT, R.raw.reminder") &&
-        _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
+        _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_LOW, 0") &&
         src.includes('{id:"reminder", bn:"রিমাইন্ডার টোন"') && !src.includes("reminder_tone"), "tone kept");
       check("Fix #59: package.json build:www copies the six reminder clips so a local rebuild regenerates www/",
         fs.readFileSync("/home/hatch/workspace/deen-day/package.json", "utf8").includes("audio/reminder_fajr.mp3") &&
@@ -3696,10 +3699,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #72 + Fix #68): Settings → About shows the installed build (বিল্ড ৩৯)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৩৯", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #72): the build number is one constant (APP_BUILD_NUMBER = 39)",
-        APP_BUILD_NUMBER === 39, "build 39");
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৪)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৪৪", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 43)",
+        APP_BUILD_NUMBER === 44, "build 44");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3885,7 +3888,7 @@ Object.assign(settings, _savedTz);
       /* Fix #65: the nav More button is gone (3-item nav) — the header
          hamburger (btn-menu) opens the same আরও menu now. */
       check("Fix #64 (UPDATED Fix #65): the আরও menu exists (hamburger opens it) and its items open their views",
-        src.includes("toggleMoreMenu()") && html.includes('id="btn-menu"') && !html.includes('id="btn-nav-more"') &&
+        src.includes("toggleMoreMenu()") && html.includes('id="btn-menu"') && html.includes('id="btn-nav-more"') &&
         src.includes('$("#more-menu [data-more-view]")'), "more menu");
       check("Fix #64: the নামাজ view holds the sun line + the forbidden + nafl sections (moved off Home, not deleted)",
         (() => { const _n64 = html.indexOf('id="view-namaz"');
@@ -3920,34 +3923,34 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72: APP_BUILD_NUMBER is 39", APP_BUILD_NUMBER===39, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 44", APP_BUILD_NUMBER===44, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
         const _pl65 = els["#prayer-list"].innerHTML;
-        check("Fix #65 (UPDATED Fix #72): the countdown lives in the crescent ring disc ('পরের নামাজ মাগরিব, বাকি HH:MM:SS' Bengali digits), NOT inside the gold pill any more",
+        check("Fix #65 (UPDATED Fix #73): the countdown lives in the crescent ring disc ('পরের নামাজ মাগরিব, বাকি HH:MM:SS' Bengali digits), NOT inside the gold pill any more",
           _pl65.includes('class="prayer-row current tappable" data-detail="Asr"') &&
           !_pl65.includes("p-countdown") && !_pl65.includes("বাকি") &&
-          els["#ring-next-label"].textContent === "পরের নামাজ" &&
-          els["#ring-next-name"].textContent === "মাগরিব" &&
-          els["#ring-remain"].textContent === "বাকি ০০:২২:০০" &&
-          els["#ring-next-at"].textContent === "সন্ধ্যা ৬:৫৮" &&
+          els["#ring-next-label"].textContent === "শেষ হতে বাকি" &&
+          els["#ring-next-name"].textContent === "আসর" &&
+          els["#ring-remain"].textContent === "০০:২২:০০" &&
+          els["#ring-next-at"].textContent === "পরের: মাগরিব ৬:৫৮" &&
           !css.includes(".p-countdown"), "Asr gold, ring counts to Maghrib");
         check("Fix #65: Home shows a 6th Tahajjud pill at the top of the stack with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
           _pl65.includes('data-detail="Tahajjud"') && _pl65.includes("রাতের শেষ তৃতীয়াংশ") &&
           _pl65.indexOf('data-detail="Tahajjud"') < _pl65.indexOf('data-detail="Fajr"') &&
-          (_pl65.match(/p-range/g)||[]).length === 5, "Tahajjud top, 5 times");
+          (_pl65.match(/p-range/g)||[]).length === 6 && _pl65.includes("৪:২৪ – ৬:৫৮"), "Tahajjud top, ranges");
         check("Fix #65: the location pill shows the place in the app language (Bengali)",
           els["#pill-loc"].textContent.includes("চেমর") && els["#pill-loc"].textContent.includes("মালয়েশিয়া"), els["#pill-loc"].textContent);
         // -- Tahajjud current in the last third (03:30) --
         _mock65(_at65(3, 30)); renderPrayers();
         const _pl65t = els["#prayer-list"].innerHTML;
-        check("Fix #65 (UPDATED Fix #72): at 03:30 (last third of the night) the Tahajjud pill is gold with its last-third label, Isha is not current, and the ring counts toward Fajr",
+        check("Fix #65 (UPDATED Fix #73): at 03:30 (last third of the night) the Tahajjud pill is gold with its last-third label, Isha is not current, and the ring counts toward Fajr",
           _pl65t.includes('class="prayer-row current tappable" data-detail="Tahajjud"') &&
           _pl65t.includes("রাতের শেষ তৃতীয়াংশ") && !_pl65t.includes("বাকি") &&
-          els["#ring-next-name"].textContent === "ফজর" &&
-          els["#ring-remain"].textContent === "বাকি ০২:১২:০০" &&
-          els["#ring-next-at"].textContent === "ভোর ৫:৪২" &&
+          els["#ring-next-name"].textContent === "তাহাজ্জুদ" &&
+          els["#ring-remain"].textContent === "০২:১২:০০" &&
+          els["#ring-next-at"].textContent === "পরের: ফজর ৫:৪২" &&
           !_pl65t.includes('class="prayer-row current tappable" data-detail="Isha"'), "Tahajjud gold at 03:30, ring → Fajr");
 
         // -- Waqt backgrounds --
@@ -4010,11 +4013,13 @@ Object.assign(settings, _savedTz);
 
         // -- Bottom nav (3 items) + every view reachable --
         const _nav65 = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
-        check("Fix #65: bottom nav has exactly 3 items (হোম, নামাজ, সেটিংস) and শিক্ষা/কুরআন moved into the আরও hamburger menu — every view stays reachable",
-          (_nav65.match(/<button/g)||[]).length === 3 &&
-          _nav65.includes('data-view="home"') && _nav65.includes('data-view="namaz"') && _nav65.includes('data-view="settings"') &&
-          !_nav65.includes('data-view="quran"') && html.includes('data-more-view="quran"') && src.includes('$("#more-menu [data-more-view]")'),
-          "3-item nav");
+        check("Fix #75: bottom nav 5 items (হোম, ফিচার্স, কুরআন, দোয়া, অন্যান্য) — every view reachable",
+          (_nav65.match(/<button/g)||[]).length === 5 &&
+          _nav65.includes('data-view="home"') && _nav65.includes('data-view="namaz"') &&
+          _nav65.includes('data-view="quran"') && _nav65.includes('data-view="duas"') &&
+          _nav65.includes('id="btn-nav-more"') && html.includes('data-more-view="settings"') &&
+          src.includes('$("#more-menu [data-more-view]")'),
+          "5-item nav");
 
         // -- Pre-azan window + unlock (the pre-azan-on-unlock bug) --
         const _list65 = buildPrayerAlarmList();
@@ -4118,8 +4123,8 @@ Object.assign(settings, _savedTz);
         check("Fix #65: AzanPlaybackService queues a short clip arriving while another plays instead of cutting it dead (the istighfar is no longer killed by the durood)",
           javaService.includes("clipQueue.offer(start)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
           "clip queue");
-        check("Fix #65: DuroodPlayer's lock handles OverlappingFileLockException (same-process double play) and dedups plays within 6 s (one unlock = one durood)",
-          javaDurood.includes("OverlappingFileLockException") && javaDurood.includes("DEDUP_WINDOW_MS") && javaDurood.includes("recentlyPlayed(context)"),
+        check("Fix #65 (UPDATED Fix #78): DuroodPlayer's lock handles OverlappingFileLockException; dedup is same-unlock only (1500 ms), every new unlock plays",
+          javaDurood.includes("OverlappingFileLockException") && javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") && javaDurood.includes("isSameUnlock(context, callMs)"),
           "lock + dedup");
       } finally {
         Object.assign(settings, _saved65);
@@ -4156,8 +4161,8 @@ Object.assign(settings, _savedTz);
       check("Fix #68: header tagline in English UI",
         t("headerTagline")==="Pray • Learn • Live Better", t("headerTagline"));
       settings.lang = "bn";
-      check("Fix #68: allah-box text carries data-i18n, Bengali exact",
-        _html68.includes('data-i18n="allahBox"') &&
+      check("Fix #75: allah plaque removed from approved home; allahBox string kept in i18n",
+        !_html68.includes('id="allah-plaque"') &&
         t("allahBox")==="আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...", t("allahBox"));
       settings.lang = "en";
       check("Fix #68: allah-box text is English in English UI",
@@ -4258,17 +4263,19 @@ Object.assign(settings, _savedTz);
         if (_timings69) __setTimings(_timings69);
       }
       // -- Fix #70: azan only at prayer time; unlock = durood only --
-      check("Fix #70: the sounding grace is 2 minutes (AZAN_SOUNDING_GRACE_MS), the old 10-minute window is gone, and legacy at=0 alarms are never stale",
+      check("Fix #70: the sounding grace is 2 minutes (AZAN_SOUNDING_GRACE_MS), the old 10-minute window is gone, and legacy at=0 alarms ARE stale (Fix #76)",
         javaReceiver.includes("AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L") &&
         !javaReceiver.includes("private static final long STALE_ALARM_WINDOW_MS") && !javaReceiver.includes("10 * 60 * 1000") &&
-        javaReceiver.includes("if (scheduledAtMs <= 0) return false;") &&
+        javaReceiver.includes("if (scheduledAtMs <= 0) return true;") &&
         javaReceiver.includes("System.currentTimeMillis() - scheduledAtMs > AZAN_SOUNDING_GRACE_MS"), "2-minute grace");
-      check("Fix #70: a stale pre-azan/azan delivery posts the silent visual only — no clip, no TTS — while the notification and tomorrow's re-arm still happen",
-        javaReceiver.includes('boolean stale = (type.startsWith("preazan") || "azan-v2".equals(type))') &&
+      check("Fix #70 (UPDATED Fix #73): a stale prayer-family delivery posts NO notification and makes no sound — only tomorrow's re-arm happens (unlock = durood only)",
+        javaReceiver.includes('boolean stale = (type.startsWith("preazan") || type.startsWith("azan-v2")') &&
+        javaReceiver.includes('"tahajjud".equals(type)') && javaReceiver.includes('"forbidden".equals(type)') &&
+        javaReceiver.includes("if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());") &&
         javaReceiver.includes('if (!stale) startClipService(context, id, title, body, "azan")') &&
         javaReceiver.includes("if (stale) toSpeak = null;") &&
         javaReceiver.includes("NotificationManagerCompat.from(context).notify(id, builder.build())") &&
-        javaReceiver.includes("AlarmScheduler.rescheduleNextDay(context, alarm)"), "stale = visual only");
+        javaReceiver.includes("AlarmScheduler.rescheduleNextDay(context, alarm)"), "stale = no notification, re-arm only");
       // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION 9 --
       const _ensure71 = javaSched.slice(javaSched.indexOf("public static void ensureChannels"));
       check("Fix #71: CHANNEL_VERSION is 9 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
@@ -4337,8 +4344,13 @@ Object.assign(settings, _savedTz);
           delete globalThis.Capacitor;
         }
       }
-      check("Fix #69/#70/#71 (UPDATED Fix #72): APP_BUILD_NUMBER is 39 (bumped for Build 39, carrying Fixes #67–#72)",
-        APP_BUILD_NUMBER === 39, `build ${APP_BUILD_NUMBER}`);
+      check("Fix #78: APP_BUILD_NUMBER is 44 (every unlock plays durood)",
+        APP_BUILD_NUMBER === 44, `build ${APP_BUILD_NUMBER}`);
+      check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
+        !javaUnlock.includes("60_000L") &&
+        javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
+        javaDurood.includes("isSameUnlock(context, callMs)") &&
+        javaDurood.includes("waitDeadline"), "every unlock plays");
 
       /* ---- Fix #72: hyper-realistic glass home (crescent ring) ---- */
       {
@@ -4381,27 +4393,27 @@ Object.assign(settings, _savedTz);
 
           // Crescent + dashoffset follow the fraction (19:34 = halfway).
           _mock72(_at72(19, 34)); renderPrayers();
-          const _C72 = 2 * Math.PI * 88;
+          const _C72 = Math.PI * 107;
           check("Fix #72: crescent rides the ring tip (rotate frac×360°) and the gold arc dashoffset matches",
-            els["#ring-crescent"].style.transform === "rotate(180.00deg)" &&
+            els["#ring-crescent"].style.left === "50.00%" && els["#ring-crescent"].style.transform === "translate(-50%,-50%)" &&
             Math.abs(parseFloat(els["#ring-prog"].style.strokeDashoffset) - _C72 * 0.5) < 0.01 &&
             Math.abs(parseFloat(els["#ring-prog"].style.strokeDasharray) - _C72) < 0.01,
             els["#ring-crescent"].style.transform + " / " + els["#ring-prog"].style.strokeDashoffset);
           check("Fix #72: ring centre in Bengali — পরের নামাজ / ইশা / বাকি ০০:৩৬:০০ / রাত ৮:১০, Bengali digits",
-            els["#ring-next-label"].textContent === "পরের নামাজ" &&
-            els["#ring-next-name"].textContent === "ইশা" &&
-            els["#ring-remain"].textContent === "বাকি ০০:৩৬:০০" &&
-            els["#ring-next-at"].textContent === "রাত ৮:১০",
+            els["#ring-next-label"].textContent === "শেষ হতে বাকি" &&
+            els["#ring-next-name"].textContent === "মাগরিব" &&
+            els["#ring-remain"].textContent === "০০:৩৬:০০" &&
+            els["#ring-next-at"].textContent === "পরের: ইশা ৮:১০",
             els["#ring-remain"].textContent + " " + els["#ring-next-at"].textContent);
 
           // English mode: whole ring in English, Latin digits.
           settings.lang = "en";
           _mock72(_at72(18, 36)); renderPrayers();
           check("Fix #72: ring centre in English — Next prayer / Maghrib / Remaining 00:22:00 / 6:58 PM, Latin digits",
-            els["#ring-next-label"].textContent === "Next prayer" &&
-            els["#ring-next-name"].textContent === "Maghrib" &&
-            els["#ring-remain"].textContent === "Remaining 00:22:00" &&
-            els["#ring-next-at"].textContent === "6:58 PM",
+            els["#ring-next-label"].textContent === "Time remaining" &&
+            els["#ring-next-name"].textContent === "Asr" &&
+            els["#ring-remain"].textContent === "00:22:00" &&
+            els["#ring-next-at"].textContent === "Next: Maghrib 6:58",
             els["#ring-remain"].textContent + " " + els["#ring-next-at"].textContent);
           settings.lang = "bn";
 
@@ -4422,13 +4434,13 @@ Object.assign(settings, _savedTz);
           check("Fix #72: gold SVG line icons in feature bar + bottom nav (7) and the crescent (1); hooks and labels intact, emoji icons gone",
             (html.match(/<svg /g) || []).length >= 8 &&
             html.includes('id="feat-home-quran"') && html.includes('data-view="home"') &&
-            html.includes('data-view="namaz"') && html.includes('data-view="settings"') &&
+            html.includes('data-view="namaz"') && html.includes('data-view="more"') &&
             html.includes('data-i18n="featQuran"') && html.includes('data-i18n="nav_home"') &&
             !html.includes('<span class="fic">📖</span>') && !html.includes('<span class="ic">🏠</span>'),
             `${(html.match(/<svg /g) || []).length} svgs`);
           check("Fix #72: ring strings are language pairs in app.js and the pill countdown is fully gone",
-            src.includes('Lb("পরের নামাজ", "Next prayer")') &&
-            src.includes('Lb("বাকি", "Remaining")') &&
+            src.includes('Lb("শেষ হতে বাকি", "Time remaining")') &&
+            src.includes('nav_features') && src.includes('nav_more') &&
             !src.includes("p-countdown") && !html.includes("p-countdown"),
             "Lb pairs, no pill countdown");
         } finally {

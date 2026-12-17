@@ -48,6 +48,7 @@ const num = n => { const s = String(n);
   return s; };
 const STR = {  en: {
     nav_home:"Home",
+    nav_features:"Features", nav_more:"More",
     nav_quran:"Quran",
     nav_tasbih:"Tasbih",
     nav_duas:"Duas",
@@ -226,6 +227,7 @@ const STR = {  en: {
     menuCalendar:"📅 Calendar",
     menuNotif:"📜 Notifications",},  ar: {
     nav_home:"الرئيسية",
+    nav_features:"المميزات", nav_more:"المزيد",
     nav_quran:"القرآن",
     nav_tasbih:"المسبحة",
     nav_duas:"الأدعية",
@@ -330,6 +332,7 @@ const STR = {  en: {
     ayahPlaceholder:"رقم الآية",
     ruqyahNote:"سيتم تحميل الآيات من القرآن. اضغط زر الصوت للاستماع إلى التلاوة.",},  bn: {
     nav_home:"হোম",
+    nav_features:"ফিচার্স", nav_more:"অন্যান্য",
     nav_quran:"কুরআন",
     nav_tasbih:"তাসবিহ",
     nav_duas:"দোয়া",
@@ -506,6 +509,7 @@ const STR = {  en: {
     menuCalendar:"📅 ক্যালেন্ডার",
     menuNotif:"📜 নোটিফিকেশন",},  ur: {
     nav_home:"ہوم",
+    nav_features:"خصوصیات", nav_more:"دیگر",
     nav_quran:"قرآن",
     nav_tasbih:"تسبیح",
     nav_duas:"دعائیں",
@@ -610,6 +614,7 @@ const STR = {  en: {
     ayahPlaceholder:"آیت نمبر",
     ruqyahNote:"آیات قرآن سے لوڈ ہوں گی۔ تلاوت سننے کے لیے آڈیو بٹن دبائیں۔",},  ms: {
     nav_home:"Utama",
+    nav_features:"Ciri-ciri", nav_more:"Lain-lain",
     nav_quran:"Al-Quran",
     nav_tasbih:"Tasbih",
     nav_duas:"Doa",
@@ -714,6 +719,7 @@ const STR = {  en: {
     ayahPlaceholder:"Nombor ayat",
     ruqyahNote:"Ayat akan dimuat dari Al-Quran. Ketik butang audio untuk mendengar bacaan.",},  id: {
     nav_home:"Beranda",
+    nav_features:"Fitur", nav_more:"Lainnya",
     nav_quran:"Al-Qur'an",
     nav_tasbih:"Tasbih",
     nav_duas:"Doa",
@@ -818,6 +824,7 @@ const STR = {  en: {
     ayahPlaceholder:"Nomor ayat",
     ruqyahNote:"Ayat akan dimuat dari Al-Qur'an. Ketuk tombol audio untuk mendengarkan tilawah.",},  tr: {
     nav_home:"Ana Sayfa",
+    nav_features:"Özellikler", nav_more:"Diğer",
     nav_quran:"Kur'an",
     nav_tasbih:"Tesbih",
     nav_duas:"Dualar",
@@ -922,6 +929,7 @@ const STR = {  en: {
     ayahPlaceholder:"Ayet numarası",
     ruqyahNote:"Ayetler Kur'an'dan yüklenecek. Tilaveti dinlemek için ses düğmesine dokunun.",},  fa: {
     nav_home:"خانه",
+    nav_features:"ویژگی‌ها", nav_more:"بیشتر",
     nav_quran:"قرآن",
     nav_tasbih:"تسبیح",
     nav_duas:"دعاها",
@@ -1026,6 +1034,7 @@ const STR = {  en: {
     ayahPlaceholder:"شماره آیه",
     ruqyahNote:"آیات از قرآن بارگذاری می‌شوند. برای شنیدن تلاوت دکمه صدا را بزنید.",},  fr: {
     nav_home:"Accueil",
+    nav_features:"Fonctionnalités", nav_more:"Plus",
     nav_quran:"Coran",
     nav_tasbih:"Tasbih",
     nav_duas:"Douas",
@@ -1130,6 +1139,7 @@ const STR = {  en: {
     ayahPlaceholder:"Numéro du verset",
     ruqyahNote:"Les versets seront chargés depuis le Coran. Appuyez sur le bouton audio pour écouter la récitation.",},  hi: {
     nav_home:"होम",
+    nav_features:"विशेषताएँ", nav_more:"अन्य",
     nav_quran:"क़ुरआन",
     nav_tasbih:"तस्बीह",
     nav_duas:"दुआएँ",
@@ -1234,6 +1244,7 @@ const STR = {  en: {
     ayahPlaceholder:"आयत संख्या",
     ruqyahNote:"आयतें क़ुरआन से लोड होंगी। तिलावत सुनने के लिए ऑडियो बटन दबाएँ।",},  ps: {
     nav_home:"کور",
+    nav_features:"ځانګړتیاوې", nav_more:"نور",
     nav_quran:"قرآن",
     nav_tasbih:"تسبېح",
     nav_duas:"دعاوې",
@@ -1326,6 +1337,7 @@ const STR = {  en: {
     loadingAyahs:"آیتونه لوډېږي…",
     ayahPlaceholder:"د آیت شمېره",},  ha: {
     nav_home:"Gida",
+    nav_features:"Fasaloli", nav_more:"Sauran",
     nav_quran:"Alkur'ani",
     nav_tasbih:"Tasbihi",
     nav_duas:"Addu'o'i",
@@ -1421,6 +1433,7 @@ const STR = {  en: {
     loadingAyahs:"Ana lodin ayoyi…",
     ayahPlaceholder:"Lambar aya",},  sw: {
     nav_home:"Nyumbani",
+    nav_features:"Vipengele", nav_more:"Zaidi",
     nav_quran:"Qur'an",
     nav_tasbih:"Tasbihi",
     nav_duas:"Dua",
@@ -1524,6 +1537,7 @@ const STR = {  en: {
     loadingAyahs:"Inapakia aya…",
     ayahPlaceholder:"Nambari ya aya",},  ru: {
     nav_home:"Главная",
+    nav_features:"Функции", nav_more:"Ещё",
     nav_quran:"Коран",
     nav_tasbih:"Тасбих",
     nav_duas:"Дуа",
@@ -1628,6 +1642,7 @@ const STR = {  en: {
     ayahPlaceholder:"Номер аята",
     ruqyahNote:"Аяты будут загружены из Корана. Нажмите кнопку аудио, чтобы послушать чтение.",},  es: {
     nav_home:"Inicio",
+    nav_features:"Funciones", nav_more:"Más",
     nav_quran:"Corán",
     nav_tasbih:"Tasbih",
     nav_duas:"Duas",
@@ -1732,6 +1747,7 @@ const STR = {  en: {
     ayahPlaceholder:"Número de aleya",
     ruqyahNote:"Las aleyas se cargarán desde el Corán. Toca el botón de audio para escuchar la recitación.",},  de: {
     nav_home:"Start",
+    nav_features:"Funktionen", nav_more:"Mehr",
     nav_quran:"Koran",
     nav_tasbih:"Tasbih",
     nav_duas:"Duas",
@@ -1837,6 +1853,11 @@ const STR = {  en: {
     ruqyahNote:"Die Ayas werden aus dem Koran geladen. Tippe auf den Audio-Button, um die Rezitation zu hören.",},
 };
 const PHRASE = {
+  "Time remaining": {"ar":"الوقت المتبقي","de":"Verbleibende Zeit","es":"Tiempo restante","fa":"زمان باقی‌مانده","fr":"Temps restant","ha":"Lokacin da ya rage","hi":"शेष समय","id":"Sisa waktu","ms":"Masa berbaki","ps":"پاتې وخت","ru":"Осталось времени","sw":"Muda uliobaki","tr":"Kalan süre","ur":"باقی وقت"},
+  "Alarm": {"ar":"المنبه","de":"Alarm","es":"Alarma","fa":"هشدار","fr":"Alarme","ha":"Ƙararrawa","hi":"अलार्म","id":"Alarm","ms":"Penggera","ps":"الارم","ru":"Будильник","sw":"Kengele","tr":"Alarm","ur":"الارم"},
+  "Calendar": {"ar":"التقويم","de":"Kalender","es":"Calendario","fa":"تقویم","fr":"Calendrier","ha":"Kalanda","hi":"कैलेंडर","id":"Kalender","ms":"Kalendar","ps":"کلیز","ru":"Календарь","sw":"Kalenda","tr":"Takvim","ur":"کیلنڈر"},
+  "Sunset": {"ar":"غروب الشمس","de":"Sonnenuntergang","es":"Atardecer","fa":"غروب آفتاب","fr":"Coucher du soleil","ha":"Faɗuwar rana","hi":"सूर्यास्त","id":"Matahari terbenam","ms":"Matahari terbenam","ps":"لمر پرېوتل","ru":"Закат","sw":"Jua linatua","tr":"Gün batımı","ur":"غروب آفتاب"},
+  "Last third of the night": {"ar":"الثلث الأخير من الليل","de":"Letztes Drittel der Nacht","es":"Último tercio de la noche","fa":"ثلث آخر شب","fr":"Dernier tiers de la nuit","ha":"Kashi na uku na dare na ƙarshe","hi":"रात का अंतिम तिहाई","id":"Sepertiga malam terakhir","ms":"Sepertiga malam terakhir","ps":"د شپې وروستۍ درېیمه برخه","ru":"Последняя треть ночи","sw":"Theuthi ya mwisho ya usiku","tr":"Gecenin son üçte biri","ur":"رات کا آخری تیسرا حصہ"},
   "Sunrise": {"ar":"الشروق", "de":"Sonnenaufgang", "es":"Amanecer", "fa":"طلوع آفتاب", "fr":"Lever du soleil", "ha":"Fitowar rana", "hi":"सूर्योदय", "id":"Syuruk", "ms":"Syuruk", "ps":"لمر خاته", "ru":"Восход", "sw":"Jua", "tr":"Güneş", "ur":"طلوع آفتاب"},
   " (tomorrow)": {"ar":" (غدًا)", "de":" (morgen)", "es":" (mañana)", "fa":" (فردا)", "fr":" (demain)", "ha":" (gobe)", "hi":" (कल)", "id":" (besok)", "ms":" (esok)", "ps":" (سبا)", "ru":" (завтра)", "sw":" (kesho)", "tr":" (yarın)", "ur":" (کل)"},
   "Next Suhoor ends": {"ar":"ينتهي السحور التالي", "de":"Nächster Suhur endet", "es":"El próximo suhur termina", "fa":"پایان سحری بعدی", "fr":"Fin du prochain souhour", "ha":"Sahur na gaba yana ƙarewa", "hi":"अगली सहरी समाप्त", "id":"Sahur berikutnya berakhir", "ms":"Sahur seterusnya tamat", "ps":"راتلونکې سحري پای ته رسېږي", "ru":"Следующий сухур заканчивается", "sw":"Daku inayofuata inaisha", "tr":"Sonraki sahur bitiyor", "ur":"اگلی سحری ختم"},
@@ -2765,7 +2786,7 @@ function homeRingState(now=locNow()){
   const remainSec = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
   return {nextId: nx.id, start, end, frac, remainSec};
 }
-const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // r=88 in the index.html SVG
+const RING_CIRCUMFERENCE = Math.PI * 107; // Fix #75: arc r=107 in index.html SVG
 function renderHomeRing(now=locNow()){
   const disc = $("#home-ring");
   if (!disc) return;
@@ -2773,21 +2794,25 @@ function renderHomeRing(now=locNow()){
   if (!st){ disc.classList.add("hidden"); return; }
   disc.classList.remove("hidden");
   const h = Math.floor(st.remainSec/3600), m = Math.floor(st.remainSec%3600/60), ss = st.remainSec%60;
-  $("#ring-next-label").textContent = Lb("পরের নামাজ", "Next prayer");
-  $("#ring-next-name").textContent = pname(st.nextId);
-  $("#ring-remain").textContent = `${Lb("বাকি", "Remaining")} ${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
-  $("#ring-next-at").textContent = settings.lang==="bn"
-    ? `${WAQT_PERIOD_BN[st.nextId] || ""} ${fmtTimeNoSuffix(timings[st.nextId])}`.trim()
-    : fmtTime(timings[st.nextId]);
+  /* Fix #75: arc shows the CURRENT prayer + time remaining until it
+     ends (next prayer start), in the selected language only. */
+  $("#ring-next-name").textContent = pname(currentWaqtId(now) || st.nextId);
+  $("#ring-next-label").textContent = Lb("শেষ হতে বাকি", "Time remaining");
+  $("#ring-remain").textContent = `${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
+  $("#ring-next-at").textContent = `${Lb("পরের", "Next")}: ${pname(st.nextId)} ${fmtTimeNoSuffix(timings[st.nextId])}`;
   const prog = $("#ring-prog");
   if (prog){
     prog.style.strokeDasharray = String(RING_CIRCUMFERENCE);
     prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - st.frac));
   }
   const crescent = $("#ring-crescent");
-  if (crescent) crescent.style.transform = `rotate(${(st.frac * 360).toFixed(2)}deg)`;
+  if (crescent){
+    const th = Math.PI * (1 - st.frac);
+    crescent.style.left = ((125 + 107*Math.cos(th)) / 250 * 100).toFixed(2) + "%";
+    crescent.style.top = ((118 - 107*Math.sin(th)) / 125 * 100).toFixed(2) + "%";
+    crescent.style.transform = "translate(-50%,-50%)";
+  }
 }
-
 function renderPrayers(){
   const list = $("#prayer-list");
   if(!timings){
@@ -2834,15 +2859,19 @@ function renderPrayers(){
     /* Fix #64: one 12-hour time per pill, like the selected design
        (the old start–end range is gone with the ring home). */
     const dot = (isNext || off!==0) ? `<span class="orange-dot" aria-hidden="true"></span>` : "";
-    const cls = ["prayer-row", isCurrent?"current":"", isNext?"next":"", "tappable"].filter(Boolean).join(" ");
+    const cls = ["prayer-row", isCurrent?"current":"", isNext?"next":"", done?"done":"", "tappable"].filter(Boolean).join(" ");
     /* Fix #65: Tahajjud shows its last-third label, not a clock time.
        Fix #72: no countdown text in any pill any more (ring disc). */
-    const sub = isTah ? `<small>${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</small>` : "";
-    const range = isTah ? "" : `<span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])}</span>`;
+    const sub = "";
+    /* Fix #75: time range start–end like the approved design. */
+    const END_OF = {Fajr:"Sunrise", Dhuhr:"Asr", Asr:"Maghrib", Maghrib:"Isha", Isha:"Fajr"};
+    const range = isTah
+      ? `<span class="p-range">${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</span>`
+      : `<span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])} – ${fmtTimeNoSuffix(timings[END_OF[pid]])}</span>`;
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
       <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}${sub}</span>
       ${range}
-      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}"></button></div>`;
+      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?"✓":""}</button></div>`;
   }).join("");
   /* Fix #65: waqt background + daily ayah, refreshed on the same tick. */
   applyHomeBackground(now);
@@ -2991,7 +3020,7 @@ function renderDates(){
      line — the old two-line layout wrapped the Bengali year ("১৪৩৩")
      onto an orphaned third line below the dates. Three short lines,
      each fitting on one line, so nothing wraps below the writing. */
-  $("#date-line").innerHTML = `📅 ${g}<br>🌙 <b>${h}</b><br>🇧🇩 ${Lb(b.text, b.textEn)}`;
+  $("#date-line").innerHTML = `📅 ${g} &nbsp;•&nbsp; 🌙 <b>${h}</b> &nbsp;•&nbsp; 🇧🇩 ${Lb(b.text, b.textEn)}`; // Fix #75: one compact line, no overlap
   /* Build #19, Fix #1: the home date row is gone — the header date
      line above is the only date on Home. */
 }
@@ -6155,6 +6184,9 @@ function renderSunLine(){
   if (!timings) return;
   const sl = $("#sun-line"); if (!sl) return;
   sl.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)} • 🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
+  const psr = $("#pill-sunrise"), pss = $("#pill-sunset"); // Fix #75 home pills
+  if (psr) psr.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)}`;
+  if (pss) pss.textContent = `🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
 }
 
 /* ---------------- real-time location (auto-detect city) ----------------
@@ -6647,7 +6679,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 39; // Fix #72: bumped 38 → 39 for Build 39 (hyper-realistic glass home: crescent ring countdown + glass pills/bars, approved 17 Dec 2026; also carries Fixes #67–#71)
+const APP_BUILD_NUMBER = 44; // Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6742,7 +6774,9 @@ GPS location is used only when you grant permission, to compute prayer times and
 
 /* ---------------- init ---------------- */
 function bindEvents(){
-  $$("#bottom-nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+  $$("#bottom-nav button").forEach(b=>b.onclick=()=>{ if (b.dataset.view==="more") toggleMoreMenu(); else showView(b.dataset.view); }); // Fix #75
+  const bhA = $("#btn-home-alarm"); if (bhA) bhA.onclick=()=>showView("alarm");
+  const bhC = $("#btn-home-calendar"); if (bhC) bhC.onclick=()=>showView("calendar");
   /* Fix #65: the bottom-nav আরও button is gone (3-item nav) — the header
      hamburger is the only menu opener now. Menu items navigate (showView
      closes it). */

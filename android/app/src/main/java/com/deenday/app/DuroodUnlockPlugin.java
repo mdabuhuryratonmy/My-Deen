@@ -24,6 +24,63 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  */
 @CapacitorPlugin(name = "DuroodUnlock")
 public class DuroodUnlockPlugin extends Plugin {
+    /* Fix #63: read one value straight from the shared_prefs XML file.
+       The unlock service runs in its own ":keepalive" process, so it
+       writes counts/timestamps there — and SharedPreferences is cached
+       per process, so this (main-process) plugin would otherwise read
+       stale counts (the "আজকের দরুদ" proof would lie). The file read
+       is always fresh; any failure falls back to the normal
+       SharedPreferences getter (the def argument). Values are plain
+       booleans/numbers/dates, so no XML unescaping is needed. */
+    private static String prefFileRaw(Context ctx, String key) {
+        try {
+            java.io.File f = new java.io.File(ctx.getApplicationInfo().dataDir, "shared_prefs/mydeen.xml");
+            if (!f.exists()) return null;
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) >= 0) out.write(buf, 0, n);
+            try { in.close(); } catch (Exception ignored) {}
+            String xml = new String(out.toByteArray(), "UTF-8");
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                    "<(?:boolean|int|long|float|string)[^>]*name=\"" + java.util.regex.Pattern.quote(key) + "\"[^>]*(?:value=\"([^\"]*)\"|>([^<]*)</)")
+                    .matcher(xml);
+            if (m.find()) return m.group(1) != null ? m.group(1) : m.group(2);
+            return null;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    private static long prefFileLong(Context ctx, String key, long def) {
+        String v = prefFileRaw(ctx, key);
+        if (v == null) return def;
+        try { return Long.parseLong(v); } catch (Exception e) { return def; }
+    }
+
+    private static int prefFileInt(Context ctx, String key, int def) {
+        String v = prefFileRaw(ctx, key);
+        if (v == null) return def;
+        try { return Integer.parseInt(v); } catch (Exception e) { return def; }
+    }
+
+    private static boolean prefFileBoolean(Context ctx, String key, boolean def) {
+        String v = prefFileRaw(ctx, key);
+        if (v == null) return def;
+        return "true".equals(v);
+    }
+
+    /** Fix #63: today's count read straight from the prefs file (see
+        prefFileRaw) — same rollover rule as getTodayCount, but fresh
+        across processes. */
+    private static int freshTodayCount(Context ctx) {
+        String date = prefFileRaw(ctx, DuroodUnlockReceiver.KEY_COUNT_DATE);
+        if (date == null) return DuroodUnlockReceiver.getTodayCount(ctx);
+        if (!DuroodUnlockReceiver.todayKey().equals(date)) return 0;
+        return prefFileInt(ctx, DuroodUnlockReceiver.KEY_COUNT_TODAY, DuroodUnlockReceiver.getTodayCount(ctx));
+    }
+
     @PluginMethod
     public void setEnabled(PluginCall call) {
         boolean enabled = call.getBoolean("enabled", true);
@@ -50,12 +107,16 @@ public class DuroodUnlockPlugin extends Plugin {
         call.resolve();
     }
 
-    /** Fix #44: how many duroods have been played — today + all time. */
+    /** Fix #44: how many duroods have been played — today + all time.
+        Fix #63: read straight from the prefs file (freshTodayCount /
+        prefFileLong) — the counts are written by the ":keepalive"
+        process, whose writes this (main-process) plugin would
+        otherwise not see. */
     @PluginMethod
     public void getDuroodStats(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("total", DuroodUnlockReceiver.getTotalCount(getContext()));
-        r.put("today", DuroodUnlockReceiver.getTodayCount(getContext()));
+        r.put("total", prefFileLong(getContext(), DuroodUnlockReceiver.KEY_COUNT_TOTAL, DuroodUnlockReceiver.getTotalCount(getContext())));
+        r.put("today", freshTodayCount(getContext()));
         call.resolve(r);
     }
 
@@ -76,18 +137,22 @@ public class DuroodUnlockPlugin extends Plugin {
     public void getUnlockStatus(PluginCall call) {
         Context ctx = getContext();
         JSObject r = new JSObject();
-        r.put("toggleOn", UnlockKeepAliveService.isEnabled(ctx));
+        // Fix #63: counts/timestamps read straight from the prefs file
+        // — they are written by the ":keepalive" process (see
+        // prefFileRaw); the plain getters would read this process's
+        // stale cache.
+        r.put("toggleOn", prefFileBoolean(ctx, "durood_on_unlock", UnlockKeepAliveService.isEnabled(ctx)));
         r.put("receiverEnabled", isReceiverEnabled(ctx));
         r.put("keepAliveRunning", isKeepAliveRunning(ctx));
-        r.put("lastUnlockPlay", DuroodUnlockReceiver.getLastUnlockPlay(ctx));
-        r.put("lastUnlockAttempt", DuroodUnlockReceiver.getLastUnlockAttempt(ctx));
+        r.put("lastUnlockPlay", prefFileLong(ctx, DuroodUnlockReceiver.KEY_LAST_UNLOCK_PLAY, DuroodUnlockReceiver.getLastUnlockPlay(ctx)));
+        r.put("lastUnlockAttempt", prefFileLong(ctx, DuroodUnlockReceiver.KEY_LAST_UNLOCK_ATTEMPT, DuroodUnlockReceiver.getLastUnlockAttempt(ctx)));
         /* Fix #62: the play counts — counted only when playback actually
            starts (Fix #45). Shown in Settings so the user can SEE the
            unlock durood working without sending a screenshot: a rising
            "today" count after an unlock proves the receiver fired and
            the player started. */
-        r.put("countTotal", DuroodUnlockReceiver.getTotalCount(ctx));
-        r.put("countToday", DuroodUnlockReceiver.getTodayCount(ctx));
+        r.put("countTotal", prefFileLong(ctx, DuroodUnlockReceiver.KEY_COUNT_TOTAL, DuroodUnlockReceiver.getTotalCount(ctx)));
+        r.put("countToday", freshTodayCount(ctx));
         call.resolve(r);
     }
 
@@ -168,7 +233,9 @@ public class DuroodUnlockPlugin extends Plugin {
             r.put("ringerMode", "unknown");
         }
         try {
-            int v = ctx.getSharedPreferences("mydeen", Context.MODE_PRIVATE).getInt("channel_version", 0);
+            // Fix #63: read straight from the prefs file (the migration
+            // marker can be written by the ":keepalive" process).
+            int v = prefFileInt(ctx, "channel_version", ctx.getSharedPreferences("mydeen", Context.MODE_PRIVATE).getInt("channel_version", 0));
             r.put("channelVersion", v);
         } catch (Exception ignored) {
             r.put("channelVersion", -1);
