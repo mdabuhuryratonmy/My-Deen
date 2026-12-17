@@ -176,7 +176,7 @@ const STR = {  en: {
        language — these keys cover the header, home feature bar, namaz /
        fasting / alarm / detail / calendar / settings statics and the
        আরও menu that used to be hardcoded Bengali (or English). */
-    headerTagline:"Pray • Learn • Live Better",
+    headerTagline:"Peace in Prayer, Freedom in Shariah Rule",
     menuTitle:"Menu",
     closeTitle:"Close",
     allahBox:"Return to the path of Allah — that is the success of life...",
@@ -224,7 +224,7 @@ const STR = {  en: {
     menuTasbih:"📿 Tasbih",
     menuFasting:"🌙 Fasting",
     menuAlarm:"🔔 Alarm",
-    menuCalendar:"📅 Calendar",
+    menuCalendar:"📅 Calendar", forbiddenLabel:"🚫 Forbidden times",
     menuNotif:"📜 Notifications",},  ar: {
     nav_home:"الرئيسية",
     nav_features:"المميزات", nav_more:"المزيد",
@@ -458,7 +458,7 @@ const STR = {  en: {
     ruqyahNote:"আয়াতগুলো কুরআন থেকে লোড হবে। অডিও বোতামে চাপ দিলে তিলাওয়াত শুনতে পারবেন।",
     /* Fix #68: see the en block — Bengali side is the exact text the
        static HTML always showed. */
-    headerTagline:"নামাজ পড়ুন • শিখুন • আরও ভালো জীবন",
+    headerTagline:"নামাজে শান্তি, শরীয়া শাসনে মুক্তি",
     menuTitle:"মেনু",
     closeTitle:"বন্ধ করুন",
     allahBox:"আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...",
@@ -506,7 +506,7 @@ const STR = {  en: {
     menuTasbih:"📿 তাসবিহ",
     menuFasting:"🌙 রোজা",
     menuAlarm:"🔔 অ্যালার্ম",
-    menuCalendar:"📅 ক্যালেন্ডার",
+    menuCalendar:"📅 ক্যালেন্ডার", forbiddenLabel:"🚫 নিষিদ্ধ সময়",
     menuNotif:"📜 নোটিফিকেশন",},  ur: {
     nav_home:"ہوم",
     nav_features:"خصوصیات", nav_more:"دیگر",
@@ -2692,16 +2692,21 @@ const DAILY_AYAH = [
   {bn:"নিশ্চয়ই আল্লাহ তাদের সঙ্গে আছেন, যারা তাকওয়া অবলম্বন করে এবং যারা সৎকর্মশীল", en:"Indeed, Allah is with those who are God-conscious and those who do good.", surahBn:"নাহল", surahEn:"An-Nahl", ayah:128}
 ];
 function dailyAyahFor(d=new Date()){ return DAILY_AYAH[dayOfYear(d) % DAILY_AYAH.length]; }
+/* Fix #79 rev11 (Boss 18 Dec 01:04): Boss selected this line for the
+   space below the tagline banner — it permanently anchors the Home
+   quote space (daily rotation no longer renders here). */
+const HOME_QUOTE_BN = "আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়";
+const HOME_QUOTE_REF_BN = "— সূরা রা'দ, আয়াত ২৮ —";
+const HOME_QUOTE_EN = "Verily, in the remembrance of Allah do hearts find rest";
+const HOME_QUOTE_REF_EN = "— Surah Ar-Ra'd, 13:28 —";
 let homeQuoteKey = "";
 function renderHomeQuote(){
   const el = $("#home-quote"); if (!el) return;
-  const key = `${todayKey()}|${settings.lang}`;
+  const key = settings.lang;
   if (key === homeQuoteKey) return;
   homeQuoteKey = key;
-  const a = dailyAyahFor();
-  const txt = settings.lang==="bn" ? a.bn : (a.en || a.bn);
-  const ref = settings.lang==="bn" ? `— সূরা ${a.surahBn}, আয়াত ${num(a.ayah)} —` : `— Surah ${a.surahEn}, Ayah ${a.ayah} —`;
-  el.innerHTML = `${escHtml(txt)}<br><span>${escHtml(ref)}</span>`;
+  const bn = settings.lang==="bn";
+  el.innerHTML = `${escHtml(bn ? HOME_QUOTE_BN : HOME_QUOTE_EN)}<br><span>${escHtml(bn ? HOME_QUOTE_REF_BN : HOME_QUOTE_REF_EN)}</span>`;
 }
 
 /* Fix #65: the current waqt for the Home background + the Tahajjud pill.
@@ -2727,8 +2732,10 @@ function currentWaqtId(now=locNow()){
   if (at("Fajr")!=null && m >= at("Fajr")) return "Fajr";
   return "Isha"; // before Fajr (and before the last third): last night's Isha
 }
-const HOME_BG_FILE = {Fajr:"home-bg-fajr.webp", Dhuhr:"home-bg-dhuhr.webp", Asr:"home-bg-asr.webp", Maghrib:"home-bg.webp", Isha:"home-bg-night.webp", Tahajjud:"home-bg-night.webp"};
-function homeBgFile(waqtId){ return HOME_BG_FILE[waqtId] || "home-bg.webp"; }
+/* Fix #79 rev9 (Boss 18 Dec 00:54): background is ONLY the Madinah
+   picture, permanently — waqt-changing backgrounds removed. */
+const HOME_BG_FILE = {Fajr:"home-bg-madinah.webp", Dhuhr:"home-bg-madinah.webp", Asr:"home-bg-madinah.webp", Maghrib:"home-bg-madinah.webp", Isha:"home-bg-madinah.webp", Tahajjud:"home-bg-madinah.webp"};
+function homeBgFile(waqtId){ return "home-bg-madinah.webp"; }
 let lastHomeBgWaqt = "";
 function applyHomeBackground(now=locNow()){
   const w = currentWaqtId(now);
@@ -2743,7 +2750,7 @@ function applyHomeBackground(now=locNow()){
      other waqt shows its own hyper-realistic natural scene. The
      cache key carries the scene too, so crossing into Friday inside
      the same waqt still switches the picture. */
-  const scene = now.getDay() === 5 ? "makkah" : w === "Tahajjud" ? "madinah" : w.toLowerCase();
+  const scene = "madinah"; // Fix #79 rev9: Madinah only, permanently
   const key = w + "|" + scene;
   if (key === lastHomeBgWaqt) return;
   lastHomeBgWaqt = key;
@@ -2805,13 +2812,21 @@ function renderHomeRing(now=locNow()){
     prog.style.strokeDasharray = String(RING_CIRCUMFERENCE);
     prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - st.frac));
   }
-  const crescent = $("#ring-crescent");
-  if (crescent){
-    const th = Math.PI * (1 - st.frac);
-    crescent.style.left = ((125 + 107*Math.cos(th)) / 250 * 100).toFixed(2) + "%";
-    crescent.style.top = ((118 - 107*Math.sin(th)) / 125 * 100).toFixed(2) + "%";
-    crescent.style.transform = "translate(-50%,-50%)";
+  /* Fix #79 rev8 (Boss 18 Dec 00:48): hourglass does NOT rotate —
+     sand falls. Top chamber full at waqt start (frac 0), top sand
+     surface lowers and bottom chamber fills as the countdown
+     progresses, in sync with the arc fraction (same 1 s tick). */
+  const hgTop = $("#hg-sand-top"), hgBottom = $("#hg-sand-bottom"), hgStream = $("#hg-stream");
+  if (hgTop && hgBottom){
+    const topY = 4 + 11 * st.frac;           // top surface sinks 4 → 15
+    hgTop.setAttribute("y", topY.toFixed(2));
+    hgTop.setAttribute("height", (15 - topY).toFixed(2));
+    const botH = 11 * st.frac;               // bottom fills 0 → 11
+    hgBottom.setAttribute("y", (28 - botH).toFixed(2));
+    hgBottom.setAttribute("height", botH.toFixed(2));
+    if (hgStream) hgStream.style.opacity = (st.frac > 0 && st.frac < 1) ? "1" : "0";
   }
+  /* Fix #79: crescent removed — one moon (background) only */
 }
 function renderPrayers(){
   const list = $("#prayer-list");
@@ -2871,7 +2886,7 @@ function renderPrayers(){
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
       <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}${sub}</span>
       ${range}
-      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?"✓":""}</button></div>`;
+      <button class="done-circle ${done?"done done-pill":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?Lb("সম্পন্ন","Done")+" ✓":""}</button></div>`;
   }).join("");
   /* Fix #65: waqt background + daily ayah, refreshed on the same tick. */
   applyHomeBackground(now);
@@ -6679,7 +6694,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 44; // Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 45; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6775,15 +6790,15 @@ GPS location is used only when you grant permission, to compute prayer times and
 /* ---------------- init ---------------- */
 function bindEvents(){
   $$("#bottom-nav button").forEach(b=>b.onclick=()=>{ if (b.dataset.view==="more") toggleMoreMenu(); else showView(b.dataset.view); }); // Fix #75
-  const bhA = $("#btn-home-alarm"); if (bhA) bhA.onclick=()=>showView("alarm");
-  const bhC = $("#btn-home-calendar"); if (bhC) bhC.onclick=()=>showView("calendar");
+  const bhA = $("#btn-home-calendar"); if (bhA) bhA.onclick=()=>showView("calendar"); // Fix #79 rev: Calendar beside নিষিদ্ধ সময় (Boss correction 23:57); Features in অন্যান্য menu
+  const bhC = $("#btn-home-forbidden"); if (bhC) bhC.onclick=()=>{ showView("namaz"); const fs=$("#forbid-section"); if (fs && fs.scrollIntoView) setTimeout(()=>fs.scrollIntoView({behavior:"smooth",block:"start"}),60); }; // Fix #79: নিষিদ্ধ সময় pill in old Alarm slot (Boss correction 23:52)
   /* Fix #65: the bottom-nav আরও button is gone (3-item nav) — the header
      hamburger is the only menu opener now. Menu items navigate (showView
      closes it). */
   const btnMenu = $("#btn-menu"); if (btnMenu) btnMenu.onclick=()=>toggleMoreMenu();
   const moreClose = $("#btn-more-close"); if (moreClose) moreClose.onclick=()=>closeMoreMenu();
   $$("#more-menu [data-more-view]").forEach(b=>b.onclick=()=>showView(b.dataset.moreView));
-  $("#btn-notif").onclick=()=>showView("notif");
+  const bn79 = $("#btn-notif"); if (bn79) bn79.onclick=()=>showView("notif"); // Fix #79: bell now bottom-nav
   const bgq = $("#btn-go-quran"); if (bgq) bgq.onclick=()=>showView("quran");
   $("#btn-go-learn").onclick=()=>showView("learn");
   $("#btn-back-learn").onclick=()=>showView("home");

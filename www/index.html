@@ -13,37 +13,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<!-- Fix #65: the Home background must be visible the instant the app
-     opens — preload the current scene AND all four waqt variants up
-     front (they are bundled local files, ~4.4 MB total), so neither the
-     first paint nor a waqt change ever waits on a decode.
-     Fix #69: the sunset scene is the default first paint, so its
-     preload alone carries fetchpriority="high" (the four waqt variants
-     stay normal priority). -->
-<link rel="preload" as="image" href="img/home-bg.webp" fetchpriority="high">
-<link rel="preload" as="image" href="img/home-bg-fajr.webp">
-<link rel="preload" as="image" href="img/home-bg-dhuhr.webp">
-<link rel="preload" as="image" href="img/home-bg-asr.webp">
-<link rel="preload" as="image" href="img/home-bg-night.webp">
-<link rel="preload" as="image" href="img/home-bg-makkah.webp">
-<link rel="preload" as="image" href="img/home-bg-madinah.webp">
+<!-- Fix #79 rev9 (Boss 18 Dec 00:54): final design permanently set;
+     background is ONLY the Madinah picture, always. -->
+<link rel="preload" as="image" href="img/home-bg-madinah.webp" fetchpriority="high">
 </head>
 <!-- Fix #69: class="home-bg" ships in the markup so the Home photo
      paints immediately on open — before this the class was only added
      by JS showView() after startup, so the photo popped in late.
      showView() still toggles the class off for every other view. -->
 <body class="home-bg">
+<!-- Fix #79 rev9: ornate gold arch frame + hanging lantern (decorative) -->
+<div class="home-frame" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="none" focusable="false"><path class="frame-arch" d="M8 800 V150 Q8 8 200 8 Q392 8 392 150 V800"/><path class="frame-arch inner" d="M22 800 V158 Q22 24 200 24 Q378 24 378 158 V800"/></svg></div>
+<div class="home-lantern" aria-hidden="true"><svg viewBox="0 0 40 96" focusable="false"><line x1="20" y1="0" x2="20" y2="22" class="lan-chain"/><path class="lan-cap" d="M10 30 Q20 18 30 30 L27 36 H13 Z"/><path class="lan-body" d="M12 36 H28 L31 66 Q20 76 9 66 Z"/><ellipse class="lan-flame" cx="20" cy="53" rx="5" ry="10"/><path class="lan-base" d="M13 70 H27 L20 82 Z"/><circle class="lan-drop" cx="20" cy="88" r="3"/></svg></div>
 <div id="app">
   <header>
     <div class="head-row">
-      <button class="icon-btn" id="btn-menu" title="মেনু" data-i18n-title="menuTitle">☰</button>
+      <div class="row"></div><!-- Fix #79: hamburger removed at Boss order; menu via bottom nav অন্যান্য -->
       <div class="brand">
         <span class="home-logo" id="home-logo" aria-hidden="true">🌙</span>
-        <div><h1>My Deen</h1><small data-i18n="headerTagline">Pray • Learn • Live Better</small></div>
+        <div><h1>My Deen</h1><small data-i18n="headerTagline">Peace in Prayer, Freedom in Shariah Rule</small></div>
       </div>
-      <div class="row">
-        <button class="icon-btn" id="btn-notif" title="নোটিফিকেশন" data-i18n-title="notifLabel">🔔<span class="badge hidden" id="notif-badge">১</span></button>
-      </div>
+      <div class="row"></div><!-- Fix #79: bell moved to bottom nav (Features slot) -->
     </div>
     <div class="dates" id="date-line">…</div>
     <div class="greet hidden" id="greet-line"></div>
@@ -59,45 +49,45 @@
          4-item feature bar. The forbidden + nafl sections moved to the
          নামাজ view (view-namaz) below. -->
     <section class="view active" id="view-home">
-      <div class="home-quote" id="home-quote">প্রত্যেক প্রাণীকেই মৃত্যুর স্বাদ গ্রহণ করতে হবে<br><span>— সূরা আলে ইমরান, আয়াত ১৮৫ —</span></div>
+      <div class="home-quote" id="home-quote">আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়<br><span>— সূরা রা'দ, আয়াত ২৮ —</span></div>
 
       <!-- Fix #75 (17 Dec 2026): Boss-approved new home design —
            arc with current prayer + remaining countdown, location /
            sunrise / sunset pills, prayer card, alarm|calendar row,
            feature tiles, 5-item bottom nav. All one screen. -->
       <div class="home-ring arcbox" id="home-ring" aria-hidden="true">
-        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false">
+        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false"><defs><linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#a3e635"/><stop offset="1" stop-color="#f5c542"/></linearGradient></defs>
           <path class="ring-track" d="M 18 118 A 107 107 0 0 1 232 118"></path>
           <path class="ring-prog" id="ring-prog" d="M 18 118 A 107 107 0 0 1 232 118"></path>
         </svg>
-        <span class="ring-crescent" id="ring-crescent"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg></span>
         <div class="ring-center">
           <div class="ring-next-name" id="ring-next-name"></div>
           <small class="ring-next-label" id="ring-next-label"></small>
           <div class="ring-remain" id="ring-remain"></div>
+          <!-- Fix #79 rev8 (Boss 18 Dec 00:48): hourglass does NOT
+               rotate — sand falls: top chamber full at waqt start,
+               empties as countdown progresses, bottom fills. -->
+          <div class="ring-hourglass" id="ring-hourglass" aria-hidden="true"><svg viewBox="0 0 24 32" focusable="false"><defs><clipPath id="hg-clip-top"><path d="M5 4 H19 L12.8 15 H11.2 Z"/></clipPath><clipPath id="hg-clip-bottom"><path d="M11.2 17 H12.8 L19 28 H5 Z"/></clipPath></defs><rect class="hg-sand" id="hg-sand-top" x="5" y="4" width="14" height="11" clip-path="url(#hg-clip-top)"></rect><rect class="hg-sand" id="hg-sand-bottom" x="5" y="28" width="14" height="0" clip-path="url(#hg-clip-bottom)"></rect><line class="hg-stream" id="hg-stream" x1="12" y1="15" x2="12" y2="27"></line><path class="hg-glass" d="M4 3 H20 L13 15 V17 L20 29 H4 L11 17 V15 Z"></path><line class="hg-cap" x1="3" y1="3" x2="21" y2="3"></line><line class="hg-cap" x1="3" y1="29" x2="21" y2="29"></line></svg></div>
           <small class="ring-next-at" id="ring-next-at"></small>
         </div>
       </div>
 
+      <!-- Fix #79 rev6 (Boss 18 Dec 00:37): pills below countdown —
+           sunrise left, location middle, sunset right -->
       <div class="pillrow">
-        <button class="loc-pill pill" id="pill-loc">📍 —</button>
         <span class="pill" id="pill-sunrise">🌅 —</span>
+        <button class="loc-pill pill" id="pill-loc">📍 —</button>
         <span class="pill" id="pill-sunset">🌇 —</span>
       </div>
 
       <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
 
       <div class="optrow">
-        <button class="opt" id="btn-home-alarm"><span data-i18n="menuAlarm">🔔 অ্যালার্ম</span></button>
         <button class="opt" id="btn-home-calendar"><span data-i18n="menuCalendar">📅 ক্যালেন্ডার</span></button>
+        <button class="opt opt-forbidden" id="btn-home-forbidden"><span data-i18n="forbiddenLabel">🚫 নিষিদ্ধ সময়</span></button>
       </div>
 
-      <div class="home-feat-bar" id="home-feat-bar">
-        <button class="home-feat-btn" id="feat-home-quran"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5C10 4 7.5 3.5 4 3.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 5.5v14"/></svg></span><span data-i18n="featQuran">কোরআন পড়ুন</span></button>
-        <button class="home-feat-btn" id="feat-home-duas"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.6 20.5c-2.9-.3-4.6-2.2-4.6-5V10a1.4 1.4 0 0 1 2.8 0V7.2a1.4 1.4 0 0 1 2.8 0v6.3"/><path d="M13.4 20.5c2.9-.3 4.6-2.2 4.6-5V10a1.4 1.4 0 0 0-2.8 0V7.2a1.4 1.4 0 0 0-2.8 0v6.3"/></svg></span><span data-i18n="featDuas">দোয়া শিখুন</span></button>
-        <button class="home-feat-btn" id="feat-home-namaz"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 20.5v-15A2.5 2.5 0 0 1 7.5 3H19v17.5H7.5A2.5 2.5 0 0 0 5 23z"/><path d="M5 20.5A2.5 2.5 0 0 1 7.5 18H19"/><path d="M15.5 3v6l-2-1.6L11.5 9V3"/></svg></span><span data-i18n="featNamaz">নামাজ গাইড</span></button>
-        <button class="home-feat-btn" id="feat-home-calendar"><span class="fic"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg></span><span data-i18n="featCalendar">ইসলামিক ক্যালেন্ডার</span></button>
-      </div>
+      <!-- Fix #79: feature tiles removed at Boss order -->
 
       <!-- নামাজ শিক্ষা (Namaz Shikkha) is hidden for now at the owner's
            request (2026-11-17). The section, its data and all its code are
@@ -341,7 +331,7 @@
         <div id="alarm-nafl"></div>
       </div>
       <div class="card">
-        <h3 data-i18n="alarmForbiddenTitle">নিষিদ্ধ সময়</h3>
+        <h3 class="forbid-title" data-i18n="alarmForbiddenTitle">নিষিদ্ধ সময়</h3>
         <div id="alarm-forbidden"></div>
       </div>
     </section>
@@ -499,17 +489,18 @@
   </main>
 
   <nav id="bottom-nav"><!-- Fix #75: Boss-approved 5-item nav — Home, Features (নামাজ view), Quran, Duas, More (menu incl. Settings). -->
-    <button data-view="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 11L12 3.5 20.5 11"/><path d="M5.5 9.5V20.5h13V9.5"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span data-i18n="nav_home">হোম</span></button>
-    <button data-view="namaz"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></span><span data-i18n="nav_features">ফিচার্স</span></button>
-    <button data-view="quran"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5.5C10 4 7.5 3.5 4 3.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z"/><path d="M12 5.5v14"/></svg></span><span data-i18n="nav_quran">কুরআন</span></button>
-    <button data-view="duas"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M10.6 20.5c-2.9-.3-4.6-2.2-4.6-5V10a1.4 1.4 0 0 1 2.8 0V7.2a1.4 1.4 0 0 1 2.8 0v6.3"/><path d="M13.4 20.5c2.9-.3 4.6-2.2 4.6-5V10a1.4 1.4 0 0 0-2.8 0V7.2a1.4 1.4 0 0 0-2.8 0v6.3"/></svg></span><span data-i18n="nav_duas">দোয়া</span></button>
-    <button data-view="more" id="btn-nav-more"><span class="ic"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span data-i18n="nav_more">অন্যান্য</span></button>
+    <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-emoji" aria-hidden="true">🏠</span></button>
+    <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-emoji" aria-hidden="true">🔔</span><span class="badge hidden" id="notif-badge">১</span></button>
+    <button data-view="quran" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-emoji" aria-hidden="true">📖</span></button>
+    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-emoji" aria-hidden="true">🤲</span></button>
+    <button data-view="more" id="btn-nav-more" aria-label="অন্যান্য" title="অন্যান্য" data-i18n-title="nav_more"><span class="ic ic-emoji" aria-hidden="true">✨</span></button>
   </nav>
 
   <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). Fix #65: Shikkha (Quran) lives here now. -->
   <div id="more-menu" class="hidden">
     <div class="more-head"><b data-i18n="moreTitle">আরও</b><button class="icon-btn" id="btn-more-close" title="বন্ধ করুন" data-i18n-title="closeTitle">✕</button></div>
     <div class="more-grid">
+      <button data-more-view="namaz" data-i18n="nav_features">✨ ফিচার্স</button>
       <button data-more-view="quran" data-i18n="menuLearn">📚 শিক্ষা</button>
       <button data-more-view="qibla" data-i18n="menuQibla">🕋 কিবলা</button>
       <button data-more-view="tasbih" data-i18n="menuTasbih">📿 তাসবিহ</button>

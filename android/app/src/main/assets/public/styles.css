@@ -721,3 +721,183 @@ body.home-bg .optrow .opt{flex:1; display:flex; align-items:center; justify-cont
 body.home-bg .home-feat-bar{margin-top:7px; padding:7px 4px}
 body.home-bg nav button{font-size:10.5px}
 body.home-bg nav button .ic svg{width:21px; height:21px}
+
+/* ============ Fix #79 (17 Dec 2026) — Boss screenshot order ============
+   Bell -> bottom nav Features slot; Features -> old Alarm slot;
+   feature tiles removed; thick GREEN countdown arc (as drawn);
+   one moon only (arc crescent removed); prayer rows glass-like so
+   background image shows clearly through (like opt tiles). */
+body.home-bg .arcbox .ring-track{stroke:rgba(34,197,94,.28); stroke-width:13}
+body.home-bg .arcbox .ring-prog{stroke:#22c55e; stroke-width:13;
+  filter:drop-shadow(0 0 9px rgba(34,197,94,.9))}
+body.home-bg #view-home #prayer-list{background:rgba(6,24,18,.30);
+  -webkit-backdrop-filter:blur(7px) saturate(1.25); backdrop-filter:blur(7px) saturate(1.25)}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.05)}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.72)}
+.forbid-title{color:#e5484d !important}
+.forbid-cell b{color:#e5484d}
+#bottom-nav button{position:relative}
+#bottom-nav .badge{position:absolute; top:2px; right:calc(50% - 20px);
+  background:#e5484d; color:#fff; border-radius:999px; font-size:10px;
+  min-width:16px; height:16px; line-height:16px; padding:0 4px; font-weight:700}
+
+.opt-forbidden,.opt-forbidden span{color:#e5484d !important; font-weight:700}
+/* Fix #79b: arc contained, glass clearer */
+body.home-bg .arcbox{overflow:hidden}
+body.home-bg .arcbox .ring-svg{overflow:hidden}
+body.home-bg .arcbox .ring-track{stroke-width:10}
+body.home-bg .arcbox .ring-prog{stroke-width:10}
+body.home-bg #view-home #prayer-list{background:rgba(6,24,18,.20);
+  -webkit-backdrop-filter:blur(3px) saturate(1.2); backdrop-filter:blur(3px) saturate(1.2)}
+body.home-bg .arcbox .ring-track{stroke:rgba(34,197,94,.55)}
+body.home-bg #view-home #prayer-list{background:rgba(6,24,18,.16);
+  -webkit-backdrop-filter:none; backdrop-filter:none}
+body.home-bg .arcbox .ring-svg{transform:none; width:100%; height:100%}
+
+/* Fix #79 rev (Boss 23:57-23:59): tagline more beautiful — gold gradient + glow + spacing */
+header .brand small{background:linear-gradient(90deg,#b8860b,#ffd700 35%,#fff3b0 50%,#ffd700 65%,#b8860b);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600;letter-spacing:1.2px;text-shadow:0 0 14px rgba(255,215,0,.35)}
+header .brand small::before,header .brand small::after{content:"◆";font-size:7px;vertical-align:2px;color:#ffd700;-webkit-text-fill-color:#ffd700;margin:0 7px}
+#bottom-nav .nav-notif-icon .ic svg{width:27px;height:27px}
+
+/* Fix #79 rev2 (Boss 18 Dec 00:01): emoji-style glossy nav icons, nav lower, arc faint track + gold progress */
+nav{bottom:4px}
+nav button .ic-emoji{display:block;font-size:26px;line-height:1.15;margin-bottom:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) saturate(1.25)}
+nav button.on .ic-emoji{filter:drop-shadow(0 0 8px rgba(240,203,96,.95)) saturate(1.4)}
+#bottom-nav .nav-notif-icon .ic-emoji{font-size:30px}
+body.home-bg .arcbox .ring-track{stroke:rgba(255,255,255,.16);stroke-width:10}
+body.home-bg .arcbox .ring-prog{stroke:#f0cb60;stroke-width:10;filter:drop-shadow(0 0 9px rgba(240,203,96,.9))}
+
+/* Fix #79 rev3 (Boss 18 Dec 00:03): nav emoji icons ONLY, no labels, icons inside boundary, nav at very bottom */
+nav{bottom:2px;overflow:hidden}
+nav button{padding:9px 1px 8px;overflow:hidden}
+nav button .ic-emoji{font-size:28px;line-height:1;margin:0}
+#bottom-nav .nav-notif-icon .ic-emoji{font-size:28px}
+
+/* Fix #79 rev4 (Boss 18 Dec 00:04): nav flush to very bottom edge; prayer rows lower + bigger, home still one screen */
+nav{bottom:0;width:100%;max-width:560px;border-radius:22px 22px 0 0;border-bottom:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+body.home-bg #app{padding-bottom:64px}
+body.home-bg .arcbox{height:min(13.5dvh,104px)}
+body.home-bg .pillrow{margin:5px 0}
+body.home-bg #view-home #prayer-list{margin-top:auto;padding:7px 8px}
+body.home-bg #view-home #prayer-list .prayer-row{padding:10px 10px}
+body.home-bg #view-home #prayer-list .p-name{font-size:17px}
+body.home-bg #view-home #prayer-list .p-range{font-size:15.5px}
+body.home-bg #view-home #prayer-list .p-ic{width:34px;height:34px;font-size:16px}
+body.home-bg .optrow{margin-top:8px}
+
+/* Fix #79 rev5 (Boss 18 Dec 00:14): countdown, pills, timetable, optrow all shifted slightly lower, balanced spacing, one screen */
+body.home-bg .arcbox{margin-top:12px;height:min(13dvh,100px)}
+body.home-bg .pillrow{margin:11px 0 5px}
+body.home-bg #view-home #prayer-list{margin-top:auto}
+body.home-bg .optrow{margin-top:10px;margin-bottom:6px}
+
+/* Fix #79 rev6 (Boss 18 Dec 00:37, green/gold premium image):
+   "My Deen" name ABOVE tagline banner; countdown text as before
+   (current waqt, শেষ হতে বাকি, remaining, পরের waqt — app.js unchanged);
+   sunrise|location|sunset pills below countdown; prayer rows +
+   নিষিদ্ধ সময়/ক্যালেন্ডার GLASS — transparent frosted, background
+   photo clearly visible through, text on glass; nav green/gold,
+   icons only, flush bottom. One screen, no scroll. */
+header .brand{flex-direction:column;gap:3px;text-align:center}
+header .brand .home-logo{display:none}
+body.home-bg header .brand h1{font-size:26px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.75)}
+header .brand small{display:inline-block;background:linear-gradient(180deg,rgba(6,78,59,.92),rgba(4,47,36,.92));
+  border:1.5px solid #d4af37;border-radius:999px;padding:4px 18px;
+  color:#ffe9a8;-webkit-text-fill-color:#ffe9a8;background-clip:border-box;-webkit-background-clip:border-box;
+  font-size:14px;font-weight:700;letter-spacing:.3px;
+  box-shadow:0 0 0 1px rgba(212,175,55,.35),0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,233,168,.35);
+  text-shadow:0 1px 3px rgba(0,0,0,.7)}
+header .brand small::before,header .brand small::after{content:"◆";color:#d4af37;-webkit-text-fill-color:#d4af37}
+/* glass: photo shows through */
+body.home-bg .pillrow .pill{background:rgba(6,40,30,.28);border:1px solid rgba(212,175,55,.65);
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+body.home-bg #view-home #prayer-list{background:rgba(6,40,30,.18);border:1px solid rgba(212,175,55,.55);
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 22px rgba(0,0,0,.30)}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.55);
+  border:1px solid rgba(74,222,128,.65);box-shadow:0 0 16px rgba(34,197,94,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+body.home-bg .optrow .opt{background:rgba(6,40,30,.28);border:1px solid rgba(212,175,55,.65);
+  -webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+/* bottom nav green/gold, icons only, flush */
+nav{background:linear-gradient(180deg,rgba(6,78,59,.96),rgba(3,38,29,.98));
+  border:1.5px solid #d4af37;border-bottom:none;
+  box-shadow:0 -4px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,233,168,.35)}
+nav button.on .ic-emoji{filter:drop-shadow(0 0 10px rgba(74,222,128,.95)) saturate(1.4)}
+
+/* Fix #79 rev8: sand hourglass in countdown centre — no rotation,
+   top chamber empties / bottom fills with the arc fraction */
+.ring-hourglass{line-height:0;filter:drop-shadow(0 0 6px rgba(255,190,60,.8))}
+.ring-hourglass svg{width:15px;height:20px}
+.hg-glass{fill:rgba(255,255,255,.07);stroke:#d4af37;stroke-width:1.4;stroke-linejoin:round}
+.hg-cap{stroke:#d4af37;stroke-width:2;stroke-linecap:round}
+.hg-sand{fill:#f5c542;transition:y .9s linear,height .9s linear}
+.hg-stream{stroke:#f5c542;stroke-width:1;stroke-dasharray:2 2;opacity:0;transition:opacity .9s linear}
+
+/* ============ Fix #79 rev9 (Boss 18 Dec 00:54) — FINAL design, permanent ============
+   Reference: ornate gold arch frame, hanging lantern, My Deen top,
+   ornate green tagline banner, green-gold countdown arc, sunrise|
+   location|sunset pills below countdown, glass prayer rows with waqt
+   icons + সম্পন্ন tick pill, ornate glass ক্যালেন্ডার/নিষিদ্ধ সময়
+   pills, ornate green bottom nav icons only flush. Background: ONLY
+   the Madinah picture (home-bg-madinah.webp) — waqt-changing scenes
+   removed at Boss order. */
+body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#07130d,#0b1e2d)}
+.home-frame,.home-lantern{display:none}
+body.home-bg .home-frame{display:block;position:fixed;inset:0;pointer-events:none;z-index:5}
+.home-frame svg{width:100%;height:100%}
+.frame-arch{fill:none;stroke:#d4af37;stroke-width:3;filter:drop-shadow(0 0 6px rgba(212,175,55,.65))}
+.frame-arch.inner{stroke-width:1.2;opacity:.75}
+body.home-bg .home-lantern{display:block;position:fixed;left:14px;top:118px;width:34px;pointer-events:none;z-index:6;
+  filter:drop-shadow(0 0 12px rgba(255,190,60,.85));transform-origin:50% 0;animation:lanSway 5s ease-in-out infinite alternate}
+@keyframes lanSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.lan-chain{stroke:#d4af37;stroke-width:1.6;stroke-dasharray:3 2}
+.lan-cap,.lan-base{fill:#8a6420;stroke:#f0cb60;stroke-width:1}
+.lan-body{fill:rgba(255,190,60,.20);stroke:#f0cb60;stroke-width:1.4}
+.lan-flame{fill:#ffd76a}
+.lan-drop{fill:#f0cb60}
+@media (prefers-reduced-motion: reduce){body.home-bg .home-lantern{animation:none}}
+/* ornate tagline banner ends */
+header .brand small{position:relative;border-radius:6px;padding:5px 26px;
+  clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+/* green-gold countdown arc */
+body.home-bg .arcbox .ring-prog{stroke:url(#arc-grad);stroke-width:11;
+  filter:drop-shadow(0 0 10px rgba(74,222,128,.75)) drop-shadow(0 0 6px rgba(245,197,66,.6))}
+body.home-bg .arcbox .ring-track{stroke:rgba(255,255,255,.20)}
+/* glass rows: waqt icon gold, সম্পন্ন tick pill when done */
+body.home-bg #view-home #prayer-list .p-ic{background:rgba(6,60,44,.45);border:1px solid rgba(212,175,55,.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+body.home-bg #view-home #prayer-list .done-circle.done-pill{width:auto;height:24px;border-radius:999px;
+  padding:0 10px;font-size:11.5px;font-weight:700;white-space:nowrap;
+  background:linear-gradient(180deg,#16a34a,#065f46);border:1px solid #4ade80;color:#fff;
+  box-shadow:0 0 10px rgba(34,197,94,.55)}
+body.home-bg #view-home #prayer-list .done-circle.done-pill::after{content:none}
+/* ornate glass opt pills */
+body.home-bg .optrow .opt{border-radius:999px;border:1.5px solid #d4af37;
+  background:linear-gradient(180deg,rgba(6,60,44,.42),rgba(4,40,30,.42));
+  box-shadow:inset 0 1px 0 rgba(255,233,168,.4),0 4px 14px rgba(0,0,0,.35)}
+/* ornate green bottom nav with centre dome notch, icons only, flush */
+nav{border-radius:26px 26px 0 0}
+nav::before{content:"";position:absolute;left:50%;top:-11px;transform:translateX(-50%);
+  width:74px;height:22px;background:linear-gradient(180deg,rgba(6,78,59,.98),rgba(6,78,59,.96));
+  border:1.5px solid #d4af37;border-bottom:none;border-radius:60px 60px 0 0;pointer-events:none}
+nav button .ic-emoji{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)) saturate(1.35) sepia(.35)}
+
+/* Fix #79 rev10 (Boss 18 Dec 00:56): countdown background invisible —
+   Madinah photo clearly visible through countdown; dome bigger */
+body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp") center 24% / 168% auto no-repeat fixed,linear-gradient(180deg,#07130d,#0b1e2d)}
+body.home-bg .arcbox,body.home-bg .home-ring.arcbox{background:transparent;border:none;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+body.home-bg .arcbox .ring-track{stroke:rgba(255,255,255,.10)}
+body.home-bg .arcbox .ring-center{background:transparent;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+
+/* Fix #79 rev11 (Boss 18 Dec 01:04): selected line below tagline banner —
+   gold, beautiful, one screen */
+body.home-bg .home-quote{font-size:14px;line-height:1.45;margin:4px 14px 0;font-weight:700;
+  background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#d4af37);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(245,197,66,.35))}
+body.home-bg .home-quote span{font-size:11px;color:#ffe9a8;-webkit-text-fill-color:#ffe9a8}
