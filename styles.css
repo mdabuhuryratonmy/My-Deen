@@ -1329,3 +1329,6 @@ html body[data-home-bg="asr"],body.home-bg[data-home-bg="asr"]{background:url("i
 html body[data-home-bg="maghrib"],body.home-bg[data-home-bg="maghrib"]{background:url("img/home-bg-madinah-maghrib.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#e8906a)}
 html body[data-home-bg="isha"],html body[data-home-bg="tahajjud"],body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]{background:url("img/home-bg-madinah-night.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#0a1a2e)}
 html body[data-home-bg="dhuhr"],body.home-bg[data-home-bg="dhuhr"]{background:url("img/home-bg-madinah.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#7ec3ee)}
+
+/* Fix #90 Build48: Tahajjud ONLY below Isha row — top pills sunrise|location|sunset only */
+body.home-bg .pillrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}

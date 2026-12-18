@@ -404,7 +404,7 @@ const fajrPres = list.filter(a=>a.prayerId==="Fajr" && a.type.startsWith("preaza
 const fajrDiffs = fajrPres.map(a=>(fajrAzan.at - a.at + 86400000) % 86400000);
 check("Fix #86 Boss selected UI: Tahajjud LAST below Isha, tahajjud pill, large countdown circle, ornate frame",
   src.includes('const HOME_PRAYER_IDS = [...PRAYER_IDS, "Tahajjud"]') &&
-  html.includes('id="pill-tahajjud"') && html.includes('viewBox="0 0 250 250"') &&
+  !html.includes('id="pill-tahajjud"') && css.includes("Fix #90") && html.includes('viewBox="0 0 250 250"') &&
   src.includes("2 * Math.PI * 107") && css.includes("Fix #86 Boss selected design") &&
   css.includes("Fix #89") && !html.includes('class="home-frame"') && css.includes("100% 100% no-repeat"), "fix86");
 check("Fix #82: pre-azan ONCE, 5 min before azan (no T-2)", fajrAzan && fajrPres.length===1 && fajrDiffs.includes(300000) && !fajrDiffs.includes(120000));

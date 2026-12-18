@@ -2876,10 +2876,9 @@ function renderPrayers(){
   const list = $("#prayer-list");
   if(!timings){
     renderHomeRing(); renderHomeQuote();
-    const _psr=$("#pill-sunrise"),_pss=$("#pill-sunset"),_ptj=$("#pill-tahajjud"),_pl=$("#pill-loc");
+    const _psr=$("#pill-sunrise"),_pss=$("#pill-sunset"),_pl=$("#pill-loc");
     if(_psr)_psr.textContent=`🌅 ${Lb("সূর্যোদয়","Sunrise")} —`;
     if(_pss)_pss.textContent=`🌇 ${Lb("সূর্যাস্ত","Sunset")} —`;
-    if(_ptj)_ptj.textContent=`🌙 ${Lb("তাহাজ্জুদ","Tahajjud")} —`;
     if(_pl)_pl.textContent=`📍 ${hasLocation()?displayCity()+", "+displayCountry():Lb("অবস্থান সেট করুন","Set location")}`;
     list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${pname(pid)}</span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
       + (hasLocation() ? `<p class="muted center">${t("loadErr")}</p>` : `<button class="btn block mt loc-cta" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`);
@@ -6270,8 +6269,6 @@ function renderSunLine(){
   const psr = $("#pill-sunrise"), pss = $("#pill-sunset"); // Fix #75 home pills
   if (psr) psr.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)}`;
   if (pss) pss.textContent = `🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
-  const ptj = $("#pill-tahajjud"); // Fix #86 selected design fourth pill
-  if (ptj && timings.Lastthird) ptj.textContent = `🌙 ${Lb("তাহাজ্জুদ", "Tahajjud")} ${fmtTimeNoSuffix(timings.Lastthird)}`;
 }
 
 /* ---------------- real-time location (auto-detect city) ----------------
