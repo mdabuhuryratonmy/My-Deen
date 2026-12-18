@@ -2157,7 +2157,7 @@ const PRAYER_IDS = ["Fajr","Dhuhr","Asr","Maghrib","Isha"];
    then the five fard prayers. PRAYER_IDS itself is untouched: the alarm
    scheduler, checkAzan and the tracker all loop over the five fard only
    (Tahajjud stays a silent notification, never an azan). */
-const HOME_PRAYER_IDS = ["Tahajjud", ...PRAYER_IDS];
+const HOME_PRAYER_IDS = [...PRAYER_IDS, "Tahajjud"]; // Fix #86 Boss selected design: Fajr Dhuhr Asr Maghrib Isha, Tahajjud LAST below Isha
 let timings = null, hijriInfo = null, timingsDate = null;
 function toMin(hhmm){ const m = String(hhmm).match(/(\d+):(\d+)/); return m ? (+m[1])*60 + (+m[2]) : null; }
 /* Minutes (0–1439, wrapping) → "HH:MM". */
@@ -2823,7 +2823,7 @@ function homeRingState(now=locNow()){
   const remainSec = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
   return {nextId: nx.id, start, end, frac, remainFrac, remainSec};
 }
-const RING_CIRCUMFERENCE = Math.PI * 107; // Fix #75: arc r=107 in index.html SVG
+const RING_CIRCUMFERENCE = 2 * Math.PI * 107; // Fix #86: large countdown CIRCLE r=107, gold arc fills zero→full
 function renderHomeRing(now=locNow()){
   const disc = $("#home-ring");
   if (!disc) return;
@@ -6260,6 +6260,8 @@ function renderSunLine(){
   const psr = $("#pill-sunrise"), pss = $("#pill-sunset"); // Fix #75 home pills
   if (psr) psr.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)}`;
   if (pss) pss.textContent = `🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
+  const ptj = $("#pill-tahajjud"); // Fix #86 selected design fourth pill
+  if (ptj && timings.Lastthird) ptj.textContent = `🌙 ${Lb("তাহাজ্জুদ", "Tahajjud")} ${fmtTimeNoSuffix(timings.Lastthird)}`;
 }
 
 /* ---------------- real-time location (auto-detect city) ----------------

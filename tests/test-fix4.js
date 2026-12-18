@@ -402,6 +402,11 @@ check("alarm list has 5 azan + 5 pre-azan by default (Fix #82: one pre-azan)", l
 const fajrAzan = list.find(a=>a.prayerId==="Fajr" && a.type==="azan-v2");
 const fajrPres = list.filter(a=>a.prayerId==="Fajr" && a.type.startsWith("preazan"));
 const fajrDiffs = fajrPres.map(a=>(fajrAzan.at - a.at + 86400000) % 86400000);
+check("Fix #86 Boss selected UI: Tahajjud LAST below Isha, tahajjud pill, large countdown circle, ornate frame",
+  src.includes('const HOME_PRAYER_IDS = [...PRAYER_IDS, "Tahajjud"]') &&
+  html.includes('id="pill-tahajjud"') && html.includes('viewBox="0 0 250 250"') &&
+  src.includes("2 * Math.PI * 107") && css.includes("Fix #86 Boss selected design") &&
+  css.includes("border-radius:150px 150px 26px 26px") && css.includes("z-index:35;pointer-events:none") && css.includes("14px 100% no-repeat"), "fix86");
 check("Fix #82: pre-azan ONCE, 5 min before azan (no T-2)", fajrAzan && fajrPres.length===1 && fajrDiffs.includes(300000) && !fajrDiffs.includes(120000));
 check("Fix #82: pre-azan ids 51–55 only", list.filter(a=>a.type.startsWith("preazan")).map(a=>a.id).sort((x,y)=>x-y).join(",")==="51,52,53,54,55");
 check("no tahajjud alarm when its toggle is off", !list.some(a=>a.type==="tahajjud"));
@@ -3980,10 +3985,10 @@ Object.assign(settings, _savedTz);
           els["#ring-remain"].textContent === "০০:২২:০০" &&
           els["#ring-next-at"].textContent === "পরের: মাগরিব ৬:৫৮" &&
           !css.includes(".p-countdown"), "Asr gold, ring counts to Maghrib");
-        check("Fix #65: Home shows a 6th Tahajjud pill at the top of the stack with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
+        check("Fix #65 (UPDATED Fix #86 Boss): Home shows Tahajjud LAST below Isha with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
           _pl65.includes('data-detail="Tahajjud"') && _pl65.includes("রাতের শেষ তৃতীয়াংশ") &&
-          _pl65.indexOf('data-detail="Tahajjud"') < _pl65.indexOf('data-detail="Fajr"') &&
-          (_pl65.match(/p-range/g)||[]).length === 6 && _pl65.includes("৪:২৪ – ৬:৫৮"), "Tahajjud top, ranges");
+          _pl65.indexOf('data-detail="Tahajjud"') > _pl65.indexOf('data-detail="Isha"') &&
+          (_pl65.match(/p-range/g)||[]).length === 6 && _pl65.includes("৪:২৪ – ৬:৫৮"), "Tahajjud last, ranges");
         check("Fix #65: the location pill shows the place in the app language (Bengali)",
           els["#pill-loc"].textContent.includes("চেমর") && els["#pill-loc"].textContent.includes("মালয়েশিয়া"), els["#pill-loc"].textContent);
         // -- Tahajjud current in the last third (03:30) --
@@ -4430,7 +4435,7 @@ Object.assign(settings, _savedTz);
           check("Fix #72: inside the evening forbidden window the ring still counts to Maghrib",
             _st72g.nextId === "Maghrib" && _st72g.remainSec === 480, `remain ${_st72g.remainSec}`);
 
-          const _C24 = Math.PI * 107;
+          const _C24 = 2 * Math.PI * 107; // Fix #86 full countdown circle
           // rev24: arc DECREASES — full at start (offset 0), near-empty at end.
           _mock72(_at72(16, 24)); renderPrayers();
           const _offStart24 = parseFloat(els["#ring-prog"].style.strokeDashoffset);
@@ -4448,7 +4453,7 @@ Object.assign(settings, _savedTz);
           _mock72(_at72(19, 34)); renderPrayers();
           // Crescent + dashoffset follow the fraction (19:34 = halfway).
           _mock72(_at72(19, 34)); renderPrayers();
-          const _C72 = Math.PI * 107;
+          const _C72 = 2 * Math.PI * 107; // Fix #86 full countdown circle
           check("Fix #72: crescent rides the ring tip (rotate frac×360°) and the gold arc dashoffset matches",
             els["#ring-crescent"].style.left === "50.00%" && els["#ring-crescent"].style.transform === "translate(-50%,-50%)" &&
             Math.abs(parseFloat(els["#ring-prog"].style.strokeDashoffset) - _C72 * 0.5) < 0.01 &&

@@ -65,9 +65,9 @@
            sunrise / sunset pills, prayer card, alarm|calendar row,
            feature tiles, 5-item bottom nav. All one screen. -->
       <div class="home-ring arcbox" id="home-ring" aria-hidden="true">
-        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false"><defs><linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d97706"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
-          <path class="ring-track" d="M 18 118 A 107 107 0 0 1 232 118"></path>
-          <path class="ring-prog" id="ring-prog" d="M 18 118 A 107 107 0 0 1 232 118"></path>
+        <svg class="ring-svg" viewBox="0 0 250 250" focusable="false"><defs><linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
+          <circle class="ring-track" cx="125" cy="125" r="107"></circle>
+          <circle class="ring-prog" id="ring-prog" cx="125" cy="125" r="107"></circle>
         </svg>
         <!-- Fix #85 Build 47: no start/end text labels (Boss order); golden arc full at waqt start, empty at end -->
         <div class="ring-center">
@@ -88,6 +88,7 @@
         <span class="pill" id="pill-sunrise">🌅 —</span>
         <button class="loc-pill pill" id="pill-loc">📍 —</button>
         <span class="pill" id="pill-sunset">🌇 —</span>
+        <span class="pill" id="pill-tahajjud">🌙 —</span>
       </div>
 
       <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
@@ -502,7 +503,7 @@
     <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span></button>
     <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="badge hidden" id="notif-badge">১</span></button>
     <button data-view="quran" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14"/></svg></span></button>
-    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5V6.8a1.6 1.6 0 0 1 3.2 0v3.7"/><path d="M11.7 10.5V5.4a1.6 1.6 0 0 1 3.2 0v5.1"/><path d="M14.9 10.5V6.8a1.6 1.6 0 0 1 3.2 0v5.7c0 4.2-2.8 7.5-7.1 7.5-3.4 0-5.6-1.7-7.2-4.7L2.6 13c-.5-1 .1-2.1 1.1-2.3.7-.2 1.4.2 1.9.8l1.7 2.3"/></svg></span></button>
+    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"><path d="M10.6 21.5c-2.9-.4-5-2.3-6.2-5.6L2.7 11c-.3-.9.8-1.6 1.6-1l1.5 1.2V5.4c0-.8 1.2-.8 1.2 0v4.2h.7V4.2c0-.8 1.2-.8 1.2 0v5.4h.7V5.4c0-.8 1.2-.8 1.2 0v7.1c0 3.2.3 6.2-.2 9Z"/><path d="M13.4 21.5c2.9-.4 5-2.3 6.2-5.6l1.7-4.9c.3-.9-.8-1.6-1.6-1l-1.5 1.2V5.4c0-.8-1.2-.8-1.2 0v4.2h-.7V4.2c0-.8-1.2-.8-1.2 0v5.4h-.7V5.4c0-.8-1.2-.8-1.2 0v7.1c0 3.2-.3 6.2.2 9Z"/></svg></span></button>
     <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
   </nav>
 
