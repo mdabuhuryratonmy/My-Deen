@@ -113,8 +113,16 @@ public final class AlarmScheduler {
        again unconditionally before creating v5 with the raw sounds,
        so no silent v4 state can survive and no backed-up silent v5
        state can attach. Names, descriptions, sounds and importance are
-       unchanged — only the IDs move. */
-    public static final int CHANNEL_VERSION = 9;
+       unchanged — only the IDs move.
+       Fix #80 (18 Dec 2026): 9 → 10 — the azan was not playing. The
+       foreground service stays the primary sounding path, but it is no
+       longer the ONLY one: a fresh sounding "azan-v3" channel (HIGH,
+       R.raw.azan — an ID that has never existed on his phone, so no
+       backup-restored silent state can attach) is the fallback when
+       the service cannot start or fails before the azan audibly
+       starts. The bump deletes + recreates every sounding channel
+       (azan-v3 included) once on next open. */
+    public static final int CHANNEL_VERSION = 10;
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -133,8 +141,11 @@ public final class AlarmScheduler {
         current dhikr pair is v5; the retired v4 pair AND its silent
         twins stay in this list ONLY so the v9 migration deletes them
         (the one deliberate exception to "no silent channels here" —
-        they are never created below again). */
+        they are never created below again). Fix #80: "azan-v3" joins
+        the list — the sounding azan FALLBACK channel (the service is
+        still primary); azan-v2-silent stays out (no sound). */
     private static final String[] SOUNDING_CHANNEL_IDS = {
+        "azan-v3",
         "preazan-v2", "preazan-fajr", "preazan-dhuhr", "preazan-asr",
         "preazan-maghrib", "preazan-isha", "preazan-jumuah",
         "duha", "prayer-reminder", "dhikr-durood-v5", "dhikr-istighfar-v5",
@@ -499,12 +510,25 @@ public final class AlarmScheduler {
             // plays as media from AzanPlaybackService, and its visual
             // notification posts on azan-v2-silent.
             // Fix #43: the sounding azan-v2 channel is DELETED outright
-            // (never created) — the service is the only sounding azan
-            // path. Any code that still posts on azan-v2 (stale build,
-            // stale alarm) now posts to a deleted channel and stays
-            // silent instead of ringing a channel sound that the next
-            // notification would cut dead.
+            // (never created). Any code that still posts on azan-v2
+            // (stale build, stale alarm) now posts to a deleted channel
+            // and stays silent instead of ringing a channel sound that
+            // the next notification would cut dead.
+            // Fix #80: the azan was not playing at all — a single
+            // sounding path with its failure ignored meant one blocked
+            // foreground-service start silenced the whole azan. The
+            // service stays PRIMARY, but a FRESH sounding channel
+            // "azan-v3" (HIGH, R.raw.azan) is now the fallback:
+            // AlarmReceiver posts the visual on it when the service
+            // cannot start, and AzanPlaybackService posts on it when
+            // it fails before the azan audibly starts. A channel sound
+            // can still be cut by a later notification (the Fix #43
+            // concern) — that is now the lesser failure next to no
+            // azan at all, and it only ever sounds when the media
+            // path already failed, so the azan never plays twice.
             nm.deleteNotificationChannel("azan-v2");
+            createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan);
             // Fix #38: silent azan channel — a "নিঃশব্দ" alarm posts here,
             // so no sound plays (before this it still rang on azan-v2).
             createChannel(nm, ctx, "azan-v2-silent", "Azan (silent)", "Prayer time alerts without sound",

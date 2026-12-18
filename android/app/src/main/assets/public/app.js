@@ -5416,7 +5416,7 @@ async function scheduleNativeDhikr(){
      channel once created/restored silent can never be repaired in
      place, so the reminders move to IDs that have never existed on his
      phone. The native side deletes the v4 pair and creates v5 with the
-     raw sounds (AlarmScheduler.ensureChannels, CHANNEL_VERSION 9). */
+     raw sounds (AlarmScheduler.ensureChannels, CHANNEL_VERSION 10 since Fix #80). */
   const _dChan = settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent";
   const _iChan = settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent";
   try {

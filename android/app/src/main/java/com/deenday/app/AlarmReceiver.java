@@ -48,6 +48,8 @@ import org.json.JSONObject;
  * azan — the service is the only sounding azan path, and there is no
  * channel fallback any more (a channel sound is cut dead by the next
  * notification). If the service cannot start, the azan is visual-only.
+ * (Superseded by Fix #80 below: that visual-only failure is exactly
+ * why the azan did not play; azan-v3 is now the fallback.)
  * Silent azans (type "azan-v2-silent") are unchanged: notification
  * only, no service. Pre-azan reminders (per-waqt types "preazan-fajr"
  * etc., Friday Dhuhr "preazan-jumuah", legacy "preazan-v2") post on
@@ -94,6 +96,17 @@ import org.json.JSONObject;
  * clip and no TTS (the notification still posts and the alarm still
  * re-arms for tomorrow). Legacy alarms with at=0 keep playing as
  * before.
+ *
+ * Fix #80 (18 Dec 2026): the azan was not playing. The receiver used
+ * to ignore startClipService's result for the azan and always post
+ * the visual silently, so a blocked/failed foreground-service start
+ * meant no azan sound at all (pre-azan/dhikr already fell back to
+ * their sounding channels; the azan did not). Now, when the azan
+ * service cannot start and the delivery is not stale, the visual
+ * posts on the fresh sounding "azan-v3" channel (R.raw.azan) so the
+ * azan still sounds; when the service starts, the visual stays
+ * silent exactly as before (never twice). A stale azan still posts
+ * nothing and sounds nothing.
  *
  * Fix #73 (17 Dec 2026): a stale prayer-family delivery posts NO
  * notification at all. Fix #70 silenced the sound but still posted
@@ -150,18 +163,22 @@ public class AlarmReceiver extends BroadcastReceiver {
             // Fix #42: a sounding azan plays as real media, not as the
             // channel sound — start the playback service and post the
             // visual notification silently (no double azan).
-            // Fix #43: the visual is ALWAYS silent for a sounding azan
-            // — the service is the only sounding azan path; if it
-            // cannot start, the azan is visual-only (never the sounding
-            // channel, whose sound the next notification would cut dead).
+            // Fix #43: the visual is silent for a sounding azan whenever
+            // the service started (no double azan). Fix #80: if the
+            // service could NOT start and the delivery is not stale,
+            // the visual falls back to the sounding azan-v3 channel so
+            // the azan still sounds — the old always-silent visual
+            // (result ignored) is why a blocked service start meant
+            // no azan at all.
             // Fix #63: pre-azan + dhikr sounds use the same service
             // (no permission needed) — see the class note. The visual
             // is silent whenever the service started the clip.
             String visualChannel = type;
             if ("azan-v2".equals(type)) {
                 // Fix #65: a stale azan never rings (see the class note).
-                if (!stale) startClipService(context, id, title, body, "azan");
-                visualChannel = "azan-v2-silent";
+                boolean fgsOk = false;
+                if (!stale) fgsOk = startClipService(context, id, title, body, "azan");
+                visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";
             } else if (type.startsWith("preazan")) {
                 boolean fgsOk = false;
                 // Fix #65: a stale pre-azan never speaks — and it must not

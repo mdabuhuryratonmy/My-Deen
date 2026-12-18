@@ -2189,13 +2189,14 @@ Object.assign(settings, _savedTz);
         _javaAzan42.includes("R.raw.azan") && _javaAzan42.includes("MediaPlayer") && _javaAzan42.includes("AUDIOFOCUS_GAIN"), "media + focus");
       check("Fix #42: azan service goes foreground on the silent channel and keeps the notification when done",
         _javaAzan42.includes("startForeground(id, n)") && _javaAzan42.includes('"azan-v2-silent"') && _javaAzan42.includes("stopForeground(false)"), "silent visual");
-      check("Fix #42 (UPDATED Fix #43): the azan service has NO channel-sound fallback at all — no fallbackToChannelSound and no sounding-channel literal anywhere in the service",
-        !_javaAzan42.includes("fallbackToChannelSound") && !_javaAzan42.includes('"azan-v2"'), "no fallback");
+      check("Fix #42 (UPDATED Fix #80): the azan service channel fallback is ONLY the fresh azan-v3 (pre-start failure) — no fallbackToChannelSound and no azan-v2 sounding literal anywhere in the service",
+        !_javaAzan42.includes("fallbackToChannelSound") && !_javaAzan42.includes('"azan-v2"') &&
+        _javaAzan42.includes('"azan-v3"') && _javaAzan42.includes("postSoundingFallback(start,"), "azan-v3 fallback only");
       check("Fix #42: azan service never ducks for a notification ding (keeps playing at full volume)",
         _javaAzan42.includes("AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK") && _javaAzan42.includes("setWillPauseWhenDucked(false)"), "no duck");
       // Receiver routing pins.
-      check("Fix #42 (UPDATED Fix #43): AlarmReceiver posts the visual for a sounding azan ALWAYS silently — no sounding-channel branch anywhere in the routing",
-        _javaRecv42.includes('visualChannel = "azan-v2-silent"') && !_javaRecv42.includes(': "azan-v2"'), "always silent");
+      check("Fix #42 (UPDATED Fix #80): AlarmReceiver posts the azan visual silently when the service started, on sounding azan-v3 only when it could not start and the delivery is not stale",
+        _javaRecv42.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') && !_javaRecv42.includes(': "azan-v2"'), "silent unless FGS failed");
       check("Fix #42: AlarmReceiver shows the full text (BigTextStyle) so the waqt name is always visible",
         _javaRecv42.includes("BigTextStyle"), "big text");
       check("Fix #42: AlarmReceiver still speaks the body with Bengali TTS (announcement unchanged)",
@@ -2293,10 +2294,13 @@ Object.assign(settings, _savedTz);
         _schedAzanFn43.includes('.filter(a=>a.sound!=="azan")'), "azan filtered");
       check("Fix #43: the native side deletes the sounding azan-v2 channel and never creates it",
         _javaSched43.includes('deleteNotificationChannel("azan-v2")') && !_javaSched43.includes('createChannel(nm, ctx, "azan-v2"'), "native deletes v2");
-      check("Fix #43: the azan service has no channel fallback (no fallbackToChannelSound, no sounding-channel literal)",
-        !_javaAzan43.includes("fallbackToChannelSound") && !_javaAzan43.includes('"azan-v2"'), "no fallback");
-      check("Fix #43: the receiver posts the sounding-azan visual ALWAYS silently (no sounding-channel branch)",
-        _javaRecv43.includes('visualChannel = "azan-v2-silent"') && !_javaRecv43.includes(': "azan-v2"'), "always silent");
+      check("Fix #43 (UPDATED Fix #80): the azan service channel fallback is only azan-v3 on pre-start failure (no fallbackToChannelSound, no azan-v2 literal)",
+        !_javaAzan43.includes("fallbackToChannelSound") && !_javaAzan43.includes('"azan-v2"') &&
+        _javaAzan43.includes('String channel = start.isAzan() ? "azan-v3"'), "azan-v3 fallback only");
+      check("Fix #43 (UPDATED Fix #80): the receiver posts the azan visual silently when the service started; sounding azan-v3 only on FGS-start failure, never when stale",
+        _javaRecv43.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
+        _javaRecv43.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
+        !_javaRecv43.includes(': "azan-v2"'), "silent unless FGS failed");
       // Service hardening pins.
       check("Fix #43: the service retries audio focus (FOCUS_ATTEMPTS) and then plays without focus instead of staying silent",
         _javaAzan43.includes("FOCUS_ATTEMPTS") && _javaAzan43.includes("FOCUS_RETRY_WAIT_MS") && _javaAzan43.includes("without focus"), "focus retry");
@@ -3130,10 +3134,10 @@ Object.assign(settings, _savedTz);
       // (same IDs kept, so stored alarms keep working).
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
-      check("Fix #58 (UPDATED Fix #71): CHANNEL_VERSION is recorded in one place (9 — bumped by Fix #71) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 9;") &&
+      check("Fix #58 (UPDATED Fix #80): CHANNEL_VERSION is recorded in one place (10 — bumped by Fix #80 for azan-v3) with the bump rule in the comment",
+        _sched58.includes("public static final int CHANNEL_VERSION = 10;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
-        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v9 marker");
+        _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v10 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #58 (UPDATED Fix #59/#62/#71): the migration list holds the sounding channels (preazan family, duha, dhikr v5 pair, unlock reminder pair) plus the retired dhikr v4 pair + silent twins for deletion",
         _arr58.includes('"preazan-v2"') && _arr58.includes('"duha"') &&
@@ -3141,8 +3145,8 @@ Object.assign(settings, _savedTz);
         _arr58.includes('"dhikr-durood-v4"') && _arr58.includes('"dhikr-istighfar-v4"') &&
         _arr58.includes('"dhikr-durood-v4-silent"') && _arr58.includes('"dhikr-istighfar-v4-silent"') &&
         _arr58.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr58.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "sounding + retired v4");
-      check("Fix #58 (UPDATED Fix #71): the migration list holds NO current silent channel and NO azan channel (only the retired v4 silent twins, for deletion; azan plays as media, untouched)",
-        !_arr58.includes("dhikr-durood-v5-silent") && !_arr58.includes("dhikr-istighfar-v5-silent") && !_arr58.includes("duha-silent") && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only + retired v4");
+      check("Fix #58 (UPDATED Fix #80): the migration list holds NO current silent channel; the only azan entry is the sounding azan-v3 fallback (no azan-v2/azan; retired v4 silent twins only for deletion)",
+        !_arr58.includes("dhikr-durood-v5-silent") && !_arr58.includes("dhikr-istighfar-v5-silent") && !_arr58.includes("duha-silent") && !_arr58.includes("azan-v2-silent") && _arr58.includes('"azan-v3"') && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only + azan-v3 + retired v4");
       check("Fix #58: migrateChannelsIfNeeded returns early when the stored version is current, else deletes each sounding channel and stores the new version",
         _sched58.includes("public static void migrateChannelsIfNeeded(Context ctx)") &&
         _sched58.includes("prefs.getInt(KEY_CHANNEL_VERSION, 0) == CHANNEL_VERSION") &&
@@ -3164,9 +3168,11 @@ Object.assign(settings, _savedTz);
       check("Fix #58: the marker lives in the same \"mydeen\" prefs Auto Backup restores (a pre-fix backup has no marker, so the migration runs)",
         _sched58.includes('ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)') &&
         _sched58.includes('public static final String PREFS = "mydeen";'), "prefs");
-      check("Fix #58: azan path untouched — no azan channel is deleted by the migration and the sounding azan-v2 channel stays deleted",
-        !_arr58.includes('"azan-v2"') && _sched58.includes('nm.deleteNotificationChannel("azan-v2");') &&
-        !_sched58.includes('createChannel(nm, ctx, "azan-v2"'), "azan untouched");
+      check("Fix #58 (UPDATED Fix #80): azan-v3 fallback channel is created HIGH with R.raw.azan and is in the migration list; azan-v2 stays deleted and never created",
+        _arr58.includes('"azan-v3"') && !_arr58.includes('"azan-v2"') &&
+        _sched58.includes('nm.deleteNotificationChannel("azan-v2");') &&
+        _sched58.includes('createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan)') &&
+        !_sched58.includes('createChannel(nm, ctx, "azan-v2"'), "azan-v3 fallback");
       check("Fix #58 (UPDATED Fix #71): JS schedule path follows the rename — dhikr schedules into the v5 channels",
         src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
         src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"'), "JS v5");
@@ -3187,9 +3193,9 @@ Object.assign(settings, _savedTz);
       const _recv59 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _crypto59 = require("crypto");
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
-      check("Fix #59 (UPDATED Fix #71): the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 9 after the Fix #71 bump",
+      check("Fix #59 (UPDATED Fix #80): the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 10 after the Fix #80 bump",
         _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
-        _sched58.includes("public static final int CHANNEL_VERSION = 9;"), "v9 marker");
+        _sched58.includes("public static final int CHANNEL_VERSION = 10;"), "v10 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #59 (UPDATED Fix #71): the migration list holds the six per-waqt channels, the dhikr v5 pair and the retired v4 deletions",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -3425,9 +3431,9 @@ Object.assign(settings, _savedTz);
     {
       const _sched = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #62 (UPDATED Fix #71): AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so the migration removes it; CHANNEL_VERSION 9",
+      check("Fix #62 (UPDATED Fix #80): AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so the migration removes it; CHANNEL_VERSION 10",
         !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 9") && _snd.includes('"prayer-reminder"') && !_snd.includes('"duha-silent"'), "native channels");
+        _sched.includes("CHANNEL_VERSION = 10") && _snd.includes('"prayer-reminder"') && _snd.includes('"azan-v3"') && !_snd.includes('"duha-silent"'), "native channels");
     }
     check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
       !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
@@ -3832,8 +3838,8 @@ Object.assign(settings, _savedTz);
       const _recv63b = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
       const _az63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
       const _snd63 = _sched63.slice(_sched63.indexOf("SOUNDING_CHANNEL_IDS"), _sched63.indexOf("};", _sched63.indexOf("SOUNDING_CHANNEL_IDS")));
-      check("Fix #63 (UPDATED Fix #71): CHANNEL_VERSION is 9 (v9 deletes the retired dhikr v4 pair and re-creates every sounding channel once more on next open)",
-        _sched63.includes("public static final int CHANNEL_VERSION = 9;"), "v9");
+      check("Fix #63 (UPDATED Fix #80): CHANNEL_VERSION is 10 (v10 re-creates every sounding channel incl. the new azan-v3 fallback once more on next open)",
+        _sched63.includes("public static final int CHANNEL_VERSION = 10;"), "v10");
       check("Fix #63: the dhikr alarms are native exact alarms now (arm/disarm/rearm + their own storage, not the prayer list)",
         _sched63.includes("armDhikr") && _sched63.includes("disarmDhikr") && _sched63.includes("rearmDhikrAfterFire") &&
         _sched63.includes("rearmDhikrOnBoot") && _sched63.includes('KEY_DHIKR_ALARMS'), "native dhikr");
@@ -4031,9 +4037,10 @@ Object.assign(settings, _savedTz);
         check("Fix #65: the unlock receiver plays ONLY the durood (DuroodPlayer.playOnce) — no pre-azan, no speak, no azan service on unlock",
           javaUnlock.includes("DuroodPlayer.playOnce") && !javaUnlock.includes("preazan") && !javaUnlock.includes("speakText") && !javaUnlock.includes("AzanPlaybackService"),
           "unlock = durood only");
-        check("Fix #65 (UPDATED Fix #70): the native receiver drops stale alarm deliveries (older than the 2-minute sounding grace) instead of playing the pre-azan/azan late on unlock",
+        check("Fix #65 (UPDATED Fix #70/#80): the native receiver drops stale alarm deliveries (older than the 2-minute sounding grace) instead of playing the pre-azan/azan late on unlock — azan-v3 fallback is stale-gated too",
           javaReceiver.includes("AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L") && !javaReceiver.includes("private static final long STALE_ALARM_WINDOW_MS") &&
-          javaReceiver.includes("isStaleDelivery") && javaReceiver.includes("if (!stale) startClipService"),
+          javaReceiver.includes("isStaleDelivery") && javaReceiver.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
+          javaReceiver.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";'),
           "stale guard");
 
         // -- Once-per-waqt announcement (checkAzan) --
@@ -4265,14 +4272,15 @@ Object.assign(settings, _savedTz);
         javaReceiver.includes('boolean stale = (type.startsWith("preazan") || type.startsWith("azan-v2")') &&
         javaReceiver.includes('"tahajjud".equals(type)') && javaReceiver.includes('"forbidden".equals(type)') &&
         javaReceiver.includes("if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());") &&
-        javaReceiver.includes('if (!stale) startClipService(context, id, title, body, "azan")') &&
+        javaReceiver.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
+        javaReceiver.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
         javaReceiver.includes("if (stale) toSpeak = null;") &&
         javaReceiver.includes("NotificationManagerCompat.from(context).notify(id, builder.build())") &&
         javaReceiver.includes("AlarmScheduler.rescheduleNextDay(context, alarm)"), "stale = no notification, re-arm only");
-      // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION 9 --
+      // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION (10 since Fix #80) --
       const _ensure71 = javaSched.slice(javaSched.indexOf("public static void ensureChannels"));
-      check("Fix #71: CHANNEL_VERSION is 9 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
-        javaSched.includes("public static final int CHANNEL_VERSION = 9;") &&
+      check("Fix #71 (UPDATED Fix #80): CHANNEL_VERSION is 10 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
+        javaSched.includes("public static final int CHANNEL_VERSION = 10;") &&
         ["dhikr-durood-v4","dhikr-istighfar-v4","dhikr-durood-v4-silent","dhikr-istighfar-v4-silent"].every(id=>
           _ensure71.includes(`deleteNotificationChannel("${id}")`) &&
           _ensure71.indexOf(`deleteNotificationChannel("${id}")`) < _ensure71.indexOf('createChannel(nm, ctx, "dhikr-durood-v5"')) &&
@@ -4289,17 +4297,17 @@ Object.assign(settings, _savedTz);
         javaReceiver.includes('"dhikr-istighfar-v5"') && javaReceiver.includes('"dhikr-durood-v5"') &&
         !javaReceiver.includes('"dhikr-durood-v4"') && !javaReceiver.includes('"dhikr-istighfar-v4"'), "v5 everywhere");
       // -- Fix #71: sounding fallback in AzanPlaybackService --
-      check("Fix #71: a dhikr clip failing before it starts posts a sounding fallback on its v5 channel (player-null, start-throw, immediate-error and foreground paths), at most once per start",
-        javaService.includes("postDhikrFallback(start, gen)") &&
-        javaService.includes("postDhikrFallback(start, -1)") &&
-        (javaService.match(/postDhikrFallback\(start,/g) || []).length >= 5 &&
+      check("Fix #71 (UPDATED Fix #80): a dhikr clip failing before it starts posts a sounding fallback on its v5 channel (player-null, start-throw, immediate-error and foreground paths), at most once per start",
+        javaService.includes("postSoundingFallback(start, gen)") &&
+        javaService.includes("postSoundingFallback(start, -1)") &&
+        (javaService.match(/postSoundingFallback\(start,/g) || []).length >= 5 &&
         javaService.includes('"dhikr-istighfar-v5"') && javaService.includes('"dhikr-durood-v5"') &&
         javaService.includes("fallbackPosted.compareAndSet(false, true)") &&
         javaService.includes("NotificationManagerCompat.from(this).notify(start.id,"), "dhikr fallback");
-      check("Fix #71: the fallback never fires for the azan/pre-azan (dhikr gate), a superseded start (generation guard), or a clip that already started; queue/focus/streams unchanged",
-        javaService.includes("if (start == null || !start.isDhikr()) return;") &&
+      check("Fix #71 (UPDATED Fix #80): the fallback fires only for dhikr/azan (never pre-azan), never for a superseded start (generation guard) or after an audible azan start; queue/focus/streams unchanged",
+        javaService.includes("if (start == null || (!start.isDhikr() && !start.isAzan())) return;") &&
         javaService.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
-        javaService.includes("if (!start.started || playbackPositionMs(m) <= 100)") &&
+        javaService.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
         javaService.includes("clipQueue.offer(start)") && javaService.includes("clipQueue.poll()") &&
         javaService.includes("start.resId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA") &&
         !javaService.includes('"azan-v2"'), "fallback gates");
@@ -4650,3 +4658,44 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
   html.includes('id="lan-glow"') && APP_BUILD_NUMBER===46, "fix79 rev13");
+
+// ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
+// Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
+// service pre-start azan fallback + CHANNEL_VERSION 10 + the clipResId
+// "azan" mapping that silently resolved to the reminder tone. JAKIM
+// tune, T-2 pre-azan and dedup/mutex are later builds, untouched here.
+{
+  const _sched80 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
+  const _recv80 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
+  const _svc80 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
+  const _snd80 = _sched80.slice(_sched80.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched80.indexOf("};", _sched80.indexOf("SOUNDING_CHANNEL_IDS = {")));
+  check("Fix #80: CHANNEL_VERSION 10 and azan-v3 is in SOUNDING_CHANNEL_IDS (migration delete+recreates it); azan-v2-silent stays out",
+    _sched80.includes("public static final int CHANNEL_VERSION = 10;") &&
+    _snd80.includes('"azan-v3"') && !_snd80.includes("azan-v2-silent") && !_snd80.includes('"azan-v2"'), "v10 + azan-v3 sounding");
+  check("Fix #80: ensureChannels creates azan-v3 HIGH with R.raw.azan; azan-v2/azan stay deleted and are never created",
+    _sched80.includes('createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan)') &&
+    _sched80.includes('nm.deleteNotificationChannel("azan-v2");') &&
+    _sched80.includes('nm.deleteNotificationChannel("azan");') &&
+    !_sched80.includes('createChannel(nm, ctx, "azan-v2"') &&
+    !_sched80.includes('createChannel(nm, ctx, "azan",'), "azan-v3 created");
+  check("Fix #80: AlarmReceiver checks the azan FGS start result — visual on sounding azan-v3 only when start failed AND not stale, silent otherwise (never twice, never stale)",
+    _recv80.includes('boolean fgsOk = false;\n                if (!stale) fgsOk = startClipService(context, id, title, body, "azan");\n                visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
+    _recv80.includes("if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());"), "receiver fallback");
+  check("Fix #80: clipResId maps explicit \"azan\" to R.raw.azan (was: Fix #76 default reminder tone — azan clip never played); unknown clip still never resolves to the azan",
+    _svc80.includes('case "azan": return R.raw.azan;') &&
+    _svc80.includes('default: return R.raw.reminder; // Fix #76: unknown clip is never the azan') &&
+    _svc80.includes('if (clip == null) clip = "azan";') &&
+    _svc80.includes('boolean isAzan() { return "azan".equals(clip); }'), "azan clip mapping");
+  check("Fix #80: service pre-start azan fallback — foreground/player-null/start-throw/error/outer paths all post azan-v3 once per start, gated dhikr-or-azan, generation-guarded, never after audible azan start",
+    ( _svc80.match(/postSoundingFallback\(start,/g) || []).length >= 5 &&
+    _svc80.includes("postSoundingFallback(start, -1);") &&
+    _svc80.includes('String channel = start.isAzan() ? "azan-v3"') &&
+    _svc80.includes("if (start == null || (!start.isDhikr() && !start.isAzan())) return;") &&
+    _svc80.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
+    _svc80.includes("if (!start.fallbackPosted.compareAndSet(false, true)) return;") &&
+    _svc80.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
+    _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
+    !_svc80.includes("postDhikrFallback"), "service azan fallback");
+  check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build stays 46",
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===46, "LN unchanged, Build 46");
+}

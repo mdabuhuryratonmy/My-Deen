@@ -88,6 +88,22 @@ import androidx.core.app.NotificationManagerCompat;
  * playback; a short clip arriving while any clip plays waits its turn
  * (each is only seconds long) and sounds right after.
  *
+ * Fix #80 (18 Dec 2026): the azan was not playing. Two causes fixed
+ * here. (1) clipResId had no "azan" case — Fix #76 changed the
+ * default from R.raw.azan to R.raw.reminder, so the receiver's
+ * explicit clip "azan" silently resolved to the reminder tone (and
+ * to the short-clip queue / USAGE_MEDIA path keyed on
+ * resId == R.raw.azan): the azan clip itself never played. "azan"
+ * now maps to R.raw.azan explicitly; an UNKNOWN clip still never
+ * resolves to the azan. (2) The Fix #71 pre-start sounding fallback
+ * now also covers the azan: a start that fails before the azan
+ * audibly starts (cannot go foreground, player creation fails,
+ * start() throws, immediate player error) posts the same
+ * notification on the fresh sounding "azan-v3" channel
+ * (R.raw.azan), at most once per start — never after an audible
+ * start, never for a superseded start. The media path stays
+ * primary; the channel only sounds when it already failed.
+ *
  * Fix #71: a short DHIKR clip (durood / istighfar) that fails before
  * it actually starts — player creation returns null, prepare/start
  * throws, or the player errors immediately — no longer ends as a
@@ -97,7 +113,7 @@ import androidx.core.app.NotificationManagerCompat;
  * user still hears the reminder. The fallback posts at most once per
  * start (an AtomicBoolean guard on the start), replaces the silent
  * visual under the same notification id, and never fires for the azan
- * (Fix #43: no channel fallback for the azan, unchanged), for a
+ * (Fix #43 then; Fix #80 extends it to the azan — see above), for a
  * pre-azan reminder clip, for a clip that already started playing, or
  * for a start a newer azan/destroy superseded. Queue, focus and
  * stream behaviour (USAGE_MEDIA voice clips / USAGE_NOTIFICATION
@@ -140,6 +156,9 @@ public class AzanPlaybackService extends Service {
             this.title = title; this.body = body;
         }
         boolean isDhikr() { return "durood".equals(clip) || "istighfar".equals(clip); }
+        // Fix #80: the azan start (explicit clip "azan" from
+        // AlarmReceiver; a missing clip extra is normalised to it).
+        boolean isAzan() { return "azan".equals(clip); }
     }
     // Fix #65: short clips queue behind a playing clip instead of cutting
     // it dead (see the class note). clipPlaying is set on the main thread
@@ -152,6 +171,9 @@ public class AzanPlaybackService extends Service {
     private static int clipResId(String clip) {
         if (clip == null) return R.raw.azan;
         switch (clip) {
+            // Fix #80: explicit — without this case "azan" fell to the
+            // Fix #76 default (reminder tone) and the azan never played.
+            case "azan": return R.raw.azan;
             case "reminder_fajr": return R.raw.reminder_fajr;
             case "reminder_dhuhr": return R.raw.reminder_dhuhr;
             case "reminder_asr": return R.raw.reminder_asr;
@@ -183,6 +205,7 @@ public class AzanPlaybackService extends Service {
         // Fix #71: the start carries its identity (ClipStart) so a dhikr
         // failure can post its fallback on the right v5 channel.
         String clip = intent.getStringExtra("clip");
+        if (clip == null) clip = "azan"; // Fix #80: legacy default, named
         ClipStart start = new ClipStart(clip, clipResId(clip), id, title, body);
         // Fix #65: a short clip arriving while any clip plays QUEUES behind
         // it instead of cutting it dead (see the class note). Its
@@ -201,16 +224,15 @@ public class AzanPlaybackService extends Service {
         try {
             startForeground(id, n);
         } catch (Exception e) {
-            // Fix #43: no channel-sound fallback for the azan — stop
-            // quietly. The receiver already posts the silent visual
-            // notification, so the user still sees the prayer time.
+            // Fix #80: a non-queued azan/dhikr clip that cannot even
+            // go foreground posts its sounding fallback (azan-v3 /
+            // dhikr v5), so it is heard instead of arriving as a
+            // silent visual — the old stop-quietly path (Fix #43) is
+            // part of why the azan did not play.
             // (A queued clip must not stop the service: another clip is
             // playing, and the queued clip still sounds in its turn.)
-            // Fix #71: a non-queued dhikr clip that cannot even go
-            // foreground still posts its sounding v5 fallback, so the
-            // reminder is heard instead of arriving as a silent visual.
             if (!queued) {
-                postDhikrFallback(start, -1);
+                postSoundingFallback(start, -1);
                 clipPlaying = false;
                 stopSelf();
             }
@@ -312,7 +334,7 @@ public class AzanPlaybackService extends Service {
                 // Fix #71: a dhikr clip whose player could not be
                 // created (prepare failed on both paths) posts its
                 // sounding v5 fallback instead of a silent visual.
-                postDhikrFallback(start, gen);
+                postSoundingFallback(start, gen);
                 finishPlayback(gen);
                 return;
             }
@@ -326,8 +348,11 @@ public class AzanPlaybackService extends Service {
                 // started (never started, or still at the very beginning
                 // of the clip) posts its sounding v5 fallback; a dhikr
                 // clip that already played audibly does not.
-                if (!start.started || playbackPositionMs(m) <= 100) {
-                    postDhikrFallback(start, gen);
+                // Fix #80: for the azan the fallback is stricter —
+                // only when it never started at all, never after an
+                // audible start (no restarted azan over a playing one).
+                if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100)) {
+                    postSoundingFallback(start, gen);
                 }
                 finishPlayback(gen);
                 return true;
@@ -337,14 +362,14 @@ public class AzanPlaybackService extends Service {
                 start.started = true;
             } catch (Exception ignored) {
                 // Fix #71: start() itself failed — dhikr fallback, as above.
-                postDhikrFallback(start, gen);
+                postSoundingFallback(start, gen);
                 finishPlayback(gen);
             }
         } catch (Exception e) {
             // Fix #71: any other failure before the clip started (focus
             // setup, attributes) still sounds a dhikr reminder via its
             // v5 channel; a clip that already started is left alone.
-            if (!start.started) postDhikrFallback(start, gen);
+            if (!start.started) postSoundingFallback(start, gen);
             finishPlayback(gen);
         }
     }
@@ -355,21 +380,25 @@ public class AzanPlaybackService extends Service {
         try { return mp.getCurrentPosition(); } catch (Exception ignored) { return -1; }
     }
 
-    /** Fix #71: post the sounding fallback for a dhikr clip that failed
-        before actually starting — the same notification (same id, title
-        and body, replacing the silent visual) on the clip's fresh v5
-        channel, whose channel sound is the clip itself, so the user
-        still hears the reminder. At most once per start; never for the
-        azan or a pre-azan clip; never for a start a newer azan/destroy
-        superseded (gen < 0 means no generation to check — the
-        startForeground failure path, before any thread ran). */
-    private void postDhikrFallback(ClipStart start, int gen) {
+    /** Fix #71 + Fix #80: post the sounding fallback for a dhikr clip
+        or the azan that failed before actually starting — the same
+        notification (same id, title and body, replacing the silent
+        visual) on the clip's sounding channel (dhikr v5 pair, or the
+        fresh azan-v3 for the azan), whose channel sound is the clip
+        itself, so the user still hears it. At most once per start;
+        never for a pre-azan clip; never after an audible start (every
+        caller gates on !started, the azan error path included);
+        never for a start a newer azan/destroy superseded (gen < 0
+        means no generation to check — the startForeground failure
+        path, before any thread ran). */
+    private void postSoundingFallback(ClipStart start, int gen) {
         try {
-            if (start == null || !start.isDhikr()) return;
+            if (start == null || (!start.isDhikr() && !start.isAzan())) return;
             if (gen >= 0 && gen != playbackGeneration) return;
             if (!start.fallbackPosted.compareAndSet(false, true)) return;
             AlarmScheduler.ensureChannels(this);
-            String channel = "istighfar".equals(start.clip)
+            String channel = start.isAzan() ? "azan-v3"
+                    : "istighfar".equals(start.clip)
                     ? "dhikr-istighfar-v5" : "dhikr-durood-v5";
             NotificationManagerCompat.from(this).notify(start.id,
                     buildNotification(start.id, start.title, start.body, channel));
