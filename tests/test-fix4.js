@@ -406,7 +406,7 @@ check("Fix #86 Boss selected UI: Tahajjud LAST below Isha, tahajjud pill, large 
   src.includes('const HOME_PRAYER_IDS = [...PRAYER_IDS, "Tahajjud"]') &&
   html.includes('id="pill-tahajjud"') && html.includes('viewBox="0 0 250 250"') &&
   src.includes("2 * Math.PI * 107") && css.includes("Fix #86 Boss selected design") &&
-  css.includes("border-radius:150px 150px 26px 26px") && css.includes("z-index:35;pointer-events:none") && css.includes("14px 100% no-repeat"), "fix86");
+  css.includes("Fix #89") && !html.includes('class="home-frame"') && css.includes("100% 100% no-repeat"), "fix86");
 check("Fix #82: pre-azan ONCE, 5 min before azan (no T-2)", fajrAzan && fajrPres.length===1 && fajrDiffs.includes(300000) && !fajrDiffs.includes(120000));
 check("Fix #82: pre-azan ids 51–55 only", list.filter(a=>a.type.startsWith("preazan")).map(a=>a.id).sort((x,y)=>x-y).join(",")==="51,52,53,54,55");
 check("no tahajjud alarm when its toggle is off", !list.some(a=>a.type==="tahajjud"));
@@ -4569,10 +4569,10 @@ check("Fix #79 rev8: hourglass sand falls (no rotation) synced to arc fraction; 
   src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") &&
   css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")'), "fix79 rev8");
 check("Fix #79 rev9 FINAL: ornate arch frame + lantern, Madinah-only background, green-gold arc, সম্পন্ন pill, ornate nav",
-  html.includes('class="home-frame"') && html.includes('class="home-lantern"') &&
+  !html.includes('class="home-frame"') && !html.includes('class="home-lantern"') && css.includes("Fix #89") &&
   html.includes('id="arc-grad"') && src.includes('Lb("সম্পন্ন","Done")') &&
   src.includes('const scene = w.toLowerCase()') &&
-  css.includes("Fix #79 rev9") && css.includes(".frame-arch{") && css.includes(".home-lantern") &&
+  css.includes("Fix #79 rev9") && !css.includes(".frame-arch{") && !css.includes(".home-lantern") && css.includes("100% 100%") &&
   css.includes("stroke:url(#arc-grad)") && css.includes(".done-pill{") && css.includes("nav::before{") &&
   html.indexOf('id="btn-home-calendar"') < html.indexOf('id="btn-home-forbidden"'), "fix79 rev9 final");
 check("Fix #79 rev10: countdown background invisible, Madinah dome bigger (zoomed background)",
@@ -4715,7 +4715,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===48, "fix79 rev13");
+  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===48, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +

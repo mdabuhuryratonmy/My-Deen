@@ -855,20 +855,6 @@ nav button.on .ic-emoji{filter:drop-shadow(0 0 10px rgba(74,222,128,.95)) satura
    the Madinah picture (home-bg-madinah.webp) — waqt-changing scenes
    removed at Boss order. */
 body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#07130d,#0b1e2d)}
-.home-frame,.home-lantern{display:none}
-body.home-bg .home-frame{display:block;position:fixed;inset:0;pointer-events:none;z-index:5}
-.home-frame svg{width:100%;height:100%}
-.frame-arch{fill:none;stroke:#d4af37;stroke-width:3;filter:drop-shadow(0 0 6px rgba(212,175,55,.65))}
-.frame-arch.inner{stroke-width:1.2;opacity:.75}
-body.home-bg .home-lantern{display:block;position:fixed;left:14px;top:118px;width:34px;pointer-events:none;z-index:6;
-  filter:drop-shadow(0 0 12px rgba(255,190,60,.85));transform-origin:50% 0;animation:lanSway 5s ease-in-out infinite alternate}
-@keyframes lanSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
-.lan-chain{stroke:#d4af37;stroke-width:1.6;stroke-dasharray:3 2}
-.lan-cap,.lan-base{fill:#8a6420;stroke:#f0cb60;stroke-width:1}
-.lan-body{fill:rgba(255,190,60,.20);stroke:#f0cb60;stroke-width:1.4}
-.lan-flame{fill:#ffd76a}
-.lan-drop{fill:#f0cb60}
-@media (prefers-reduced-motion: reduce){body.home-bg .home-lantern{animation:none}}
 /* ornate tagline banner ends */
 header .brand small{position:relative;border-radius:6px;padding:5px 26px;
   clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
@@ -926,12 +912,7 @@ body.home-bg .arcbox{height:min(16.5dvh,132px);margin-top:14px;overflow:visible}
 body.home-bg .arcbox .ring-svg{overflow:visible}
 body.home-bg .arcbox .ring-center{top:16px;bottom:auto}
 body.home-bg .arcbox .ring-next-name{line-height:1.25;padding-top:2px}
-body.home-bg .home-lantern{width:46px;left:10px;top:104px;
   filter:drop-shadow(0 0 16px rgba(255,190,60,.95)) drop-shadow(0 0 34px rgba(255,160,40,.55))}
-.lan-ring{fill:none;stroke:#f0cb60;stroke-width:1.6}
-.lan-lattice{fill:none;stroke:rgba(240,203,96,.75);stroke-width:1}
-.lan-body{fill:rgba(255,190,60,.14)}
-.lan-flame{fill:#fff3c4;filter:drop-shadow(0 0 6px rgba(255,200,80,1))}
 body.home-bg header .dates{white-space:nowrap;font-size:10.5px;line-height:1.3;
   overflow:hidden;text-overflow:ellipsis;max-width:100vw;padding:0 8px}
 body.home-bg #view-home #prayer-list{background:rgba(4,26,22,.10);
@@ -1207,8 +1188,6 @@ body.home-bg #view-home #prayer-list .p-range{font-size:14px}
 body.home-bg #view-home{padding-top:14px}
 body.home-bg .arcbox{margin:10px auto 4px}
 body.home-bg .pillrow{margin-top:10px}
-.home-frame{position:fixed;inset:6px;border:2px solid rgba(212,175,55,.95);border-radius:26px;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 1px rgba(253,230,138,.55),0 0 14px rgba(212,175,55,.45)}
-body.home-bg .home-frame{inset:6px;border:2px solid rgba(212,175,55,.95);border-radius:26px;box-shadow:inset 0 0 0 1px rgba(253,230,138,.55),0 0 14px rgba(212,175,55,.45)}
 
 /* Fix #86 Boss selected design (18 Dec 22:07 image): ornate gold/green
    arch frame four sides visible, hanging lantern, My Deen calligraphy,
@@ -1216,7 +1195,6 @@ body.home-bg .home-frame{inset:6px;border:2px solid rgba(212,175,55,.95);border-
    gold arc zero→full no start/end labels, hourglass sand, pills
    sunrise/location/sunset/tahajjud slightly lower, prayer rows smaller
    clear glass (Tahajjud last below Isha), calendar/forbidden, gold nav. */
-body.home-bg .home-frame{inset:5px;border:3px solid #d4af37;border-radius:150px 150px 26px 26px;
   outline:2px solid rgba(6,95,70,.85);outline-offset:-7px;
   box-shadow:inset 0 0 0 2px rgba(253,230,138,.65),inset 0 0 34px rgba(212,175,55,.35),0 0 16px rgba(212,175,55,.5);
   background:
@@ -1224,8 +1202,6 @@ body.home-bg .home-frame{inset:5px;border:3px solid #d4af37;border-radius:150px 
    radial-gradient(circle at 100% 0,rgba(6,120,80,.55) 0 54px,rgba(212,175,55,.35) 55px 62px,transparent 63px),
    radial-gradient(circle at 0 100%,rgba(212,175,55,.28) 0 34px,transparent 35px),
    radial-gradient(circle at 100% 100%,rgba(212,175,55,.28) 0 34px,transparent 35px)}
-body.home-bg .home-frame .frame-arch{stroke-width:5}
-body.home-bg .home-lantern{left:12px;top:132px;width:54px;z-index:6}
 body.home-bg header{padding-top:8px}
 body.home-bg header .brand h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:30px;
   background:linear-gradient(180deg,#fff7d6,#f0cb60 55%,#b8860b);-webkit-background-clip:text;background-clip:text;
@@ -1276,28 +1252,21 @@ nav#bottom-nav{margin:0 8px 6px;width:calc(100% - 16px);border-radius:999px;bord
    overlay above background AND content edges (z-index:35, below menu/toast),
    pointer-events none so taps pass, inset 4px never clipped, ornate
    green/gold side pillars + arch clearly visible on all four sides. */
-body.home-bg .home-frame{display:block;position:fixed;inset:4px;z-index:35;pointer-events:none;
   border:4px solid #d4af37;border-radius:150px 150px 26px 26px;
   background:
    repeating-linear-gradient(180deg,rgba(6,120,80,.85) 0 10px,rgba(212,175,55,.9) 10px 13px,rgba(4,70,50,.85) 13px 23px) left top/14px 100% no-repeat,
    repeating-linear-gradient(180deg,rgba(6,120,80,.85) 0 10px,rgba(212,175,55,.9) 10px 13px,rgba(4,70,50,.85) 13px 23px) right top/14px 100% no-repeat,
    radial-gradient(circle at 0 0,rgba(6,120,80,.65) 0 58px,rgba(212,175,55,.45) 59px 68px,transparent 69px),
    radial-gradient(circle at 100% 0,rgba(6,120,80,.65) 0 58px,rgba(212,175,55,.45) 59px 68px,transparent 69px)}
-body.home-bg .home-lantern{z-index:36}
 
 /* Fix #87 Build48 (Boss screenshot): elegant thin ornate arch frame
    like selected design — NOT ladder/checkered repeating pillars.
    Frame sits above background but BELOW content (z-index:1, #app z:2)
    so My Deen title is fully visible, never blurred behind frame. */
-body.home-bg .home-frame{display:block;position:fixed;inset:7px;z-index:1;pointer-events:none;
   border:1.5px solid rgba(212,175,55,.95);border-radius:170px 170px 24px 24px;
   outline:1px solid rgba(212,175,55,.55);outline-offset:-6px;
   background:none;box-shadow:inset 0 0 0 1px rgba(255,243,196,.35),0 0 10px rgba(212,175,55,.35)}
-body.home-bg .home-frame svg{opacity:.85}
-body.home-bg .home-frame .frame-arch{stroke:#e7c65a;stroke-width:1.6;filter:none}
-body.home-bg .home-frame .frame-arch.inner{stroke-width:.9;opacity:.6}
 body.home-bg #app{position:relative;z-index:2}
-body.home-bg .home-lantern{z-index:3;left:16px;top:150px;width:42px}
 body.home-bg header{padding:10px 18px 0}
 body.home-bg header .brand h1{position:relative;z-index:4;font-size:29px;line-height:1.15;margin:0;
   color:#fff;-webkit-text-fill-color:#fff;background:none;
@@ -1350,3 +1319,13 @@ body.home-bg #view-home #prayer-list .p-name{font-size:16px}
 body.home-bg #view-home #prayer-list .p-range{font-size:13.5px;white-space:nowrap}
 body.home-bg .optrow{margin:6px 2px 2px}
 body.home-bg .optrow .opt{padding:7px 6px;font-size:15px}
+
+/* Fix #89 Build48: Boss idea — ornate arch frame + lantern BAKED INTO
+   every Madinah waqt background image; code frame removed completely.
+   Background exact phone fit so baked frame never crops. */
+html body,body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#0b1e2d)}
+html body[data-home-bg="fajr"],body.home-bg[data-home-bg="fajr"]{background:url("img/home-bg-madinah-fajr.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#f7c98b)}
+html body[data-home-bg="asr"],body.home-bg[data-home-bg="asr"]{background:url("img/home-bg-madinah-asr.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#f2c879)}
+html body[data-home-bg="maghrib"],body.home-bg[data-home-bg="maghrib"]{background:url("img/home-bg-madinah-maghrib.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#e8906a)}
+html body[data-home-bg="isha"],html body[data-home-bg="tahajjud"],body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]{background:url("img/home-bg-madinah-night.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#0a1a2e)}
+html body[data-home-bg="dhuhr"],body.home-bg[data-home-bg="dhuhr"]{background:url("img/home-bg-madinah.webp") center center / 100% 100% no-repeat fixed,linear-gradient(180deg,#064e3b,#7ec3ee)}
