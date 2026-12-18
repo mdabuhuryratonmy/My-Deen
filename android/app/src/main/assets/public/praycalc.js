@@ -65,7 +65,7 @@
     14:{fajr:16, isha:15, maghrib:0, imsak:10},
     15:{fajr:18, isha:18, maghrib:0, imsak:10},
     16:{fajr:18.2, isha:18.2, maghrib:0, imsak:10},
-    17:{fajr:20, isha:18, maghrib:0, imsak:10}, /* Malaysia (JAKIM) */
+    17:{fajr:18, isha:18, maghrib:0, imsak:10}, /* Malaysia (JAKIM) — Fix #81: 18/18 + ihtiyat below */
     18:{fajr:18, isha:18, maghrib:0, imsak:10},
     19:{fajr:18, isha:17, maghrib:0, imsak:10},
     20:{fajr:20, isha:18, maghrib:0, imsak:10},
@@ -124,8 +124,13 @@
       var maghrib = sunset == null ? null : sunset + (p.maghrib || 0)/60;
       var imsak = fajr == null ? null : fajr - (p.imsak == null ? 10 : p.imsak)/60;
       var adj = function(t){ return t == null ? null : fixHour(t + tz - lon/15); };
-      return {fajr: adj(fajr), sunrise: adj(sunrise), dhuhr: adj(dhuhr), asr: adj(asr),
-        sunset: adj(sunset), maghrib: adj(maghrib), isha: adj(isha), imsak: adj(imsak)};
+      /* Fix #81: JAKIM ihtiyat for method 17, same as app.js
+         computeTimingsLocal (Fajr +2, Sunrise -2, Dhuhr/Asr/
+         Maghrib/Isha +3; dhuhr already carries +1, so +2 more). */
+      var iht = methodId === 17 ? {fajr:2, sunrise:-2, dhuhr:2, asr:3, sunset:3, maghrib:3, isha:3, imsak:2} : {};
+      var adjI = function(t, k){ return t == null ? null : adj(t + (iht[k]||0)/60); };
+      return {fajr: adjI(fajr,"fajr"), sunrise: adjI(sunrise,"sunrise"), dhuhr: adjI(dhuhr,"dhuhr"), asr: adjI(asr,"asr"),
+        sunset: adjI(sunset,"sunset"), maghrib: adjI(maghrib,"maghrib"), isha: adjI(isha,"isha"), imsak: adjI(imsak,"imsak")};
     }
     var t = dayTimes(date);
     var tomorrow = new Date(date); tomorrow.setDate(tomorrow.getDate()+1);

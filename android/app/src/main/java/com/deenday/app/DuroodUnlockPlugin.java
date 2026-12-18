@@ -85,7 +85,10 @@ public class DuroodUnlockPlugin extends Plugin {
     public void setEnabled(PluginCall call) {
         boolean enabled = call.getBoolean("enabled", true);
         getContext().getSharedPreferences("mydeen", Context.MODE_PRIVATE)
-                .edit().putBoolean("durood_on_unlock", enabled).apply();
+                /* Fix #83: commit(), not apply() — the toggle must be on
+                   disk immediately so the ":keepalive" process reads the
+                   new value on the very next unlock. */
+                .edit().putBoolean("durood_on_unlock", enabled).commit();
         // Fix #42: the keep-alive service is what makes the unlock durood
         // auto-play actually happen on aggressive OEMs — start it with
         // the toggle, stop it when the user turns auto-play off.

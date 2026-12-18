@@ -87,8 +87,28 @@ public class UnlockKeepAliveService extends Service {
        still play once — one extra durood, harmless. */
     private static volatile Boolean sDuroodOn = null;
 
-    /** The toggle, correct in whichever process calls it. */
+    /** The toggle, correct in whichever process calls it.
+        Fix #83 (Boss: Settings on/off must truly work): read the
+        prefs FILE first — SharedPreferences is cached per process, so
+        the ":keepalive" process could keep playing after the user
+        switched OFF in Settings (the static/pref cache stayed true).
+        The plugin now commit()s the toggle, so the file is current
+        on the very next unlock, in every process. */
     public static boolean isDuroodOn(Context ctx) {
+        try {
+            java.io.File f = new java.io.File(ctx.getApplicationInfo().dataDir, "shared_prefs/mydeen.xml");
+            if (f.exists()) {
+                java.io.FileInputStream in = new java.io.FileInputStream(f);
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[4096]; int n;
+                while ((n = in.read(buf)) >= 0) out.write(buf, 0, n);
+                try { in.close(); } catch (Exception ignored) {}
+                String xml = new String(out.toByteArray(), "UTF-8");
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                        "<boolean[^>]*name=\"" + KEY_DUROOD_ON + "\"[^>]*value=\"(true|false)\"").matcher(xml);
+                if (m.find()) return "true".equals(m.group(1));
+            }
+        } catch (Exception ignored) {}
         Boolean v = sDuroodOn;
         if (v != null) return v;
         return isEnabled(ctx);
@@ -164,6 +184,10 @@ public class UnlockKeepAliveService extends Service {
     @Override
     public void onDestroy() {
         unregisterDynamicReceiver();
+        // Fix #83: this process must not keep a stale "on" static after
+        // the service stops (toggle OFF) — the file read above is the
+        // authority, and a later start intent sets the static afresh.
+        sDuroodOn = false;
         super.onDestroy();
     }
 

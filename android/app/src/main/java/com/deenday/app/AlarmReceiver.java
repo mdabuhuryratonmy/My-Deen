@@ -144,6 +144,22 @@ public class AlarmReceiver extends BroadcastReceiver {
         try {
             AlarmScheduler.ensureChannels(context);
             int id = intent.getIntExtra("id", 0);
+            /* Fix #82 (Boss): pre-azan came TWICE. Legacy T-2 ids
+               (31-35) are dropped outright (and never re-armed, so an
+               already-armed T-2 dies here), and any duplicate delivery
+               of the same id+scheduled-time within 90 seconds is
+               ignored — one notification, once. */
+            if (id >= 31 && id <= 35) return;
+            long schedAt = intent.getLongExtra("at", 0);
+            if (schedAt > 0) {
+                android.content.SharedPreferences dp =
+                    context.getSharedPreferences("mydeen", Context.MODE_PRIVATE);
+                String dkey = "alarm_fired_" + id + "_" + schedAt;
+                long last = dp.getLong(dkey, 0);
+                long nowMs = System.currentTimeMillis();
+                if (last > 0 && nowMs - last < 90_000L) return;
+                dp.edit().putLong(dkey, nowMs).apply();
+            }
             String type = intent.getStringExtra("type");
             if (type == null || type.isEmpty()) type = "prayer-visual"; // Fix #76: unknown alarm never defaults to azan
             // Fix #24: stale stored alarms from the old build carry

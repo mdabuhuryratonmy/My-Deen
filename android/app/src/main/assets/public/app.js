@@ -2295,7 +2295,9 @@ async function fetchTimings(){
   if (local){
     timings = local; timingsDate = date;
     if (!hijriInfo) hijriInfo = hijriFromGregorian(locNow());
-    fetchTimingsFromApi(date).then(ok=>{ if (ok){ try { renderDates(); renderPrayers(); renderHomeLocation(); } catch(e){} } }).catch(()=>{});
+    /* Fix #81 (Boss): method 17 (JAKIM) local times are ihtiyat-tuned
+       below — the API must not overwrite them with untuned times. */
+    if (effMethod() !== 17) fetchTimingsFromApi(date).then(ok=>{ if (ok){ try { renderDates(); renderPrayers(); renderHomeLocation(); } catch(e){} } }).catch(()=>{});
     return true;
   }
   if (await fetchTimingsFromApi(date)) return true;
@@ -2346,7 +2348,7 @@ async function fetchTimingsFromApi(date){
    Times may differ from the official API by a minute or two — the API
    stays primary whenever it answers. */
 const METHOD_PARAMS = {1:[18,18],2:[15,15],3:[18,17],4:[18.5,-90],5:[19.5,17.5],8:[19.5,-90],
-  11:[20,18],13:[18,17],14:[16,15],15:[18,18],16:[18,18],17:[20,18],18:[18,18],19:[18,18],
+  11:[20,18],13:[18,17],14:[16,15],15:[18,18],16:[18,18],17:[18,18],18:[18,18],19:[18,18],
   20:[20,18],21:[19,17.5],22:[18,18]};
 /* UTC offset (hours) of an IANA timezone at a given moment, via Intl —
    lets the offline calculator produce times in the SELECTED location's
@@ -2429,12 +2431,16 @@ function computeTimingsLocal(date){
   };
   const params = METHOD_PARAMS[effMethod()] || [18,17];
   const fajrA = params[0], ishaV = params[1];
-  const fajr = sunAngleTime(fajrA, jd, "ccw");
-  const sunrise = sunAngleTime(0.833, jd, "ccw");
-  const dhuhr = midDay(jd);
-  const asr = asrTime(effSchool() === 1 ? 2 : 1, jd);
-  const sunset = sunAngleTime(0.833, jd, "cw");
-  const isha = ishaV < 0 ? sunset + (-ishaV)/60 : sunAngleTime(ishaV, jd, "cw");
+  /* Fix #81 (Boss): JAKIM ihtiyat (safety minutes) for method 17 —
+     Fajr +2, Sunrise -2, Dhuhr/Asr/Maghrib/Isha +3 — so local times
+     match JAKIM Ipoh within a minute instead of running 2-3 min off. */
+  const iht = effMethod() === 17 ? {Fajr:2, Sunrise:-2, Dhuhr:3, Asr:3, Maghrib:3, Isha:3} : {};
+  const fajr = sunAngleTime(fajrA, jd, "ccw") + (iht.Fajr||0)/60;
+  const sunrise = sunAngleTime(0.833, jd, "ccw") + (iht.Sunrise||0)/60;
+  const dhuhr = midDay(jd) + (iht.Dhuhr||0)/60;
+  const asr = asrTime(effSchool() === 1 ? 2 : 1, jd) + (iht.Asr||0)/60;
+  const sunset = sunAngleTime(0.833, jd, "cw") + (iht.Maghrib||0)/60;
+  const isha = (ishaV < 0 ? sunset + (-ishaV)/60 : sunAngleTime(ishaV, jd, "cw")) + (iht.Isha||0)/60;
   if ([fajr,sunrise,dhuhr,asr,sunset,isha].some(v=>!isFinite(v))) return null;
   const night = fix24(sunrise + 24 - sunset);
   const fmt = h => { const t2 = fix24(h); const hh = Math.floor(t2), mm = Math.floor((t2-hh)*60); return `${pad2(hh)}:${pad2(mm)}`; };
@@ -5900,7 +5906,11 @@ function buildPrayerAlarmList(){
     // pre-azan type. The body is the exact Fix #8 text, verbatim —
     // never altered. The foreground checkPreAzanVoice is a no-op for
     // the same reason (it used the phone's voice too).
-    [5, 2].forEach((mins, j)=>{
+    /* Fix #82 (Boss): ONE pre-azan reminder only, 5 minutes before.
+       The old T-2 entry made the same notification arrive twice.
+       Legacy T-2 ids (31-35) stay in cancel lists and are dropped
+       natively, so an already-armed T-2 never fires after update. */
+    [5].forEach((mins, j)=>{
       const preAt = new Date(at.getTime() - mins*60000);
       if (preAt <= now) preAt.setDate(preAt.getDate()+1);
       /* Fix #59: each waqt posts on its own per-waqt channel
@@ -5909,7 +5919,7 @@ function buildPrayerAlarmList(){
          (generic reminder tone) stays only for stale alarms until the
          re-sync replaces them. The body is the exact Fix #8 sentence
          (Friday Dhuhr: the Jumu'ah sentence via preazanText). */
-      list.push({ id: (j===0 ? PREAZAN5_IDS : PREAZAN_IDS)[i], at: preAt, type: preazanType(id, locNow(preAt)),
+      list.push({ id: PREAZAN5_IDS[i], at: preAt, type: preazanType(id, locNow(preAt)),
         title: "My Deen — " + name, body: preazanText(id, locNow(preAt)), sound: "none", prayerId: id, speak: false, clock: true,
         /* Fix #43: speakText is set EXPLICITLY (the same sentence as
            the body) so a stale body can never lose the waqt name —
@@ -6007,11 +6017,29 @@ function buildPrayerAlarmList(){
    the native exact-alarm plugin (Fix #4 §5) — survives reboot via
    BootReceiver and fires even when the app is killed. Fallback:
    Capacitor LocalNotifications (the old path). */
+/* Fix #82: sync mutex — overlapping syncs (foreground + settings +
+   init) could double-arm alarms; a second call while one runs just
+   queues one rerun after it finishes. */
+let syncAlarmsInFlight = null, syncAlarmsQueued = false;
 async function syncPrayerAlarms(){
+  if (syncAlarmsInFlight){ syncAlarmsQueued = true; return syncAlarmsInFlight; }
+  syncAlarmsInFlight = (async()=>{
+    try { await syncPrayerAlarmsOnce(); }
+    finally {
+      syncAlarmsInFlight = null;
+      if (syncAlarmsQueued){ syncAlarmsQueued = false; syncPrayerAlarms(); }
+    }
+  })();
+  return syncAlarmsInFlight;
+}
+async function syncPrayerAlarmsOnce(){
   await cancelLegacyCheckReminders(); // Fix #8: remove the old daily check/hurry repeats once
   const list = buildPrayerAlarmList();
   const PA = (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins)
     ? window.Capacitor.Plugins.PrayerAlarm : null;
+  /* Fix #82: cancel any legacy T-2 pre-azan alarms (ids 31-35) armed
+     by an older build before arming the single T-5 list. */
+  if (PA && PA.cancelAlarms){ try { await PA.cancelAlarms({ ids: PREAZAN_IDS }); } catch(e){} }
   if (PA && PA.scheduleAlarms){
     // Fix #43: one retry — a transient bridge hiccup must not drop the
     // whole native schedule onto the LN fallback (a sounding azan via LN
@@ -6117,13 +6145,13 @@ async function scheduleNativeAzan(){
     // schedule below uses channelId: a.type, so the per-waqt type
     // picks the right channel automatically. preazan-v2 stays for
     // stale alarms until the re-sync replaces them.
-    await LN.createChannel({ id: "preazan-v2", name: Lb("আজানের আগের রিমাইন্ডার", "Pre-azan reminders"), description: Lb("নামাজের সময়ের ৫ ও ২ মিনিট আগে", "5 and 2 minutes before prayer time"), sound: "reminder.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-fajr", name: Lb("আজানের আগের রিমাইন্ডার (ফজর)", "Pre-azan reminders (Fajr)"), description: Lb("ফজরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Fajr reminder 5 and 2 minutes before prayer time"), sound: "reminder_fajr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-dhuhr", name: Lb("আজানের আগের রিমাইন্ডার (যোহর)", "Pre-azan reminders (Dhuhr)"), description: Lb("যোহরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Dhuhr reminder 5 and 2 minutes before prayer time"), sound: "reminder_dhuhr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-asr", name: Lb("আজানের আগের রিমাইন্ডার (আসর)", "Pre-azan reminders (Asr)"), description: Lb("আসরের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Asr reminder 5 and 2 minutes before prayer time"), sound: "reminder_asr.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-maghrib", name: Lb("আজানের আগের রিমাইন্ডার (মাগরিব)", "Pre-azan reminders (Maghrib)"), description: Lb("মাগরিবের রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Maghrib reminder 5 and 2 minutes before prayer time"), sound: "reminder_maghrib.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-isha", name: Lb("আজানের আগের রিমাইন্ডার (ইশা)", "Pre-azan reminders (Isha)"), description: Lb("ইশার রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Isha reminder 5 and 2 minutes before prayer time"), sound: "reminder_isha.mp3", importance: 5, vibration: true });
-    await LN.createChannel({ id: "preazan-jumuah", name: Lb("আজানের আগের রিমাইন্ডার (জুমুআ)", "Pre-azan reminders (Jumu'ah)"), description: Lb("শুক্রবারের জুমুআর রিমাইন্ডার — নামাজের সময়ের ৫ ও ২ মিনিট আগে", "Friday Jumu'ah reminder 5 and 2 minutes before prayer time"), sound: "reminder_jumuah.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-v2", name: Lb("আজানের আগের রিমাইন্ডার", "Pre-azan reminders"), description: Lb("নামাজের সময়ের ৫ মিনিট আগে", "5 minutes before prayer time"), sound: "reminder.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-fajr", name: Lb("আজানের আগের রিমাইন্ডার (ফজর)", "Pre-azan reminders (Fajr)"), description: Lb("ফজরের রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Fajr reminder 5 minutes before prayer time"), sound: "reminder_fajr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-dhuhr", name: Lb("আজানের আগের রিমাইন্ডার (যোহর)", "Pre-azan reminders (Dhuhr)"), description: Lb("যোহরের রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Dhuhr reminder 5 minutes before prayer time"), sound: "reminder_dhuhr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-asr", name: Lb("আজানের আগের রিমাইন্ডার (আসর)", "Pre-azan reminders (Asr)"), description: Lb("আসরের রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Asr reminder 5 minutes before prayer time"), sound: "reminder_asr.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-maghrib", name: Lb("আজানের আগের রিমাইন্ডার (মাগরিব)", "Pre-azan reminders (Maghrib)"), description: Lb("মাগরিবের রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Maghrib reminder 5 minutes before prayer time"), sound: "reminder_maghrib.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-isha", name: Lb("আজানের আগের রিমাইন্ডার (ইশা)", "Pre-azan reminders (Isha)"), description: Lb("ইশার রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Isha reminder 5 minutes before prayer time"), sound: "reminder_isha.mp3", importance: 5, vibration: true });
+    await LN.createChannel({ id: "preazan-jumuah", name: Lb("আজানের আগের রিমাইন্ডার (জুমুআ)", "Pre-azan reminders (Jumu'ah)"), description: Lb("শুক্রবারের জুমুআর রিমাইন্ডার — নামাজের সময়ের ৫ মিনিট আগে", "Friday Jumu'ah reminder 5 minutes before prayer time"), sound: "reminder_jumuah.mp3", importance: 5, vibration: true });
     await LN.createChannel({ id: "tahajjud", name: Lb("তাহাজ্জুদ", "Tahajjud"), description: Lb("তাহাজ্জুদের নোটিফিকেশন (আজান নয়)", "Tahajjud notification (no azan)"), importance: 4, vibration: true });
     await LN.createChannel({ id: "sehri", name: Lb("সেহরি", "Sehri"), description: Lb("সেহরির অ্যালার্ম", "Sehri alarm"), importance: 4, vibration: true });
     await LN.createChannel({ id: "iftar", name: Lb("ইফতার", "Iftar"), description: Lb("ইফতারের অ্যালার্ম", "Iftar alarm"), importance: 4, vibration: true });

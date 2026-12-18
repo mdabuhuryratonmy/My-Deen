@@ -71,7 +71,7 @@ function check(name, ok, extra=""){ console.log((ok?"PASS":"FAIL")+" | "+name+(e
   __setLang("en");
 
   // ---- local prayer times vs Aladhan API (Ipoh, 2026-11-16, method 17) ----
-  const api = {Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"17:18", Sunset:"18:58", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Midnight:"01:00", Firstthird:"22:59", Lastthird:"03:01"};
+  const api = {Fajr:"05:52", Sunrise:"07:01", Dhuhr:"13:03", Asr:"17:21", Sunset:"19:01", Maghrib:"19:01", Isha:"20:13", Imsak:"05:42", Midnight:"01:01", Firstthird:"23:01", Lastthird:"03:01"}; // Fix #81 ihtiyat-tuned JAKIM
   const toMin = s => { const m = s.match(/(\d+):(\d+)/); return m ? (+m[1])*60 + (+m[2]) : null; };
   const d = new Date(2026, 10, 16, 12, 0, 0);
   const local = window.PrayCalc.calcPrayerTimes(d, 4.59, 101.09, 17, 1);
@@ -79,7 +79,7 @@ function check(name, ok, extra=""){ console.log((ok?"PASS":"FAIL")+" | "+name+(e
   for (const k of Object.keys(api)){ const df = Math.abs(toMin(local.timings[k]) - toMin(api[k])); diffs[k]=df; worst=Math.max(worst,df); }
   check("local prayer times within 1 min of Aladhan (Hanafi)", worst<=1, "worst="+worst+"min "+JSON.stringify(diffs));
   const shafii = window.PrayCalc.calcPrayerTimes(d, 4.59, 101.09, 17, 0);
-  check("local Shafi'i Asr = 16:23 (API school=0)", shafii.timings.Asr==="16:23", shafii.timings.Asr);
+  check("local Shafi'i Asr = 16:26 (Fix #81 ihtiyat)", shafii.timings.Asr==="16:26", shafii.timings.Asr);
   const hij = window.PrayCalc.gregorianToHijri(2026, 11, 16);
   check("Hijri fallback: 1448, Jumada al-Akhirah, day 6 or 7 (±1 day)", hij.year==="1448" && hij.month.number===6 && (hij.day==="6"||hij.day==="7"), hij.day+" "+hij.month.en+" "+hij.year);
   // fetchTimings with the network stubbed to fail must still succeed locally

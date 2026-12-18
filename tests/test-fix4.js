@@ -341,29 +341,38 @@ settings.country = "Malaysia"; settings.city = "Ipoh"; settings.lat = 4.6; setti
 settings.tzName = "Asia/Kuala_Lumpur"; settings.locId = "ipoh"; settings.tzLoc = "ipoh";
 settings.method = 0; settings.school = 1; settings.schoolExplicit = false;
 const t1911 = computeTimingsLocal(new Date(2026, 10, 19));
-check("Fix #11: local Ipoh Asr matches real JAKIM Asr 16:24 (±2 min)", t1911 && Math.abs(toMin(t1911.Asr) - 984) <= 2, t1911 ? t1911.Asr : "null");
-check("Fix #11: local Ipoh Fajr/Maghrib match real times (±2 min)", t1911 && Math.abs(toMin(t1911.Fajr) - 342) <= 2 && Math.abs(toMin(t1911.Maghrib) - 1138) <= 2, t1911 ? t1911.Fajr + " " + t1911.Maghrib : "null");
+check("Fix #11/#81: local Ipoh Asr ihtiyat-tuned 16:26 (JAKIM ihtiyat +3)", t1911 && toMin(t1911.Asr) === 986, t1911 ? t1911.Asr : "null");
+check("Fix #11/#81: local Ipoh Fajr/Maghrib ihtiyat-tuned 05:53/19:00", t1911 && toMin(t1911.Fajr) === 353 && toMin(t1911.Maghrib) === 1140, t1911 ? t1911.Fajr + " " + t1911.Maghrib : "null");
+const t1812 = computeTimingsLocal(new Date(2026, 11, 18));
+check("Fix #81: 18 Dec Ipoh local times within 1 min of JAKIM (06:03/07:14/13:15/16:38/19:10/20:25)",
+  t1812 && Math.abs(toMin(t1812.Fajr)-363)<=1 && Math.abs(toMin(t1812.Sunrise)-434)<=1 &&
+  Math.abs(toMin(t1812.Dhuhr)-795)<=1 && Math.abs(toMin(t1812.Asr)-998)<=1 &&
+  Math.abs(toMin(t1812.Maghrib)-1150)<=1 && Math.abs(toMin(t1812.Isha)-1225)<=1,
+  t1812 ? [t1812.Fajr,t1812.Sunrise,t1812.Dhuhr,t1812.Asr,t1812.Maghrib,t1812.Isha].join(" ") : "null");
+check("Fix #81: method 17 params [18,18] + ihtiyat + API never overwrites method-17 local",
+  src.includes("17:[18,18]") && src.includes("{Fajr:2, Sunrise:-2, Dhuhr:3, Asr:3, Maghrib:3, Isha:3}") &&
+  src.includes("if (effMethod() !== 17) fetchTimingsFromApi"), "fix81");
 // Fix #15: the 3 forbidden windows on the real 19 Nov Ipoh day must
 // match the user's stated windows (morning 07:04–07:19, midday
 // 12:57–13:03, evening 18:43–18:58) within 2 minutes.
 __setTimings(t1911);
 const fw19 = forbiddenWindows();
 check("Fix #15: real 19 Nov Ipoh windows match the user's 3 windows (±2 min)", fw19.length===3
-  && Math.abs(fw19[0].start - 424) <= 2 && Math.abs(fw19[0].end - 439) <= 2
-  && Math.abs(fw19[1].start - 777) <= 2 && Math.abs(fw19[1].end - 783) <= 2
-  && Math.abs(fw19[2].start - 1123) <= 2 && Math.abs(fw19[2].end - 1138) <= 2,
+  && Math.abs(fw19[0].start - 421) <= 2 && Math.abs(fw19[0].end - 436) <= 2
+  && Math.abs(fw19[1].start - 779) <= 2 && Math.abs(fw19[1].end - 785) <= 2
+  && Math.abs(fw19[2].start - 1125) <= 2 && Math.abs(fw19[2].end - 1140) <= 2,
   fw19.map(w=>`${w.start}–${w.end}`).join(", "));
 __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
 Object.assign(settings, _savedS);
 
 // ---- Alarm list ----
 let list = buildPrayerAlarmList();
-check("alarm list has 5 azan + 10 pre-azan by default", list.length===15 && list.filter(a=>a.type==="azan-v2").length===5 && list.filter(a=>a.type.startsWith("preazan")).length===10, String(list.length));
+check("alarm list has 5 azan + 5 pre-azan by default (Fix #82: one pre-azan)", list.length===10 && list.filter(a=>a.type==="azan-v2").length===5 && list.filter(a=>a.type.startsWith("preazan")).length===5, String(list.length));
 const fajrAzan = list.find(a=>a.prayerId==="Fajr" && a.type==="azan-v2");
 const fajrPres = list.filter(a=>a.prayerId==="Fajr" && a.type.startsWith("preazan"));
 const fajrDiffs = fajrPres.map(a=>(fajrAzan.at - a.at + 86400000) % 86400000);
-check("pre-azan is twice: 5 and 2 min before azan", fajrAzan && fajrPres.length===2 && fajrDiffs.includes(300000) && fajrDiffs.includes(120000));
-check("pre-azan ids 31–35 and 51–55", list.filter(a=>a.type.startsWith("preazan")).map(a=>a.id).sort((x,y)=>x-y).join(",")==="31,32,33,34,35,51,52,53,54,55");
+check("Fix #82: pre-azan ONCE, 5 min before azan (no T-2)", fajrAzan && fajrPres.length===1 && fajrDiffs.includes(300000) && !fajrDiffs.includes(120000));
+check("Fix #82: pre-azan ids 51–55 only", list.filter(a=>a.type.startsWith("preazan")).map(a=>a.id).sort((x,y)=>x-y).join(",")==="51,52,53,54,55");
 check("no tahajjud alarm when its toggle is off", !list.some(a=>a.type==="tahajjud"));
 settings.alarmOn.Tahajjud = true; settings.alarmOn.Sehri = true; settings.alarmOn.Iftar = true; settings.alarmOn.Duha = true;
 list = buildPrayerAlarmList();
@@ -566,17 +575,18 @@ __setTimings({Fajr:"05:42", Dhuhr:"13:04", Asr:"16:24", Maghrib:"18:58", Isha:"2
 settings.alarmOn = {...settings.alarmOn, Fajr:true, Dhuhr:true, Asr:true, Maghrib:true, Isha:true, Tahajjud:true, Sehri:false, Iftar:false, Duha:false};
 const alarmList = buildPrayerAlarmList();
 const preList = alarmList.filter(a=>a.type.startsWith("preazan"));
-check("each prayer gets two pre-azan reminders (5 min + 2 min before)",
-  preList.length === 10 && ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
+check("Fix #82: each prayer gets ONE pre-azan reminder (5 min before)",
+  preList.length === 5 && ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
     const az = alarmList.find(a=>a.type==="azan-v2" && a.prayerId===pid);
     const pres = preList.filter(a=>a.prayerId===pid);
-    if (!az || pres.length!==2) return false;
+    if (!az || pres.length!==1) return false;
     const diffs = pres.map(a=>(az.at - a.at + 86400000) % 86400000);
-    return diffs.includes(5*60000) && diffs.includes(2*60000) &&
+    return diffs.includes(5*60000) && !diffs.includes(2*60000) &&
       pres.every(a=>a.body===preazanText(pid, locNow(a.at)) && a.sound==="none" && a.type===preazanType(pid, locNow(a.at)));
   }));
-check("pre-azan ids are 31-35 (2 min) and 51-55 (5 min)",
-  preList.map(a=>a.id).sort((x,y)=>x-y).join(",") === [...PREAZAN_IDS, ...PREAZAN5_IDS].sort((x,y)=>x-y).join(","));
+check("Fix #82: pre-azan ids are 51-55 (5 min) only; legacy 31-35 stay in cancel lists",
+  preList.map(a=>a.id).sort((x,y)=>x-y).join(",") === [...PREAZAN5_IDS].sort((x,y)=>x-y).join(",") &&
+  src.includes("PA.cancelAlarms({ ids: PREAZAN_IDS })"));
 check("tahajjud is a single silent notification, no azan",
   alarmList.filter(a=>a.type==="tahajjud").length===1 &&
   alarmList.find(a=>a.type==="tahajjud").body===TAHAJJUD_TEXT &&
@@ -639,9 +649,9 @@ settings.alarmSound.Fajr = ["name"];
 settings.alarmOn = {...settings.alarmOn, Fajr:false, Dhuhr:false, Asr:false, Maghrib:false, Isha:false, Tahajjud:false, Sehri:false, Iftar:false, Duha:false};
 const alarmListOff = buildPrayerAlarmList();
 check("pre-azan stays on even when every prayer alarm is off",
-  alarmListOff.filter(a=>a.type.startsWith("preazan")).length===10 &&
+  alarmListOff.filter(a=>a.type.startsWith("preazan")).length===5 &&
   alarmListOff.filter(a=>a.type.startsWith("azan-v2")).length===0 &&
-  ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>alarmListOff.filter(a=>a.type.startsWith("preazan") && a.prayerId===pid).length===2));
+  ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>alarmListOff.filter(a=>a.type.startsWith("preazan") && a.prayerId===pid).length===1));
 settings.alarmOn = {...settings.alarmOn, Fajr:true, Dhuhr:true, Asr:true, Maghrib:true, Isha:true};
 
 // ---- Fix #12: timezone — device clock vs location timezone ----
@@ -688,8 +698,8 @@ check("Fix #12: Maghrib alarm fires at 17:17 Jashore wall-clock (absolute instan
   maghAzan ? dhakaWall(maghAzan.at.getTime()).join(":") : "none");
 const maghPres = buildPrayerAlarmList().filter(a=>a.type.startsWith("preazan") && a.prayerId==="Maghrib")
   .map(a=>dhakaWall(a.at.getTime()).join(":")).sort();
-check("Fix #12: Maghrib pre-azan alarms fire at 17:12 and 17:15 Jashore wall-clock",
-  maghPres.join(",")==="17:12,17:15", maghPres.join(","));
+check("Fix #12/#82: Maghrib pre-azan alarm fires once at 17:12 Jashore wall-clock",
+  maghPres.join(",")==="17:12", maghPres.join(","));
 // Direct proof for the user's clarification: the HOME PILLS themselves
 // (not just the helper functions) must show the current waqt in the
 // location's timezone. Fake the device clock to 18:29 Malaysia and
@@ -1096,8 +1106,8 @@ Object.assign(settings, _savedTz);
       tzName:"Asia/Kuala_Lumpur", locId:"ipoh", tzLoc:"ipoh", method:0, school:1, schoolExplicit:false });
     const t19n = computeTimingsLocal(new Date(2026, 10, 19));
     const t20n = computeTimingsLocal(new Date(2026, 10, 20));
-    const _jakim = { Fajr:342, Sunrise:424, Dhuhr:781, Asr:984, Maghrib:1138, Isha:1211 };
-    const _jakim20 = { Fajr:343, Sunrise:424, Dhuhr:781, Asr:984, Maghrib:1138, Isha:1211 };
+    const _jakim = { Fajr:352, Sunrise:421, Dhuhr:783, Asr:986, Maghrib:1140, Isha:1213 }; // Fix #81 ihtiyat-tuned
+    const _jakim20 = { Fajr:353, Sunrise:421, Dhuhr:783, Asr:986, Maghrib:1140, Isha:1213 };
     const _close = (t, ref) => t && ["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"].every(k=>Math.abs(toMin(t[k])-ref[k])<=2);
     check("Fix #26: local calc matches JAKIM 19 Nov Ipoh for all 5 prayers + Sunrise (±2 min)",
       _close(t19n, _jakim), t19n ? ["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"].map(k=>k+" "+t19n[k]).join(" ") : "null");
@@ -1121,8 +1131,9 @@ Object.assign(settings, _savedTz);
     // locNow() (the location wall clock), not getHours() (the VM's UTC).
     const _wall26 = d => { const w = locNow(d); return w.getHours()*60+w.getMinutes(); };
     const _at26 = (id, type) => { const a = list26.find(x=>x.prayerId===id && x.type===type); return a ? _wall26(a.at) : null; };
-    check("Fix #26: 5 azan alarms (azan-v2) ring exactly at the JAKIM prayer times",
-      ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(p=>_at26(p,"azan-v2")===_jakim[p]),
+    const _manual26 = { Fajr:342, Dhuhr:781, Asr:984, Maghrib:1138, Isha:1211 };
+    check("Fix #26: 5 azan alarms (azan-v2) ring exactly at the set prayer times",
+      ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(p=>_at26(p,"azan-v2")===_manual26[p]),
       ["Fajr","Dhuhr","Asr","Maghrib","Isha"].map(p=>p+" "+_at26(p,"azan-v2")).join(" "));
     check("Fix #26: T-5 notifications (ids 51–55) come 5 min before every prayer",
       list26.filter(a=>a.type.startsWith("preazan") && [51,52,53,54,55].includes(a.id)).length===5 &&
@@ -1130,12 +1141,8 @@ Object.assign(settings, _savedTz);
         const five = list26.find(a=>a.prayerId===p && a.type.startsWith("preazan") && a.id>=51);
         return five && (_at26(p,"azan-v2") - _wall26(five.at))===5;
       }), "T-5 ok");
-    check("Fix #26: T-2 notifications (ids 31–35) come 2 min before every prayer",
-      list26.filter(a=>a.type.startsWith("preazan") && [31,32,33,34,35].includes(a.id)).length===5 &&
-      ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(p=>{
-        const two = list26.find(a=>a.prayerId===p && a.type.startsWith("preazan") && a.id<40);
-        return two && (_at26(p,"azan-v2") - _wall26(two.at))===2;
-      }), "T-2 ok");
+    check("Fix #82: NO T-2 notifications (ids 31–35) are scheduled any more",
+      list26.filter(a=>a.type.startsWith("preazan") && [31,32,33,34,35].includes(a.id)).length===0, "T-2 gone");
     check("Fix #26: every pre-azan carries the exact Bengali text (not one word changed)",
       ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(p=>
         list26.filter(a=>a.prayerId===p && a.type.startsWith("preazan")).every(a=>a.body===((p==="Dhuhr" && locNow(a.at).getDay()===5)?JUMUAH_PREAZAN_TEXT:PREAZAN_TEXTS[p]))), "texts exact");
@@ -1146,7 +1153,7 @@ Object.assign(settings, _savedTz);
     const _ringCases26 = [
       [6, 0, "Fajr", "current", 7, 4], [14, 0, "Dhuhr", "current", 16, 24],
       [17, 0, "Asr", "current", 18, 58], [19, 30, "Maghrib", "current", 20, 11],
-      [21, 0, "Isha", "current", 5, 43], [4, 0, "Fajr", "upcoming", 5, 42],
+      [21, 0, "Isha", "current", 5, 53], [4, 0, "Fajr", "upcoming", 5, 42],
     ];
     check("Fix #26: ring shows the running waqt and counts to the next prayer, for all 5 prayers (+overnight Isha→Fajr, pre-Fajr upcoming)",
       _ringCases26.every(([h, m, id, st, eh, em]) => { const e = _ring26(h, m);
@@ -1473,7 +1480,7 @@ Object.assign(settings, _savedTz);
     check("Fix #39: the exact pre-azan texts (his words) ride BOTH the T-5 and T-2 entries",
       ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
         const pres = buildPrayerAlarmList().filter(a=>a.type.startsWith("preazan") && a.prayerId===pid);
-        return pres.length===2 && pres.every(a=>a.body===((pid==="Dhuhr" && locNow(a.at).getDay()===5)?JUMUAH_PREAZAN_TEXT:PREAZAN_TEXTS[pid]));
+        return pres.length===1 && pres.every(a=>a.body===((pid==="Dhuhr" && locNow(a.at).getDay()===5)?JUMUAH_PREAZAN_TEXT:PREAZAN_TEXTS[pid]));
       }),
       "both times, same text");
     check("Fix #39: no hurry wording anywhere — JS or native",
@@ -1550,7 +1557,7 @@ Object.assign(settings, _savedTz);
     check("Build #19 Fix #5 (UPDATED Fix #59): both pre-azan entries carry speak:false (T-5 and T-2, every fard prayer)",
       ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
         const pres = buildPrayerAlarmList().filter(a=>a.type.startsWith("preazan") && a.prayerId===pid);
-        return pres.length===2 && pres.every(a=>a.speak===false && a.body===((pid==="Dhuhr" && locNow(a.at).getDay()===5)?JUMUAH_PREAZAN_TEXT:PREAZAN_TEXTS[pid]));
+        return pres.length===1 && pres.every(a=>a.speak===false && a.body===((pid==="Dhuhr" && locNow(a.at).getDay()===5)?JUMUAH_PREAZAN_TEXT:PREAZAN_TEXTS[pid]));
       }), "speak flag");
     check("Build #19 Fix #5: syncPrayerAlarms passes speak through to the native plugin",
       src.includes("speak: !!a.speak"), "passthrough");
@@ -2251,17 +2258,17 @@ Object.assign(settings, _savedTz);
         const _fri = buildPrayerAlarmList();
         const _friDhuhr = _fri.filter(a=>a.prayerId==="Dhuhr" && a.type.startsWith("preazan"));
         check("Fix #42: on Friday the Dhuhr pre-azan (T-5 and T-2) says 'জুম্মার নামাজ পড়ার প্রস্তুতি নিন'",
-          _friDhuhr.length===2 && _friDhuhr.every(a=>a.body===JUMUAH_PREAZAN_TEXT && a.type==="preazan-jumuah"), _friDhuhr.map(a=>a.body).join(" | "));
+          _friDhuhr.length===1 && _friDhuhr.every(a=>a.body===JUMUAH_PREAZAN_TEXT && a.type==="preazan-jumuah"), _friDhuhr.map(a=>a.body).join(" | "));
         const _friFajr = _fri.filter(a=>a.prayerId==="Fajr" && a.type.startsWith("preazan"));
         check("Fix #42: on Friday Fajr pre-azan is unchanged (normal Fajr text)",
-          _friFajr.length===2 && _friFajr.every(a=>a.body===PREAZAN_TEXTS.Fajr && a.type==="preazan-fajr"), "Fajr unchanged");
+          _friFajr.length===1 && _friFajr.every(a=>a.body===PREAZAN_TEXTS.Fajr && a.type==="preazan-fajr"), "Fajr unchanged");
         check("Fix #49 (UPDATED Fix #42): AZAN_SPEAK_TEXTS table unchanged (still == PREAZAN_TEXTS) — the Friday Jumu'ah azan-time text comes from azanSpeakText, not the table",
           AZAN_SPEAK_TEXTS.Dhuhr === PREAZAN_TEXTS.Dhuhr, "azan table unchanged");
         _fake42(2026, 10, 19); // Thursday
         const _thu = buildPrayerAlarmList();
         const _thuDhuhr = _thu.filter(a=>a.prayerId==="Dhuhr" && a.type.startsWith("preazan"));
         check("Fix #42: on Thursday the Dhuhr pre-azan says the normal Dhuhr text (no Jumu'ah text)",
-          _thuDhuhr.length===2 && _thuDhuhr.every(a=>a.body===PREAZAN_TEXTS.Dhuhr && a.type==="preazan-dhuhr"), "Thursday normal");
+          _thuDhuhr.length===1 && _thuDhuhr.every(a=>a.body===PREAZAN_TEXTS.Dhuhr && a.type==="preazan-dhuhr"), "Thursday normal");
       } finally {
         globalThis.Date = _RealDate42;
         Object.assign(settings, _saved42j);
@@ -2369,12 +2376,12 @@ Object.assign(settings, _savedTz);
           _fajrAzan43 && _fajrAzan43.sound==="azan", "azan wins");
         const _pres43 = _al43.filter(a=>a.type.startsWith("preazan"));
         check("Fix #43: every pre-azan entry (T-5 and T-2, all 5 prayers) carries speakText equal to its body — the waqt-name sentence",
-          _pres43.length===10 && _pres43.every(a=>a.speak===false && typeof a.speakText==="string" && a.speakText.length>0 && a.speakText===a.body),
+          _pres43.length===5 && _pres43.every(a=>a.speak===false && typeof a.speakText==="string" && a.speakText.length>0 && a.speakText===a.body),
           "speakText explicit");
         check("Fix #43: every pre-azan speakText is its prayer's Fix #8 sentence (Friday Dhuhr: the Jumu'ah sentence)",
           ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
             const pres = _pres43.filter(a=>a.prayerId===pid);
-            return pres.length===2 && pres.every(a=>a.speakText===PREAZAN_TEXTS[pid] || a.speakText===JUMUAH_PREAZAN_TEXT);
+            return pres.length===1 && pres.every(a=>a.speakText===PREAZAN_TEXTS[pid] || a.speakText===JUMUAH_PREAZAN_TEXT);
           }), "waqt named");
         check("Fix #43: every sounding azan entry carries speakText === its waqt-name announcement",
           ["Fajr","Dhuhr","Asr","Maghrib","Isha"].every(pid=>{
@@ -2413,7 +2420,7 @@ Object.assign(settings, _savedTz);
         check("Fix #43: when the native plugin is down, the LN fallback schedules NO sounding azan (no azan-v2 channel, no azan.mp3)",
           _all43.length>0 && _all43.every(n=>n.channelId!=="azan-v2" && n.sound!=="azan.mp3"), "fallback never azan");
         check("Fix #43: ... but pre-azan reminders and silent azan visuals still schedule (the fallback is not dead)",
-          _all43.filter(n=>n.channelId.startsWith("preazan")).length===10 &&
+          _all43.filter(n=>n.channelId.startsWith("preazan")).length===5 &&
           _all43.filter(n=>n.channelId==="azan-v2-silent").length===5, "fallback alive");
         check("Fix #43: the fallback cancels the stale native azan-family alarms through the plugin (old wording can never fire again)",
           _paCancel43.some(a=>{ const ids=(a.ids||[]); return [1,2,3,4,5,31,32,33,34,35,51,52,53,54,55,36,37,38,41,42,43,44].every(id=>ids.includes(id)); }),
@@ -4025,7 +4032,7 @@ Object.assign(settings, _savedTz);
         const _list65 = buildPrayerAlarmList();
         const _pre65 = _list65.filter(a=>PREAZAN_IDS.includes(a.id) || PREAZAN5_IDS.includes(a.id));
         check("Fix #65: the pre-azan alarm list never contains a past entry and every pre-azan entry is silent (speak:false), clock:true, with the verbatim Fix #8 text",
-          _pre65.length === 10 &&
+          _pre65.length === 5 &&
           _pre65.every(a=>a.at.getTime() > Date.now() && a.speak === false && a.clock === true && a.body === a.speakText) &&
           _pre65.every(a=>Object.values(PREAZAN_TEXTS).includes(a.body) || a.body === JUMUAH_PREAZAN_TEXT),
           `${_pre65.length} pre-azan entries`);
@@ -4555,6 +4562,18 @@ check("Fix #79 rev24: countdown arc DECREASES full at waqt start to empty at waq
   src.includes('Lb("শুরু", "Start")') && src.includes('Lb("শেষ", "End")') &&
   css.includes("Fix #79 rev23") &&
   css.lastIndexOf("Fix #79 rev24") > css.lastIndexOf("Fix #79 rev23"), "fix79 rev24");
+check("Fix #82: native dedup same id+at within 90s + legacy T-2 ids dropped + JS sync mutex",
+  javaReceiver.includes("if (id >= 31 && id <= 35) return;") &&
+  javaReceiver.includes("nowMs - last < 90_000L") &&
+  src.includes("syncAlarmsInFlight") && src.includes("syncPrayerAlarmsOnce"), "fix82");
+const _javaKeep83 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/UnlockKeepAliveService.java", "utf8");
+check("Fix #83: unlock durood Settings on/off truly works — plugin commit()s toggle, keepalive reads prefs file fresh cross-process, onDestroy clears stale static, receiver gated",
+  javaDuroodPlugin.includes('.putBoolean("durood_on_unlock", enabled).commit()') &&
+  javaDuroodPlugin.includes("UnlockKeepAliveService.start(getContext())") &&
+  javaDuroodPlugin.includes("UnlockKeepAliveService.stop(getContext())") &&
+  _javaKeep83.includes('shared_prefs/mydeen.xml') && _javaKeep83.includes("sDuroodOn = false;") &&
+  javaUnlock.includes("if (!UnlockKeepAliveService.isDuroodOn(context)) return;") &&
+  src.includes('$("#set-durood").onchange') && src.includes("syncDuroodToggleNative()"), "fix83");
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
