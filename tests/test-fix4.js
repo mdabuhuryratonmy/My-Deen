@@ -948,8 +948,8 @@ Object.assign(settings, _savedTz);
     // it failed every other month. The intent is the CURRENT Gregorian
     // month name, so derive it from today's date.
     const _mon20 = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][new Date().getMonth()];
-    check("Fix #20: home dates render (Gregorian shown, Hijri '…' until it loads)",
-      els["#date-line"].innerHTML.includes(_mon20) && els["#date-line"].innerHTML.includes("…"), "dates ok");
+    check("Fix #87: home dates render full (Gregorian + Hijri fallback, never '…')",
+      els["#date-line"].innerHTML.includes(_mon20) && els["#date-line"].innerHTML.includes("হিজরি") && !els["#date-line"].innerHTML.includes("…"), "dates ok");
     // In-app azan: silent at 18:57, fires exactly once at the 18:58 Maghrib minute.
     // ($() creates the stub element on demand — els["#audio-azan"] alone is undefined.)
     __$("#audio-azan").play = ()=>Promise.resolve();
@@ -3748,10 +3748,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৭)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৪৭", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 47)",
-        APP_BUILD_NUMBER === 47, "build 47");
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৮)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৪৮", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 48)",
+        APP_BUILD_NUMBER === 48, "build 48");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3972,7 +3972,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===47, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===48, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -4389,7 +4389,7 @@ Object.assign(settings, _savedTz);
         }
       }
       check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 47, `build ${APP_BUILD_NUMBER}`);
+        APP_BUILD_NUMBER === 48, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4477,12 +4477,12 @@ Object.assign(settings, _savedTz);
             els["#ring-remain"].textContent + " " + els["#ring-next-at"].textContent);
           settings.lang = "bn";
 
-          // No timings → disc hidden; timings back → disc shown.
+          // Fix #87: no timings → countdown placeholder visible; timings back → live.
           __setTimings(null); renderPrayers();
-          const _hidden72 = els["#home-ring"].classList.contains("hidden");
+          const _hidden72 = !els["#home-ring"].classList.contains("hidden") && els["#ring-remain"].textContent==="--:--:--";
           __setTimings({Fajr:"05:42", Sunrise:"07:03", Dhuhr:"13:00", Asr:"16:24", Maghrib:"18:58", Isha:"20:10", Imsak:"05:32", Firstthird:"22:59", Lastthird:"03:01"});
           renderPrayers();
-          check("Fix #72: ring disc hides without timings and returns with them",
+          check("Fix #87: ring disc placeholder visible without timings and live with them",
             _hidden72 && !els["#home-ring"].classList.contains("hidden"), "hidden toggle");
 
           check("Fix #72: glass design in CSS — backdrop blur, ring disc, glowing gold arc + current pill, glass feature/nav bars",
@@ -4602,6 +4602,17 @@ check("Fix #83: unlock durood Settings on/off truly works — plugin commit()s t
   _javaKeep83.includes('shared_prefs/mydeen.xml') && _javaKeep83.includes("sDuroodOn = false;") &&
   javaUnlock.includes("if (!UnlockKeepAliveService.isDuroodOn(context)) return;") &&
   src.includes('$("#set-durood").onchange') && src.includes("syncDuroodToggleNative()"), "fix83");
+check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one line, hijri fallback, countdown/pills before location",
+  css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
+  css.includes("background:none") && css.includes("white-space:nowrap") &&
+  src.includes("hijriInfo || hijriFromGregorian(now)") && src.includes('$("#ring-remain").textContent = "--:--:--"') &&
+  APP_BUILD_NUMBER===48, "fix87");
+check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, clear glass rows no blur",
+  css.includes("Fix #88") && css.includes("width:min(46vw,23dvh,196px)") &&
+  css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)") &&
+  css.lastIndexOf("Fix #88")>css.lastIndexOf("backdrop-filter:blur(2px)") &&
+  css.slice(css.lastIndexOf("Fix #88")).includes("-webkit-backdrop-filter:none;backdrop-filter:none") &&
+  APP_BUILD_NUMBER===48, "fix88");
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
@@ -4697,14 +4708,14 @@ check("Fix #79 rev26: Madinah background changes by waqt on ALL views (Fajr dawn
   css.includes('body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]') &&
   src.includes('Tahajjud:"home-bg-madinah-night.webp"') &&
   css.lastIndexOf("Fix #79 rev26") > css.lastIndexOf("Fix #79 rev25"), "fix79 rev26");
-check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dome visible, name unclipped, glowing lantern, one-line date, transparent glass, gold nav icons, Build 47",
+check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dome visible, name unclipped, glowing lantern, one-line date, transparent glass, gold nav icons, Build 48",
   css.includes("Fix #79 rev12") && css.includes("Fix #79 rev13") &&
   css.includes("-111vw -76dvh / 220% auto") &&
   css.lastIndexOf("Fix #79 rev13") > css.lastIndexOf("rgba(3,12,20,.62)") &&
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===47, "fix79 rev13");
+  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===48, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4743,6 +4754,6 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _svc80.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
-  check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build stays 47",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===47, "LN unchanged, Build 47");
+  check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build stays 48",
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===48, "LN unchanged, Build 48");
 }

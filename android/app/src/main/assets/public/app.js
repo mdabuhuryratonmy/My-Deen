@@ -2828,7 +2828,15 @@ function renderHomeRing(now=locNow()){
   const disc = $("#home-ring");
   if (!disc) return;
   const st = homeRingState(now);
-  if (!st){ disc.classList.add("hidden"); return; }
+  if (!st){ /* Fix #87: countdown circle stays visible before location */
+    disc.classList.remove("hidden");
+    $("#ring-next-name").textContent = Lb("অবস্থান", "Location");
+    $("#ring-next-label").textContent = Lb("সেট করুন", "Set location");
+    $("#ring-remain").textContent = "--:--:--";
+    $("#ring-next-at").textContent = Lb("নামাজের সময়ের জন্য", "For prayer times");
+    const _p=$("#ring-prog"); if(_p){_p.style.strokeDasharray=String(RING_CIRCUMFERENCE);_p.style.strokeDashoffset=String(RING_CIRCUMFERENCE);_p.style.opacity="0";}
+    return;
+  }
   disc.classList.remove("hidden");
   const h = Math.floor(st.remainSec/3600), m = Math.floor(st.remainSec%3600/60), ss = st.remainSec%60;
   /* Fix #75: arc shows the CURRENT prayer + time remaining until it
@@ -2867,13 +2875,14 @@ function renderHomeRing(now=locNow()){
 function renderPrayers(){
   const list = $("#prayer-list");
   if(!timings){
-    const ringDisc = $("#home-ring"); if (ringDisc) ringDisc.classList.add("hidden");
-    if (!hasLocation()){
-      list.innerHTML = `<p class="muted" style="line-height:1.7">${Lb("নামাজের সময় দেখতে আগে আপনার অবস্থান সেট করুন — কোনো শহর আগে থেকে সেট করা নেই।", "Set your location first to see prayer times — no city is pre-set.")}</p>
-      <button class="btn block mt" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`;
-    } else {
-      list.innerHTML = `<p class="muted">${t("loadErr")}</p>`;
-    }
+    renderHomeRing(); renderHomeQuote();
+    const _psr=$("#pill-sunrise"),_pss=$("#pill-sunset"),_ptj=$("#pill-tahajjud"),_pl=$("#pill-loc");
+    if(_psr)_psr.textContent=`🌅 ${Lb("সূর্যোদয়","Sunrise")} —`;
+    if(_pss)_pss.textContent=`🌇 ${Lb("সূর্যাস্ত","Sunset")} —`;
+    if(_ptj)_ptj.textContent=`🌙 ${Lb("তাহাজ্জুদ","Tahajjud")} —`;
+    if(_pl)_pl.textContent=`📍 ${hasLocation()?displayCity()+", "+displayCountry():Lb("অবস্থান সেট করুন","Set location")}`;
+    list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${pname(pid)}</span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
+      + (hasLocation() ? `<p class="muted center">${t("loadErr")}</p>` : `<button class="btn block mt loc-cta" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`);
     return;
   }
   const now = locNow();
@@ -3065,7 +3074,8 @@ function renderDates(){
   const g = Lb(`${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}, ${["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"][now.getDay()]}`, now.toDateString());
   /* Fix #60: Hijri month in Bengali (hijriMonthBn) — the header date
      line is Bengali throughout, so the month is too. */
-  const h = hijriInfo ? (Lb(`${bnNum(hijriInfo.day)} ${escHtml(hijriMonthBn(hijriInfo.month.en))} ${bnNum(hijriInfo.year)} হিজরি`, `${hijriInfo.day} ${escHtml(hijriInfo.month.en)} ${hijriInfo.year} AH`)) : "…";
+  const _hj = hijriInfo || hijriFromGregorian(now);
+  const h = _hj ? (Lb(`${bnNum(_hj.day)} ${escHtml(hijriMonthBn(_hj.month.en))} ${bnNum(_hj.year)} হিজরি`, `${_hj.day} ${escHtml(_hj.month.en)} ${_hj.year} AH`)) : "…";
   const b = banglaDate(now);
   /* Fix #50 (28 Nov 2026): Hijri + Bengali dates each on their own
      line — the old two-line layout wrapped the Bengali year ("১৪৩৩")
@@ -6757,7 +6767,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 47; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 48; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
