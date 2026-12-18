@@ -1183,3 +1183,22 @@ body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]{
   background:url("img/home-bg-madinah-night.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#0a1a2e,#123)}
 body.home-bg[data-home-bg="dhuhr"]{
   background:url("img/home-bg-madinah.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#7ec3ee,#cfeafb)}
+
+/* Fix #85 Build 47 (Boss screenshot): no শুরু/শেষ labels; arc golden/amber (no green), full track visible; date line fits one line */
+body.home-bg .arcbox .arc-mark{display:none!important}
+body.home-bg .arcbox .ring-prog{stroke:url(#arc-grad);stroke-width:11;filter:drop-shadow(0 0 10px rgba(251,191,36,.85)) drop-shadow(0 0 6px rgba(217,119,6,.65))}
+body.home-bg .arcbox .ring-track{stroke:rgba(253,230,138,.38);stroke-width:11}
+body.home-bg header .dates{white-space:nowrap;font-size:clamp(8.5px,2.55vw,10.5px);letter-spacing:0;padding:0 4px;overflow:visible;text-align:center}
+
+/* Fix #85b: arc fills empty→full; hourglass bigger clearly visible */
+.ring-hourglass svg{width:24px;height:32px}
+.hg-sand{fill:#fbbf24}
+.hg-stream{stroke:#fde68a;stroke-width:1.6}
+.hg-glass{stroke:#fde68a;stroke-width:1.6}
+
+/* Fix #85c Build47: countdown fits fully inside area; timetable rows slightly smaller */
+body.home-bg .arcbox{width:min(92vw,360px);margin:0 auto;overflow:visible}
+body.home-bg .arcbox .ring-svg{width:100%;height:auto;display:block}
+body.home-bg #view-home #prayer-list .prayer-row{padding:5px 10px;min-height:42px}
+body.home-bg #view-home #prayer-list .p-name{font-size:17px}
+body.home-bg #view-home #prayer-list .p-range{font-size:14px}

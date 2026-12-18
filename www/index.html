@@ -65,14 +65,11 @@
            sunrise / sunset pills, prayer card, alarm|calendar row,
            feature tiles, 5-item bottom nav. All one screen. -->
       <div class="home-ring arcbox" id="home-ring" aria-hidden="true">
-        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false"><defs><linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22c55e"/><stop offset=".55" stop-color="#a3e635"/><stop offset="1" stop-color="#f5c542"/></linearGradient></defs>
+        <svg class="ring-svg" viewBox="0 0 250 125" focusable="false"><defs><linearGradient id="arc-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d97706"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>
           <path class="ring-track" d="M 18 118 A 107 107 0 0 1 232 118"></path>
           <path class="ring-prog" id="ring-prog" d="M 18 118 A 107 107 0 0 1 232 118"></path>
         </svg>
-        <!-- Fix #79 rev24: arc DECREASES full→empty; শুরু mark at the
-             left (waqt start), শেষ mark at the right (waqt end) -->
-        <span class="arc-mark arc-mark-start" id="arc-mark-start">শুরু</span>
-        <span class="arc-mark arc-mark-end" id="arc-mark-end">শেষ</span>
+        <!-- Fix #85 Build 47: no start/end text labels (Boss order); golden arc full at waqt start, empty at end -->
         <div class="ring-center">
           <div class="ring-next-name" id="ring-next-name"></div>
           <small class="ring-next-label" id="ring-next-label"></small>
@@ -442,7 +439,7 @@
           <label class="switch"><input type="checkbox" id="set-dark" checked><span class="slider"></span></label></div>
         <div class="switch-row"><span data-i18n="azanLabel">নামাজের সময় আজান</span>
           <label class="switch"><input type="checkbox" id="set-azan" checked><span class="slider"></span></label></div>
-        <div class="switch-row"><span data-i18n="duroodLabel">📿 ফোন আনলক করলে দরুদের রিমাইন্ডার</span>
+        <div class="switch-row"><span data-i18n="duroodLabel">📿 আনলক করলে দরুদ শরীফ</span>
           <label class="switch"><input type="checkbox" id="set-durood" checked><span class="slider"></span></label></div>
         <p class="muted small" id="durood-appsettings-hint">আনলক করলে দরুদ নিজে থেকেই বাজবে — ✅ চাপলে আবার বাজবে। অ্যাপটি নিজে থেকেই চালু থাকে — নিচের বোতামে অ্যাপের সেটিংস খুলতে পারবেন।</p>
         <!-- Fix #44: reminder sound choice + durood count (native Android only; hidden on the web) -->
@@ -505,7 +502,7 @@
     <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span></button>
     <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><span class="badge hidden" id="notif-badge">১</span></button>
     <button data-view="quran" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-4.8-2-8-2v14c3.2 0 6 .4 8 2 2-1.6 4.8-2 8-2V4c-3.2 0-6 .4-8 2Z"/><path d="M12 6v14"/></svg></span></button>
-    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21c-2.5-2-4-5-4-8.5C3 9 5 6 7 4c1.2 2.5 2 5.5 2.4 8.5"/><path d="M17 21c2.5-2 4-5 4-8.5C21 9 19 6 17 4c-1.2 2.5-2 5.5-2.4 8.5"/><path d="M7 21h10"/></svg></span></button>
+    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5V6.8a1.6 1.6 0 0 1 3.2 0v3.7"/><path d="M11.7 10.5V5.4a1.6 1.6 0 0 1 3.2 0v5.1"/><path d="M14.9 10.5V6.8a1.6 1.6 0 0 1 3.2 0v5.7c0 4.2-2.8 7.5-7.1 7.5-3.4 0-5.6-1.7-7.2-4.7L2.6 13c-.5-1 .1-2.1 1.1-2.3.7-.2 1.4.2 1.9.8l1.7 2.3"/></svg></span></button>
     <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span></button>
   </nav>
 

@@ -432,7 +432,7 @@ const STR = {  en: {
     langLabel:"ভাষা",
     themeLabel:"ডার্ক থিম (আকাশ থিম)",
     azanLabel:"নামাজের সময় আজান",
-    duroodLabel:"📿 ফোন আনলক করলে দরুদ বাজবে",
+    duroodLabel:"📿 আনলক করলে দরুদ শরীফ",
     duroodDesc:"চালু থাকলে ফোন আনলক করলে (বা অ্যাপ খুললে) দরুদ শরিফের অডিও বাজবে। বন্ধ করলে বাজবে না।",
     adhanLabel:"আজানের সুর",
     reciterLabel:"তিলাওয়াতের কারি",
@@ -2844,12 +2844,9 @@ function renderHomeRing(now=locNow()){
        waqt start (শুরু, left), empty (offset = circumference) at waqt
        end (শেষ, right), shrinking proportionally every second. */
     prog.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-    prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * st.frac);
-    prog.style.opacity = st.remainFrac > 0 ? "1" : "0";
+    prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - st.frac)); // Fix #85: fills empty→full
+    prog.style.opacity = st.frac > 0 ? "1" : "0";
   }
-  const markStart = $("#arc-mark-start"), markEnd = $("#arc-mark-end");
-  if (markStart) markStart.textContent = Lb("শুরু", "Start");
-  if (markEnd) markEnd.textContent = Lb("শেষ", "End");
   /* Fix #79 rev8 (Boss 18 Dec 00:48): hourglass does NOT rotate —
      sand falls. Top chamber full at waqt start (frac 0), top sand
      surface lowers and bottom chamber fills as the countdown
@@ -6758,7 +6755,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 46; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 47; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);

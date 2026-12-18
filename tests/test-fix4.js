@@ -3743,10 +3743,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৬)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৪৬", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 46)",
-        APP_BUILD_NUMBER === 46, "build 46");
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৭)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৪৭", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 47)",
+        APP_BUILD_NUMBER === 47, "build 47");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3967,7 +3967,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 46", APP_BUILD_NUMBER===46, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===47, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -4383,8 +4383,8 @@ Object.assign(settings, _savedTz);
           delete globalThis.Capacitor;
         }
       }
-      check("Fix #78: APP_BUILD_NUMBER is 46 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 46, `build ${APP_BUILD_NUMBER}`);
+      check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
+        APP_BUILD_NUMBER === 47, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4440,10 +4440,10 @@ Object.assign(settings, _savedTz);
           const _hgTopEnd24 = parseFloat(els["#hg-sand-top"].getAttribute("height"));
           const _hgBotEnd24 = parseFloat(els["#hg-sand-bottom"].getAttribute("height"));
           check("Fix #79 rev24: arc decreases full→empty proportionally (offset 0 at Asr start, ~circumference at Maghrib), hourglass top sand syncs 11→~0, bottom fills, শুরু left / শেষ right marks",
-            _offStart24 === 0 && _offEnd24 > _C24 * 0.99 && _offEnd24 < _C24 &&
+            _offStart24 > _C24 * 0.99 && _offEnd24 < _C24 * 0.01 &&
             _hgTopStart24 === 11 && _hgTopEnd24 < 0.1 && _hgBotEnd24 > 10.9 &&
-            els["#arc-mark-start"].textContent === "শুরু" &&
-            els["#arc-mark-end"].textContent === "শেষ",
+            !html.includes('id="arc-mark-start"') &&
+            !html.includes('id="arc-mark-end"'),
             `off ${_offStart24}→${_offEnd24}/${_C24} hgTop ${_hgTopStart24}→${_hgTopEnd24} hgBot ${_hgBotEnd24}`);
           _mock72(_at72(19, 34)); renderPrayers();
           // Crescent + dashoffset follow the fraction (19:34 = halfway).
@@ -4559,9 +4559,9 @@ check("Fix #79 rev8: hourglass sand falls (no rotation) synced to arc fraction; 
   !src.includes("rotate(${(60 - ss) * 6}deg)") &&
   src.includes("const topH = 11 * st.remainFrac") &&
   src.includes("const botH = 11 * st.frac") &&
-  css.includes(".ring-hourglass") && css.includes(".hg-sand{fill:#f5c542") &&
+  css.includes(".ring-hourglass") && css.includes(".hg-sand{fill:#fbbf24") &&
   !css.includes("transition:transform .9s linear") &&
-  src.includes("RING_CIRCUMFERENCE * st.frac") &&
+  src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") &&
   css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")'), "fix79 rev8");
 check("Fix #79 rev9 FINAL: ornate arch frame + lantern, Madinah-only background, green-gold arc, সম্পন্ন pill, ornate nav",
   html.includes('class="home-frame"') && html.includes('class="home-lantern"') &&
@@ -4580,19 +4580,11 @@ check("Fix #79 rev11: selected line gold styling + static fallback in HTML",
   css.includes("Fix #79 rev11") && css.includes("body.home-bg .home-quote{font-size:14px") &&
   html.includes("আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়") &&
   src.includes('const HOME_QUOTE_BN = "আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়"'), "fix79 rev11");
-check("Fix #79 rev24: countdown arc DECREASES full at waqt start to empty at waqt end (remaining fraction), hourglass sand syncs, শুরু left / শেষ right marks, rev23 kept",
-  css.includes("Fix #79 rev24") && css.includes(".arc-mark-start{left:2px}") &&
-  css.includes(".arc-mark-end{right:2px}") &&
-  html.includes('id="arc-mark-start">শুরু</span>') &&
-  html.includes('id="arc-mark-end">শেষ</span>') &&
-  html.indexOf('id="arc-mark-start"') < html.indexOf('id="arc-mark-end"') &&
-  src.includes("const remainFrac = 1 - frac") &&
-  src.includes("prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * st.frac)") &&
-  !src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") &&
-  src.includes("const topH = 11 * st.remainFrac") &&
-  src.includes('Lb("শুরু", "Start")') && src.includes('Lb("শেষ", "End")') &&
-  css.includes("Fix #79 rev23") &&
-  css.lastIndexOf("Fix #79 rev24") > css.lastIndexOf("Fix #79 rev23"), "fix79 rev24");
+check("Fix #85 Build 47: arc FILLS empty→full golden, no labels, date fits, hourglass visible, dua icon, rows smaller, unlock toggle",
+  !html.includes('id="arc-mark-start"') && html.includes('stop-color="#d97706"') && !html.includes('stop-color="#22c55e"') &&
+  src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") && css.includes("font-size:clamp(8.5px,2.55vw,10.5px)") &&
+  css.includes(".ring-hourglass svg{width:24px;height:32px}") && css.includes("min-height:42px") &&
+  html.includes("আনলক করলে দরুদ শরীফ") && src.includes("duroodOnUnlock:true"), "fix85");
 check("Fix #82: native dedup same id+at within 90s + legacy T-2 ids dropped + JS sync mutex",
   javaReceiver.includes("if (id >= 31 && id <= 35) return;") &&
   javaReceiver.includes("nowMs - last < 90_000L") &&
@@ -4700,14 +4692,14 @@ check("Fix #79 rev26: Madinah background changes by waqt on ALL views (Fajr dawn
   css.includes('body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]') &&
   src.includes('Tahajjud:"home-bg-madinah-night.webp"') &&
   css.lastIndexOf("Fix #79 rev26") > css.lastIndexOf("Fix #79 rev25"), "fix79 rev26");
-check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dome visible, name unclipped, glowing lantern, one-line date, transparent glass, gold nav icons, Build 46",
+check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dome visible, name unclipped, glowing lantern, one-line date, transparent glass, gold nav icons, Build 47",
   css.includes("Fix #79 rev12") && css.includes("Fix #79 rev13") &&
   css.includes("-111vw -76dvh / 220% auto") &&
   css.lastIndexOf("Fix #79 rev13") > css.lastIndexOf("rgba(3,12,20,.62)") &&
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===46, "fix79 rev13");
+  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===47, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4746,6 +4738,6 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _svc80.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
-  check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build stays 46",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===46, "LN unchanged, Build 46");
+  check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build stays 47",
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===47, "LN unchanged, Build 47");
 }
