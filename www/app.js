@@ -1943,7 +1943,7 @@ const Lb = (bn, en) => { const l = settings.lang; if (l==="bn") return bn;
   return en; };
 
 /* ---------------- settings ---------------- */
-const DEFAULTS = {city:"", country:"", cityBn:"", cityEn:"", lat:null, lon:null, method:0, school:0, schoolExplicit:false,
+const DEFAULTS = {city:"", country:"", countryCode:"", cityBn:"", cityEn:"", lat:null, lon:null, method:0, school:0, schoolExplicit:false,
   lang:"en", theme:"dark", azan:true, adhan:"a1", reciter:"ar.alafasy", notif:false, tasbihTarget:33,
   autoLoc:true, useCoords:false, profileName:"", gmail:"", duroodOnUnlock:true, duroodRemindSound:"reminder", duroodAppSettingsOpened:false, learnMadhhab:"hanafi",
   dailyNotif:true, duroodRemOn:true, duroodRemMin:30, duroodRemSound:true, astaghRemOn:true, astaghRemMin:30, astaghRemSound:true,
@@ -2015,7 +2015,7 @@ function saveSettings(){ try { LS.setItem("dd_settings", JSON.stringify(settings
    every user starts from the location setup screen and chooses either
    GPS ("Allow location") or a manual city. Nothing else is touched. */
 if (!LS.getItem("dd_loc_v30")){
-  settings.city = ""; settings.country = ""; settings.lat = null; settings.lon = null;
+  settings.city = ""; settings.country = ""; settings.countryCode = ""; settings.lat = null; settings.lon = null;
   settings.useCoords = false;
   try { LS.removeItem("dd_timings_cache"); } catch(e){}
   saveSettings();
@@ -2047,22 +2047,37 @@ if (settings.city && String(settings.city).trim().toLowerCase() === "chepor"){
     ? coordsKeyOf() : cityKeyOf(settings.city, settings.country);
   saveSettings();
 }
-/* Prayer-calculation method chosen by region, so azan times are right
-   anywhere in the world: JAKIM in Malaysia, ISNA in North America,
-   Umm al-Qura in Saudi Arabia, Diyanet in Turkey, Karachi in South
-   Asia, the local authority elsewhere, and the Muslim World League as
-   the general default. Used whenever Settings → method is "Auto". */
+/* Fix #84 (Boss): worldwide accurate prayer times — calculation method
+   auto-selected by the detected location's COUNTRY CODE (stored from
+   GPS reverse-geocode), falling back to the country name, then MWL.
+   MY/SG/BN/ID use the JAKIM-style method 17 tuned [18,18]+ihtiyat
+   (Fix #81); BD/IN/PK/AF Karachi; SA Umm al-Qura; EG Egyptian;
+   TR Diyanet; AE Dubai; KW Kuwait; QA Qatar; US/CA ISNA; Europe MWL.
+   A manual method pick in Settings always overrides (effMethod). */
+const COUNTRY_METHOD = {
+  MY:17, SG:17, BN:17, ID:17,
+  BD:1, IN:1, PK:1, AF:1, LK:1, NP:1,
+  SA:4, EG:5, TR:13, AE:16, KW:9, QA:10, BH:8, OM:8,
+  US:2, CA:2, MX:2, RU:14, TN:18, DZ:19, MA:21, JO:22,
+  GB:3, IE:3, FR:3, DE:3, NL:3, BE:3, LU:3, ES:3, PT:3, IT:3, CH:3, AT:3,
+  PL:3, CZ:3, SK:3, HU:3, SI:3, HR:3, RO:3, BG:3, GR:3, SE:3, NO:3, DK:3,
+  FI:3, IS:3, EE:3, LV:3, LT:3, MT:3, CY:3, AL:13, XK:13, MK:13, BA:3, RS:3, ME:3, UA:3, BY:3, MD:3
+};
+const COUNTRY_NAME_CODE = {malaysia:"MY",singapore:"SG",brunei:"BN",indonesia:"ID",bangladesh:"BD",india:"IN",pakistan:"PK",afghanistan:"AF","sri lanka":"LK",nepal:"NP","saudi arabia":"SA",egypt:"EG",turkey:"TR","türkiye":"TR",turkiye:"TR","united arab emirates":"AE",kuwait:"KW",qatar:"QA",bahrain:"BH",oman:"OM","united states":"US","united states of america":"US",canada:"CA",mexico:"MX",russia:"RU",tunisia:"TN",algeria:"DZ",morocco:"MA",jordan:"JO","united kingdom":"GB",ireland:"IE",france:"FR",germany:"DE",netherlands:"NL",belgium:"BE",luxembourg:"LU",spain:"ES",portugal:"PT",italy:"IT",switzerland:"CH",austria:"AT",poland:"PL",czechia:"CZ","czech republic":"CZ",slovakia:"SK",hungary:"HU",slovenia:"SI",croatia:"HR",romania:"RO",bulgaria:"BG",greece:"GR",sweden:"SE",norway:"NO",denmark:"DK",finland:"FI",iceland:"IS",estonia:"EE",latvia:"LV",lithuania:"LT",malta:"MT",cyprus:"CY",albania:"AL",kosovo:"XK","north macedonia":"MK","bosnia and herzegovina":"BA",serbia:"RS",montenegro:"ME",ukraine:"UA",belarus:"BY",moldova:"MD",australia:"AU","new zealand":"NZ",thailand:"TH",philippines:"PH",vietnam:"VN",china:"CN",japan:"JP","south korea":"KR",iran:"IR",iraq:"IQ",syria:"SY",lebanon:"LB",palestine:"PS",yemen:"YE",libya:"LY",sudan:"SD",ethiopia:"ET",kenya:"KE",nigeria:"NG","south africa":"ZA",brazil:"BR",argentina:"AR"};
+function countryCodeForName(name){ return COUNTRY_NAME_CODE[String(name||"").trim().toLowerCase()] || ""; }
 function methodForRegion(){
+  const code = String(settings.countryCode || "").trim().toUpperCase() || countryCodeForName(settings.country);
+  if (code && COUNTRY_METHOD[code]) return COUNTRY_METHOD[code];
   const c = (settings.country || "").toLowerCase();
-  if (c.includes("malaysia")) return 17;
-  if (c.includes("singapore")) return 11;
-  if (c.includes("indonesia")) return 20;
+  if (c.includes("malaysia") || c.includes("singapore") || c.includes("brunei") || c.includes("indonesia")) return 17;
   if (c.includes("saudi")) return 4;
   if (c.includes("egypt")) return 5;
   if (c.includes("turkey") || c.includes("türkiye") || c.includes("turkiye")) return 13;
   if (c.includes("emirates") || c.includes("dubai")) return 16;
-  if (c.includes("qatar") || c.includes("kuwait") || c.includes("bahrain") || c.includes("oman")) return 8;
-  if (c.includes("pakistan") || c.includes("india") || c.includes("bangladesh") || c.includes("sri lanka") || c.includes("nepal")) return 1;
+  if (c.includes("kuwait")) return 9;
+  if (c.includes("qatar")) return 10;
+  if (c.includes("bahrain") || c.includes("oman")) return 8;
+  if (c.includes("pakistan") || c.includes("india") || c.includes("bangladesh") || c.includes("afghanistan") || c.includes("sri lanka") || c.includes("nepal")) return 1;
   if (c.includes("russia")) return 14;
   if (c.includes("tunisia")) return 18;
   if (c.includes("algeria")) return 19;
@@ -2070,8 +2085,8 @@ function methodForRegion(){
   if (c.includes("jordan")) return 22;
   if (c.includes("united states") || c.includes("america") || c.includes("canada") || c.includes("mexico")) return 2;
   const lat = +settings.lat, lon = +settings.lon;
-  if (isFinite(lat) && isFinite(lon) && lon < -30 && lon > -170 && lat > 5) return 2; // North America by coordinates
-  return 3; // Muslim World League — general default
+  if (isFinite(lat) && isFinite(lon) && lon < -30 && lon > -170 && lat > 5) return 2;
+  return 3; // Muslim World League — Europe + general fallback
 }
 const effMethod = () => settings.method > 0 ? settings.method : methodForRegion();
 /* Asr school (Fix #11): the region's madhhab is the default — Shafi'i
@@ -2080,9 +2095,12 @@ const effMethod = () => settings.method > 0 ? settings.method : methodForRegion(
    Ipoh is 16:24, not the Hanafi 17:18). An explicit pick in
    Settings → "Asr madhab" always wins (schoolExplicit). */
 function schoolForRegion(){
+  const code = String(settings.countryCode || "").trim().toUpperCase() || countryCodeForName(settings.country);
+  if (["MY","SG","ID","BN"].includes(code)) return 0;
+  if (["BD","PK","IN","AF","LK","NP"].includes(code)) return 1;
   const c = (settings.country || "").toLowerCase();
   if (c.includes("malaysia") || c.includes("singapore") || c.includes("indonesia") || c.includes("brunei")) return 0;
-  if (c.includes("bangladesh") || c.includes("pakistan") || c.includes("india") || c.includes("sri lanka") || c.includes("nepal")) return 1;
+  if (c.includes("bangladesh") || c.includes("pakistan") || c.includes("india") || c.includes("afghanistan") || c.includes("sri lanka") || c.includes("nepal") ) return 1;
   return 0;
 }
 const effSchool = () => settings.schoolExplicit ? settings.school : schoolForRegion();
@@ -2347,7 +2365,7 @@ async function fetchTimingsFromApi(date){
    method list in Settings; Asr factor follows the selected school.
    Times may differ from the official API by a minute or two — the API
    stays primary whenever it answers. */
-const METHOD_PARAMS = {1:[18,18],2:[15,15],3:[18,17],4:[18.5,-90],5:[19.5,17.5],8:[19.5,-90],
+const METHOD_PARAMS = {1:[18,18],2:[15,15],3:[18,17],4:[18.5,-90],5:[19.5,17.5],8:[19.5,-90],9:[18,17.5],10:[18,-90],12:[12,12],
   11:[20,18],13:[18,17],14:[16,15],15:[18,18],16:[18,18],17:[18,18],18:[18,18],19:[18,18],
   20:[20,18],21:[19,17.5],22:[18,18]};
 /* UTC offset (hours) of an IANA timezone at a given moment, via Intl —
@@ -2434,13 +2452,15 @@ function computeTimingsLocal(date){
   /* Fix #81 (Boss): JAKIM ihtiyat (safety minutes) for method 17 —
      Fajr +2, Sunrise -2, Dhuhr/Asr/Maghrib/Isha +3 — so local times
      match JAKIM Ipoh within a minute instead of running 2-3 min off. */
-  const iht = effMethod() === 17 ? {Fajr:2, Sunrise:-2, Dhuhr:3, Asr:3, Maghrib:3, Isha:3} : {};
+  const iht = effMethod() === 17 ? {Fajr:2, Sunrise:-2, Dhuhr:3, Asr:3, Maghrib:3, Isha:3}
+    : effMethod() === 13 ? {Sunrise:-7, Dhuhr:5, Asr:4, Maghrib:7} /* Diyanet temkin */
+    : effMethod() === 10 ? {Maghrib:3, Isha:3} : {};
   const fajr = sunAngleTime(fajrA, jd, "ccw") + (iht.Fajr||0)/60;
   const sunrise = sunAngleTime(0.833, jd, "ccw") + (iht.Sunrise||0)/60;
   const dhuhr = midDay(jd) + (iht.Dhuhr||0)/60;
   const asr = asrTime(effSchool() === 1 ? 2 : 1, jd) + (iht.Asr||0)/60;
   const sunset = sunAngleTime(0.833, jd, "cw") + (iht.Maghrib||0)/60;
-  const isha = (ishaV < 0 ? sunset + (-ishaV)/60 : sunAngleTime(ishaV, jd, "cw")) + (iht.Isha||0)/60;
+  const isha = ishaV < 0 ? sunset + (-ishaV)/60 + (effMethod()===10 ? 0 : (iht.Isha||0)/60) : sunAngleTime(ishaV, jd, "cw") + (iht.Isha||0)/60;
   if ([fajr,sunrise,dhuhr,asr,sunset,isha].some(v=>!isFinite(v))) return null;
   const night = fix24(sunrise + 24 - sunset);
   const fmt = h => { const t2 = fix24(h); const hh = Math.floor(t2), mm = Math.floor((t2-hh)*60); return `${pad2(hh)}:${pad2(mm)}`; };
@@ -6341,6 +6361,7 @@ async function detectLocation(auto){
          can show it when the app is in that language. */
       if (city){ if (settings.lang==="bn") settings.cityBn = city; else if (settings.lang==="en") settings.cityEn = city; }
       if (a.country) settings.country = a.country;
+      if (a.country_code) settings.countryCode = String(a.country_code).toUpperCase();
     } catch(e){ /* city name stays as-is; coordinates still work */ }
     saveSettings();
     store.set("loc_last_ok", Date.now());
@@ -6436,6 +6457,7 @@ async function detectLocationPill(){
       if (lang==="bn"){ if (n1) settings.cityBn = n1; if (n2) settings.cityEn = n2; }
       else { if (n1) settings.cityEn = n1; if (n2) settings.cityBn = n2; }
       if (j1 && j1.countryName) settings.country = j1.countryName;
+      if (j1 && j1.countryCode) settings.countryCode = String(j1.countryCode).toUpperCase();
     } catch(e){ /* city name stays as-is; coordinates still work */ }
     saveSettings();
     store.set("loc_last_ok", Date.now());
@@ -6587,6 +6609,7 @@ async function saveManualLocation(city, country){
       settings.useCoords = true;
       settings.city = villageNameOf(a) || city;
       settings.country = a.country || country;
+      settings.countryCode = a.country_code ? String(a.country_code).toUpperCase() : countryCodeForName(settings.country);
       settings.locId = coordsKeyOf(); settings.coordsLoc = settings.locId;
       resolved = true;
     }
@@ -6598,14 +6621,14 @@ async function saveManualLocation(city, country){
     const g = gazetteerLookup(city + (country ? ", " + country : ""));
     if (g){
       settings.lat = g[0]; settings.lon = g[1]; settings.useCoords = true;
-      settings.city = normalizeCityName(city); settings.country = country;
+      settings.city = normalizeCityName(city); settings.country = country; settings.countryCode = countryCodeForName(country);
       settings.locId = coordsKeyOf(); settings.coordsLoc = settings.locId;
       resolved = true;
     }
   }
   settings.locManual = true;
   if (!resolved){
-    settings.city = normalizeCityName(city); settings.country = country; settings.useCoords = false;
+    settings.city = normalizeCityName(city); settings.country = country; settings.countryCode = countryCodeForName(country); settings.useCoords = false;
     settings.locId = cityKeyOf(settings.city, country);
     /* Coordinates left over from a DIFFERENT place must not survive:
        the offline calculator and Qibla would silently keep using the
@@ -6625,7 +6648,7 @@ async function saveManualLocation(city, country){
 /* Fix #68: [id, English, Bengali] — the calculation-method names in
    Settings follow the selected language (were English-only). */
 const METHODS = [[17,"Malaysia (JAKIM)","মালয়েশিয়া (জাকিম)"],[2,"ISNA (North America)","ইসনা (উত্তর আমেরিকা)"],[3,"Muslim World League","মুসলিম ওয়ার্ল্ড লীগ"],[4,"Umm al-Qura (Makkah)","উম্মুল কুরা (মক্কা)"],
-  [5,"Egyptian General Authority","মিশরীয় সাধারণ কর্তৃপক্ষ"],[1,"Karachi","করাচি"],[8,"Gulf Region","উপসাগরীয় অঞ্চল"],[11,"Singapore","সিঙ্গাপুর"],[13,"Turkey (Diyanet)","তুরস্ক (দিয়ানেত)"],[14,"Russia","রাশিয়া"],
+  [5,"Egyptian General Authority","মিশরীয় সাধারণ কর্তৃপক্ষ"],[1,"Karachi","করাচি"],[8,"Gulf Region","উপসাগরীয় অঞ্চল"],[9,"Kuwait","কুয়েত"],[10,"Qatar","কাতার"],[11,"Singapore","সিঙ্গাপুর"],[13,"Turkey (Diyanet)","তুরস্ক (দিয়ানেত)"],[14,"Russia","রাশিয়া"],
   [15,"Moonsighting Committee","মুনসাইটিং কমিটি"],[16,"Dubai","দুবাই"],[18,"Tunisia","তিউনিসিয়া"],[19,"Algeria","আলজেরিয়া"],[20,"Indonesia","ইন্দোনেশিয়া"],[21,"Morocco","মরক্কো"],[22,"Jordan","জর্ডান"]];
 /* Namaz Shikkha is paused at the owner's request (2026-11-17): the home
    card is hidden and this guard keeps the section unreachable, but all

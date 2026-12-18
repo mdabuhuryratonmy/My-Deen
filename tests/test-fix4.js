@@ -349,6 +349,37 @@ check("Fix #81: 18 Dec Ipoh local times within 1 min of JAKIM (06:03/07:14/13:15
   Math.abs(toMin(t1812.Dhuhr)-795)<=1 && Math.abs(toMin(t1812.Asr)-998)<=1 &&
   Math.abs(toMin(t1812.Maghrib)-1150)<=1 && Math.abs(toMin(t1812.Isha)-1225)<=1,
   t1812 ? [t1812.Fajr,t1812.Sunrise,t1812.Dhuhr,t1812.Asr,t1812.Maghrib,t1812.Isha].join(" ") : "null");
+/* Fix #84 (Boss): worldwide auto method by country code; manual wins.
+   Sample references 18 Dec 2026: Dhaka Karachi/Hanafi 05:14/06:34/11:55/
+   15:39/17:15/18:36; Makkah Umm al-Qura 05:31/06:52/12:17/15:21/17:42/
+   19:12; Istanbul Diyanet 06:44/08:17/13:05/15:24/17:44/19:11;
+   London MWL 05:58/08:02/11:57/13:36/15:52/17:50;
+   New York ISNA 05:53/07:15/11:54/14:13/16:30/17:53. */
+{
+  const _sv = {...settings};
+  const cases = [["MY",17],["SG",17],["BN",17],["ID",17],["BD",1],["IN",1],["PK",1],["AF",1],["SA",4],["EG",5],["TR",13],["AE",16],["KW",9],["QA",10],["US",2],["CA",2],["GB",3],["DE",3],["FR",3],["AU",3]];
+  let mapOk = true;
+  for (const [code,m] of cases){ Object.assign(settings,{country:"",countryCode:code,method:0,lat:null,lon:null}); if (effMethod()!==m) mapOk=false; }
+  check("Fix #84: country-code auto method map (MY/SG/BN/ID=17, BD/IN/PK/AF=Karachi, SA/EG/TR/AE/KW/QA, US/CA=ISNA, Europe=MWL)", mapOk, "map");
+  Object.assign(settings,{country:"Bangladesh",countryCode:"BD",method:3});
+  check("Fix #84: manual method choice overrides auto", effMethod()===3, String(effMethod()));
+  check("Fix #84: countryCode stored from GPS reverse-geocode (Nominatim + BigDataCloud)",
+    src.includes("a.country_code") && src.includes("j1.countryCode") && src.includes('countryCode:""'), "store");
+  const samples = [
+    ["Dhaka","BD",23.81,90.41,"Asia/Dhaka",[314,394,715,939,1035,1116]],
+    ["Makkah","SA",21.4266,39.8256,"Asia/Riyadh",[331,412,737,921,1062,1152]],
+    ["Istanbul","TR",41.01,28.98,"Europe/Istanbul",[404,497,785,924,1064,1151]],
+    ["London","GB",51.51,-0.13,"Europe/London",[358,482,717,816,952,1070]],
+    ["New York","US",40.71,-74.01,"America/New_York",[353,435,714,853,990,1073]]
+  ];
+  for (const [city,code,lat,lon,tz,ref] of samples){
+    Object.assign(settings,{city,country:"",countryCode:code,lat,lon,tzName:tz,locId:city,tzLoc:city,method:0,school:0,schoolExplicit:false});
+    const tt = computeTimingsLocal(new Date(2026,11,18));
+    const got = tt ? [tt.Fajr,tt.Sunrise,tt.Dhuhr,tt.Asr,tt.Maghrib,tt.Isha].map(toMin) : [];
+    check(`Fix #84: ${city} (${code}) 18 Dec within 2 min of reference`, tt && got.every((v,i)=>Math.abs(v-ref[i])<=2), got.join(" "));
+  }
+  Object.assign(settings,_sv);
+}
 check("Fix #81: method 17 params [18,18] + ihtiyat + API never overwrites method-17 local",
   src.includes("17:[18,18]") && src.includes("{Fajr:2, Sunrise:-2, Dhuhr:3, Asr:3, Maghrib:3, Isha:3}") &&
   src.includes("if (effMethod() !== 17) fetchTimingsFromApi"), "fix81");
