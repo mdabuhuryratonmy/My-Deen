@@ -1267,9 +1267,9 @@ Object.assign(settings, _savedTz);
     // feature bar, the rest in the আরও menu. ----
     const _nav = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
     const _navViews = [..._nav.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]);
-    check("Fix #75: bottom nav five — Home, Features(namaz), Quran, Duas, More",
+    check("Fix #75 (UPDATED rev22 icons only): bottom nav five — Home, Notification, Quran, Dua, Menu gold icons, no text labels",
       _navViews.length === 5 && _navViews.join(",") === "home,notif,quran,duas,more" &&
-      _nav.includes('id="btn-nav-more"') && _nav.includes('data-i18n-title="notifLabel"') && !_nav.includes('data-i18n="notifLabel"') && _nav.includes('data-i18n-title="nav_more"') && !_nav.includes('data-i18n="nav_more"'),
+      _nav.includes('id="btn-nav-more"') && _nav.includes('data-i18n-title="notifLabel"') && _nav.includes('data-i18n-title="nav_more"') && !_nav.includes('nav-lbl'),
       _navViews.join(" + "));
     check("Fix #75: Tasbih / Qibla / Fasting / Settings stay in the আরও menu, not the nav",
       !["tasbih","qibla","fasting","settings"].some(v=>_navViews.includes(v)),
@@ -3699,10 +3699,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৫)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৪৫", _av62.textContent);
-      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 45)",
-        APP_BUILD_NUMBER === 45, "build 45");
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৬)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৪৬", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 46)",
+        APP_BUILD_NUMBER === 46, "build 46");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3923,7 +3923,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 45", APP_BUILD_NUMBER===45, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 46", APP_BUILD_NUMBER===46, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -3955,18 +3955,18 @@ Object.assign(settings, _savedTz);
 
         // -- Waqt backgrounds --
         check("Fix #65: the home background switches by current waqt (Fajr→dawn, Dhuhr→midday, Asr→golden, Maghrib→sunset, Isha→night, Tahajjud→night, before-Fajr→night)",
-          homeBgFile(currentWaqtId(_d65(5, 50)))==="home-bg-madinah.webp" &&
+          homeBgFile(currentWaqtId(_d65(5, 50)))==="home-bg-madinah-fajr.webp" &&
           homeBgFile(currentWaqtId(_d65(13, 30)))==="home-bg-madinah.webp" &&
-          homeBgFile(currentWaqtId(_d65(17, 0)))==="home-bg-madinah.webp" &&
-          homeBgFile(currentWaqtId(_d65(19, 30)))==="home-bg-madinah.webp" &&
-          homeBgFile(currentWaqtId(_d65(21, 0)))==="home-bg-madinah.webp" &&
-          homeBgFile(currentWaqtId(_d65(3, 30)))==="home-bg-madinah.webp" &&
-          homeBgFile(currentWaqtId(_d65(2, 0)))==="home-bg-madinah.webp" &&
+          homeBgFile(currentWaqtId(_d65(17, 0)))==="home-bg-madinah-asr.webp" &&
+          homeBgFile(currentWaqtId(_d65(19, 30)))==="home-bg-madinah-maghrib.webp" &&
+          homeBgFile(currentWaqtId(_d65(21, 0)))==="home-bg-madinah-night.webp" &&
+          homeBgFile(currentWaqtId(_d65(3, 30)))==="home-bg-madinah-night.webp" &&
+          homeBgFile(currentWaqtId(_d65(2, 0)))==="home-bg-madinah-night.webp" &&
           isTahajjudNow(_d65(3, 30))===true && isTahajjudNow(_d65(13, 30))===false,
           "waqt → scene");
         check("Fix #65: the CSS has one scene rule per waqt (sunset stays the default) and all five scenes are bundled in www/img + the Android assets (offline)",
           css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")') &&
-          ["home-bg-madinah.webp"].every(f=>
+          ["home-bg-madinah.webp","home-bg-madinah-fajr.webp","home-bg-madinah-asr.webp","home-bg-madinah-maghrib.webp","home-bg-madinah-night.webp"].every(f=>
             fs.existsSync("/home/hatch/workspace/deen-day/www/img/"+f) && fs.statSync("/home/hatch/workspace/deen-day/www/img/"+f).size > 100000 &&
             fs.existsSync("/home/hatch/workspace/deen-day/android/app/src/main/assets/public/img/"+f)),
           "5 scenes bundled");
@@ -4141,7 +4141,7 @@ Object.assign(settings, _savedTz);
       settings.lang = "bn";
       check("Fix #68: home feature bar labels carry data-i18n and Bengali text is exact",
         ["nav_features","menuCalendar","notifLabel"].every(k=>_html68.includes(`data-i18n="${k}"`)) &&
-        t("featQuran")==="কোরআন পড়ুন" && t("featDuas")==="দোয়া শিখুন" &&
+        t("featQuran")==="কুরআন পড়ুন" && t("featDuas")==="দোয়া শিখুন" &&
         t("featNamaz")==="নামাজ গাইড" && t("featCalendar")==="ইসলামিক ক্যালেন্ডার", "feature bar bn");
       settings.lang = "en";
       check("Fix #68: home feature bar labels are English in English UI",
@@ -4230,7 +4230,7 @@ Object.assign(settings, _savedTz);
         !/home-bg-(fajr|dhuhr|asr|night|makkah)\.webp" fetchpriority/.test(html), "fetchpriority madinah only");
       const _cssBg69 = [...css.matchAll(/data-home-bg="([^"]+)"/g)].map(m=>m[1]);
       check("Fix #69/#72: CSS scene selectors and JS dataset values agree in case (all lowercase: fajr/dhuhr/asr/isha/tahajjud/makkah/madinah; JS lowercases the waqt id)",
-        src.includes('const scene = "madinah"; // Fix #79 rev9: Madinah only, permanently') &&
+        src.includes('const scene = w.toLowerCase(); // Fix #79 rev26: Madinah variant per waqt, all views') &&
         css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")'), _cssBg69.join(","));
       {
         const _timings69 = __getTimings();
@@ -4243,14 +4243,14 @@ Object.assign(settings, _savedTz);
         applyHomeBackground(_at69(3, 30));   // Tahajjud (last third) → Madinah (Fix #72)
         const _tah69 = document.body.dataset.homeBg;
         check("Fix #69/#72: applyHomeBackground writes the lowercase scene the CSS selectors match (dhuhr; Tahajjud shows Madinah)",
-          _dhuhr69 === "madinah" && _tah69 === "madinah", `${_dhuhr69}/${_tah69}`);
+          _dhuhr69 === "dhuhr" && _tah69 === "tahajjud", `${_dhuhr69}/${_tah69}`);
         const _fri72 = new Date(2026, 11, 18); _fri72.setHours(13, 30, 0, 0); // Friday Dhuhr
         applyHomeBackground(_fri72);
         const _mak72 = document.body.dataset.homeBg;
         const _friTah72 = new Date(2026, 11, 18); _friTah72.setHours(3, 30, 0, 0); // Friday Tahajjud
         applyHomeBackground(_friTah72);
         check("Fix #72: Friday background is Makkah all day (Dhuhr and Tahajjud alike)",
-          _mak72 === "madinah" && document.body.dataset.homeBg === "madinah",
+          _mak72 === "dhuhr" && document.body.dataset.homeBg === "tahajjud",
           `${_mak72}/${document.body.dataset.homeBg}`);
         delete document.body;
         if (_timings69) __setTimings(_timings69);
@@ -4337,8 +4337,8 @@ Object.assign(settings, _savedTz);
           delete globalThis.Capacitor;
         }
       }
-      check("Fix #78: APP_BUILD_NUMBER is 45 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 45, `build ${APP_BUILD_NUMBER}`);
+      check("Fix #78: APP_BUILD_NUMBER is 46 (every unlock plays durood)",
+        APP_BUILD_NUMBER === 46, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4367,8 +4367,8 @@ Object.assign(settings, _savedTz);
             _st72b.nextId === "Isha" && Math.abs(_st72b.frac - 0.5) < 0.001 && _st72b.remainSec === 2160,
             `frac ${_st72b.frac}`);
           const _st72c = homeRingState(_at72(16, 24));
-          check("Fix #72: at the waqt start itself the ring restarts empty toward the next prayer",
-            _st72c.nextId === "Maghrib" && _st72c.frac === 0, `frac ${_st72c.frac}`);
+          check("Fix #72/rev24: at the waqt start itself the arc is FULL (remainFrac 1) and decreases toward the next prayer",
+            _st72c.nextId === "Maghrib" && _st72c.frac === 0 && _st72c.remainFrac === 1, `frac ${_st72c.frac} remain ${_st72c.remainFrac}`);
           const _st72d = homeRingState(_at72(3, 30));
           check("Fix #72: Tahajjud (03:30, last third) counts toward Fajr — segment Isha → Fajr, no backward jump",
             _st72d.nextId === "Fajr" && _st72d.remainSec === 7920 &&
@@ -4384,6 +4384,22 @@ Object.assign(settings, _savedTz);
           check("Fix #72: inside the evening forbidden window the ring still counts to Maghrib",
             _st72g.nextId === "Maghrib" && _st72g.remainSec === 480, `remain ${_st72g.remainSec}`);
 
+          const _C24 = Math.PI * 107;
+          // rev24: arc DECREASES — full at start (offset 0), near-empty at end.
+          _mock72(_at72(16, 24)); renderPrayers();
+          const _offStart24 = parseFloat(els["#ring-prog"].style.strokeDashoffset);
+          const _hgTopStart24 = parseFloat(els["#hg-sand-top"].getAttribute("height"));
+          _mock72(_at72(18, 57)); renderPrayers();
+          const _offEnd24 = parseFloat(els["#ring-prog"].style.strokeDashoffset);
+          const _hgTopEnd24 = parseFloat(els["#hg-sand-top"].getAttribute("height"));
+          const _hgBotEnd24 = parseFloat(els["#hg-sand-bottom"].getAttribute("height"));
+          check("Fix #79 rev24: arc decreases full→empty proportionally (offset 0 at Asr start, ~circumference at Maghrib), hourglass top sand syncs 11→~0, bottom fills, শুরু left / শেষ right marks",
+            _offStart24 === 0 && _offEnd24 > _C24 * 0.99 && _offEnd24 < _C24 &&
+            _hgTopStart24 === 11 && _hgTopEnd24 < 0.1 && _hgBotEnd24 > 10.9 &&
+            els["#arc-mark-start"].textContent === "শুরু" &&
+            els["#arc-mark-end"].textContent === "শেষ",
+            `off ${_offStart24}→${_offEnd24}/${_C24} hgTop ${_hgTopStart24}→${_hgTopEnd24} hgBot ${_hgBotEnd24}`);
+          _mock72(_at72(19, 34)); renderPrayers();
           // Crescent + dashoffset follow the fraction (19:34 = halfway).
           _mock72(_at72(19, 34)); renderPrayers();
           const _C72 = Math.PI * 107;
@@ -4454,19 +4470,18 @@ check("Fix #79: bell in bottom nav with badge; header bell + hamburger gone; gre
   html.includes('id="btn-nav-notif"') && html.includes('id="notif-badge"') &&
   !html.includes('id="btn-notif"') && !html.includes('id="btn-menu"') && !html.includes('id="ring-crescent"') &&
   css.includes("stroke:#22c55e") && css.includes("backdrop-filter:blur(7px)") &&
-  html.includes('data-i18n="nav_features"') && html.includes('data-i18n="notifLabel"'), "fix79 layout");
-check("Fix #79 rev: nav bell icon only (no label text), calendar beside forbidden, Features in menu, gold tagline",
+  html.includes('data-i18n="nav_features"') && html.includes('data-i18n-title="notifLabel"'), "fix79 layout");
+check("Fix #79 rev (UPDATED rev19: nav labels added): bell in nav, calendar beside forbidden, Features in menu, gold tagline",
   html.includes('class="nav-notif-icon"') && html.includes('id="btn-home-calendar"') &&
   html.includes('data-more-view="namaz"') && css.includes("background-clip:text") && css.includes("letter-spacing:1.2px"),
   "fix79 rev");
-check("Fix #79 rev2: emoji nav icons, nav lowered, arc faint track + gold progress",
-  (html.match(/ic-emoji/g)||[]).length>=5 && css.includes("nav{bottom:0;width:100%") &&
+check("Fix #79 rev2 (UPDATED rev12: gold SVG nav icons, not emoji): nav lowered, arc faint track + gold progress",
+  (html.match(/ic-gold/g)||[]).length>=5 && !(html.slice(html.indexOf('<nav id="bottom-nav">'),html.indexOf("</nav>")).includes("ic-emoji")) && css.includes("nav{bottom:0;width:100%") &&
   css.includes("ring-track{stroke:rgba(255,255,255,.16)") && css.includes("ring-prog{stroke:#f0cb60"),
   "fix79 rev2");
 const _nav3 = html.slice(html.indexOf('<nav id="bottom-nav">'), html.indexOf("</nav>", html.indexOf('<nav id="bottom-nav">')));
-check("Fix #79 rev3: nav emoji icons only, no text labels, aria-labels kept, nav at very bottom; new tagline",
-  !_nav3.includes('data-i18n="nav_home"') && !_nav3.includes('data-i18n="nav_quran"') &&
-  !_nav3.includes('data-i18n="nav_duas"') && !_nav3.includes('data-i18n="nav_more"') &&
+check("Fix #79 rev3 (UPDATED rev22: icons only, no labels): aria-labels kept, nav at very bottom; new tagline",
+  !_nav3.includes('nav-lbl') && _nav3.includes('data-i18n-title="nav_home"') &&
   _nav3.includes('aria-label="হোম"') && _nav3.includes('aria-label="কুরআন"') &&
   css.includes("nav{bottom:0;width:100%") &&
   src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") &&
@@ -4496,16 +4511,16 @@ check("Fix #79 rev8: hourglass sand falls (no rotation) synced to arc fraction; 
   html.indexOf('id="ring-remain"') < html.indexOf('id="ring-hourglass"') &&
   html.indexOf('id="ring-hourglass"') < html.indexOf('id="ring-next-at"') &&
   !src.includes("rotate(${(60 - ss) * 6}deg)") &&
-  src.includes("const topY = 4 + 11 * st.frac") &&
+  src.includes("const topH = 11 * st.remainFrac") &&
   src.includes("const botH = 11 * st.frac") &&
   css.includes(".ring-hourglass") && css.includes(".hg-sand{fill:#f5c542") &&
   !css.includes("transition:transform .9s linear") &&
-  src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") &&
+  src.includes("RING_CIRCUMFERENCE * st.frac") &&
   css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")'), "fix79 rev8");
 check("Fix #79 rev9 FINAL: ornate arch frame + lantern, Madinah-only background, green-gold arc, সম্পন্ন pill, ornate nav",
   html.includes('class="home-frame"') && html.includes('class="home-lantern"') &&
   html.includes('id="arc-grad"') && src.includes('Lb("সম্পন্ন","Done")') &&
-  src.includes('const scene = "madinah"') &&
+  src.includes('const scene = w.toLowerCase()') &&
   css.includes("Fix #79 rev9") && css.includes(".frame-arch{") && css.includes(".home-lantern") &&
   css.includes("stroke:url(#arc-grad)") && css.includes(".done-pill{") && css.includes("nav::before{") &&
   html.indexOf('id="btn-home-calendar"') < html.indexOf('id="btn-home-forbidden"'), "fix79 rev9 final");
@@ -4519,7 +4534,119 @@ check("Fix #79 rev11: selected line gold styling + static fallback in HTML",
   css.includes("Fix #79 rev11") && css.includes("body.home-bg .home-quote{font-size:14px") &&
   html.includes("আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়") &&
   src.includes('const HOME_QUOTE_BN = "আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়"'), "fix79 rev11");
+check("Fix #79 rev24: countdown arc DECREASES full at waqt start to empty at waqt end (remaining fraction), hourglass sand syncs, শুরু left / শেষ right marks, rev23 kept",
+  css.includes("Fix #79 rev24") && css.includes(".arc-mark-start{left:2px}") &&
+  css.includes(".arc-mark-end{right:2px}") &&
+  html.includes('id="arc-mark-start">শুরু</span>') &&
+  html.includes('id="arc-mark-end">শেষ</span>') &&
+  html.indexOf('id="arc-mark-start"') < html.indexOf('id="arc-mark-end"') &&
+  src.includes("const remainFrac = 1 - frac") &&
+  src.includes("prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * st.frac)") &&
+  !src.includes("RING_CIRCUMFERENCE * (1 - st.frac)") &&
+  src.includes("const topH = 11 * st.remainFrac") &&
+  src.includes('Lb("শুরু", "Start")') && src.includes('Lb("শেষ", "End")') &&
+  css.includes("Fix #79 rev23") &&
+  css.lastIndexOf("Fix #79 rev24") > css.lastIndexOf("Fix #79 rev23"), "fix79 rev24");
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
 })();
+
+check("Fix #79 rev15: colorful rows reverted to rev13 transparent glass, daytime Madinah dome centre kept",
+  css.includes("Fix #79 rev15") && !css.includes("Fix #79 rev14") &&
+  !css.includes("rgba(147,51,234,.30)") && !css.includes("rgba(236,72,153,.30)") &&
+  !css.includes("rgba(30,64,175,.36)") &&
+  css.includes("-111vw -76dvh / 220% auto") &&
+  css.lastIndexOf("Fix #79 rev15") > css.lastIndexOf("Fix #79 rev13"), "fix79 rev15");
+check("Fix #79 rev16: glass rows almost invisible, thin gold border, background visible through, text-shadow",
+  css.includes("Fix #79 rev16") && css.includes("background:rgba(255,255,255,.015)") &&
+  css.includes("border:1px solid rgba(240,203,96,.55)") &&
+  css.includes("text-shadow:0 1px 5px rgba(0,0,0,.9)") &&
+  css.lastIndexOf("Fix #79 rev16") > css.lastIndexOf("Fix #79 rev15"), "fix79 rev16");
+check("Fix #79 rev17: inside texts clearly readable, strong shadow/outline, clear glass + daytime dome kept",
+  css.includes("Fix #79 rev17") &&
+  css.includes("text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95)") &&
+  css.includes("-webkit-text-stroke:.35px rgba(0,0,0,.55)") &&
+  css.includes("background:rgba(255,255,255,.015)") &&
+  css.includes("-111vw -76dvh / 220% auto") &&
+  css.lastIndexOf("Fix #79 rev17") > css.lastIndexOf("Fix #79 rev16"), "fix79 rev17");
+check("Fix #79 rev18: ALL options same clear glass — pills, prayer rows, calendar/forbidden, countdown circle; thin gold border, dome visible, readable shadow",
+  css.includes("Fix #79 rev18") &&
+  css.includes("body.home-bg .arcbox,\nbody.home-bg .pillrow .pill,") &&
+  css.includes("body.home-bg .optrow .opt{\n  background:rgba(255,255,255,.015);") &&
+  css.includes("border:1px solid rgba(240,203,96,.55);") &&
+  css.lastIndexOf("Fix #79 rev18") > css.lastIndexOf("Fix #79 rev17"), "fix79 rev18");
+check("Fix #79 rev19 (SUPERSEDED rev22 labels removed): nav wording in aria/title only, flush bottom, rev18 kept",
+  css.includes("Fix #79 rev19") && css.includes("#bottom-nav .nav-lbl{") &&
+  css.includes("nav{bottom:0;overflow:hidden}") &&
+  (html.match(/class="nav-lbl"/g)||[]).length===0 &&
+  ["হোম","নোটিফিকেশন","কুরআন","দোয়া","মেনু"].every(x=>html.includes('aria-label="'+x+'"')) &&
+  src.includes('nav_home:"Home"') && src.includes('notifLabel:"Notification"') &&
+  src.includes('nav_quran:"Quran"') && src.includes('nav_duas:"Dua"') && src.includes('nav_more:"Menu"') &&
+  src.includes('nav_more:"মেনু"') &&
+  css.lastIndexOf("Fix #79 rev19") > css.lastIndexOf("Fix #79 rev18"), "fix79 rev19");
+check("Fix #79 rev20 (UPDATED rev22 icons only): bottom nav clear glass row — transparent, thin gold border, background visible, gold icons only, flush bottom, green bar/notch removed",
+  css.includes("Fix #79 rev20") &&
+  css.includes("nav#bottom-nav{bottom:0;") &&
+  css.includes("background:rgba(255,255,255,.015);\n  border:1px solid rgba(240,203,96,.55);border-bottom:none;") &&
+  css.includes("nav#bottom-nav::before{content:none;display:none}") &&
+  css.includes("#bottom-nav button .ic-gold{color:#f0cb60;") &&
+  (html.match(/class="nav-lbl"/g)||[]).length===0 &&
+  css.lastIndexOf("Fix #79 rev20") > css.lastIndexOf("Fix #79 rev19"), "fix79 rev20");
+check("Fix #79 rev21: upper writings clear glass row — My Deen title, tagline banner, quote line transparent glass, thin gold border, background visible, readable shadow, rev20 kept",
+  css.includes("Fix #79 rev21") &&
+  css.includes("body.home-bg header .brand h1,\nbody.home-bg header .brand small,\nbody.home-bg .home-quote{\n  background:rgba(255,255,255,.015);\n  border:1px solid rgba(240,203,96,.55);") &&
+  css.includes("body.home-bg header .brand small{display:inline-block;padding:4px 18px;\n  clip-path:none;") &&
+  css.includes("body.home-bg .home-quote{padding:4px 14px;") &&
+  css.lastIndexOf("Fix #79 rev21") > css.lastIndexOf("Fix #79 rev20"), "fix79 rev21");
+check("Fix #79 rev22: bottom nav NO text labels, gold icons only in clear glass bar, aria-labels kept, rev21 upper glass kept",
+  css.includes("Fix #79 rev22") && css.includes("#bottom-nav .nav-lbl{display:none}") &&
+  (html.match(/class="nav-lbl"/g)||[]).length===0 &&
+  (html.match(/class="ic ic-gold"/g)||[]).length>=5 &&
+  ["হোম","নোটিফিকেশন","কুরআন","দোয়া","মেনু"].every(x=>html.includes('aria-label="'+x+'"')) &&
+  css.includes("nav#bottom-nav{bottom:0;") &&
+  css.lastIndexOf("Fix #79 rev22") > css.lastIndexOf("Fix #79 rev21"), "fix79 rev22");
+check("Fix #79 rev23: elegant Noto Serif Bengali bundled woff2 (400/500/600/700), Hind Siliguri dropped, home Bengali spellings exact, rev22 kept",
+  css.includes("Fix #79 rev23") &&
+  [400,500,600,700].every(w=>css.includes('src:url(fonts/noto-serif-bengali-'+w+'.woff2)') &&
+    fs.existsSync("/home/hatch/workspace/deen-day/fonts/noto-serif-bengali-"+w+".woff2")) &&
+  css.includes('font-family:"Noto Serif Bengali","Noto Sans Bengali",Georgia') &&
+  !html.includes("Hind+Siliguri") && !css.includes('font-family:"Hind Siliguri"') &&
+  html.includes('href="fonts/noto-serif-bengali-600.woff2"') &&
+  src.includes('headerTagline:"নামাজে শান্তি, শরীয়া শাসনে মুক্তি"') &&
+  src.includes('const HOME_QUOTE_BN = "আল্লাহর স্মরণেই অন্তর প্রশান্ত হয়"') &&
+  src.includes('const HOME_QUOTE_REF_BN = "— সূরা রা\'দ, আয়াত ২৮ —"') &&
+  ["তাহাজ্জুদ","ফজর","যোহর","আসর","মাগরিব","ইশা","সূর্যোদয়","সূর্যাস্ত",
+   "ক্যালেন্ডার","নিষিদ্ধ সময়","সম্পন্ন","শেষ হতে বাকি","রাতের শেষ তৃতীয়াংশ"]
+    .every(x=>src.includes(x) || html.includes(x)) &&
+  !src.includes("কোরআন") &&
+  css.lastIndexOf("Fix #79 rev23") > css.lastIndexOf("Fix #79 rev22"), "fix79 rev23");
+check("Fix #79 rev25: Galada calligraphy headings/tagline/quote/waqt/pills/buttons (bundled subset woff2), body Noto Serif Bengali readable, daytime Madinah background on ALL views with glass cards, rev24 arc kept",
+  css.includes("Fix #79 rev25") &&
+  css.includes('@font-face{font-family:"Galada"') &&
+  css.includes("src:url(fonts/galada-400.woff2)") &&
+  fs.existsSync("/home/hatch/workspace/deen-day/fonts/galada-400.woff2") &&
+  html.includes('href="fonts/galada-400.woff2"') &&
+  css.includes('font-family:"Galada","Noto Serif Bengali"') &&
+  css.includes('html body,[data-theme="dark"] body,body.home-bg,body.home-bg[data-home-bg]{\n  background:url("img/home-bg-madinah.webp") center top / cover no-repeat fixed,') &&
+  css.includes(".card,#more-menu{background:rgba(6,32,26,.55);") &&
+  css.includes("Fix #79 rev24") &&
+  css.lastIndexOf("Fix #79 rev25") > css.lastIndexOf("Fix #79 rev24"), "fix79 rev25");
+check("Fix #79 rev26: Madinah background changes by waqt on ALL views (Fajr dawn/Dhuhr day/Asr golden/Maghrib sunset/Isha+Tahajjud night), variants bundled+preloaded, home dome zoom kept, rev25 kept",
+  css.includes("Fix #79 rev26") &&
+  ["fajr","asr","maghrib","night"].every(v=>
+    css.includes('url("img/home-bg-madinah-'+v+'.webp")') &&
+    html.includes('href="img/home-bg-madinah-'+v+'.webp"') &&
+    fs.existsSync("/home/hatch/workspace/deen-day/img/home-bg-madinah-"+v+".webp")) &&
+  css.includes('html body[data-home-bg="fajr"]') &&
+  css.includes('body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]') &&
+  src.includes('Tahajjud:"home-bg-madinah-night.webp"') &&
+  css.lastIndexOf("Fix #79 rev26") > css.lastIndexOf("Fix #79 rev25"), "fix79 rev26");
+check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dome visible, name unclipped, glowing lantern, one-line date, transparent glass, gold nav icons, Build 46",
+  css.includes("Fix #79 rev12") && css.includes("Fix #79 rev13") &&
+  css.includes("-111vw -76dvh / 220% auto") &&
+  css.lastIndexOf("Fix #79 rev13") > css.lastIndexOf("rgba(3,12,20,.62)") &&
+  css.includes(".arcbox{height:min(16.5dvh,132px)") &&
+  css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
+  css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
+  html.includes('id="lan-glow"') && APP_BUILD_NUMBER===46, "fix79 rev13");

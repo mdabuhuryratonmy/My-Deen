@@ -48,10 +48,10 @@ const num = n => { const s = String(n);
   return s; };
 const STR = {  en: {
     nav_home:"Home",
-    nav_features:"Features", nav_more:"More",
+    nav_features:"Features", nav_more:"Menu",
     nav_quran:"Quran",
     nav_tasbih:"Tasbih",
-    nav_duas:"Duas",
+    nav_duas:"Dua",
     nav_qibla:"Qibla",
     nav_fasting:"Fasting",
     nav_settings:"Settings",
@@ -152,7 +152,7 @@ const STR = {  en: {
     duroodDesc:"When on, Durood Sharif audio plays when you unlock your phone (or open the app). It will not play when off.",
     adhanLabel:"Azan voice",
     reciterLabel:"Quran reciter",
-    notifLabel:"Notifications",
+    notifLabel:"Notification",
     dataPrivate:"All data stays only on your phone — nothing is sent to any server.",
     offsetsTitle:"Adjust azan time earlier/later",
     offsetsDesc:"You can play the azan for each prayer earlier or later than the prayer time — e.g. 15 minutes before Fajr (to prepare), or 5 minutes after Maghrib.",
@@ -332,7 +332,7 @@ const STR = {  en: {
     ayahPlaceholder:"رقم الآية",
     ruqyahNote:"سيتم تحميل الآيات من القرآن. اضغط زر الصوت للاستماع إلى التلاوة.",},  bn: {
     nav_home:"হোম",
-    nav_features:"ফিচার্স", nav_more:"অন্যান্য",
+    nav_features:"ফিচার্স", nav_more:"মেনু",
     nav_quran:"কুরআন",
     nav_tasbih:"তাসবিহ",
     nav_duas:"দোয়া",
@@ -462,7 +462,7 @@ const STR = {  en: {
     menuTitle:"মেনু",
     closeTitle:"বন্ধ করুন",
     allahBox:"আল্লাহর পথে ফিরো, এটাই জীবনের সফলতা...",
-    featQuran:"কোরআন পড়ুন",
+    featQuran:"কুরআন পড়ুন",
     featDuas:"দোয়া শিখুন",
     featNamaz:"নামাজ গাইড",
     featCalendar:"ইসলামিক ক্যালেন্ডার",
@@ -2733,9 +2733,11 @@ function currentWaqtId(now=locNow()){
   return "Isha"; // before Fajr (and before the last third): last night's Isha
 }
 /* Fix #79 rev9 (Boss 18 Dec 00:54): background is ONLY the Madinah
-   picture, permanently — waqt-changing backgrounds removed. */
-const HOME_BG_FILE = {Fajr:"home-bg-madinah.webp", Dhuhr:"home-bg-madinah.webp", Asr:"home-bg-madinah.webp", Maghrib:"home-bg-madinah.webp", Isha:"home-bg-madinah.webp", Tahajjud:"home-bg-madinah.webp"};
-function homeBgFile(waqtId){ return "home-bg-madinah.webp"; }
+   picture, permanently. Fix #79 rev26 (Boss 18 Dec 19:08): that same
+   Madinah picture now changes by waqt/time on ALL views — Fajr dawn,
+   Dhuhr daytime, Asr golden, Maghrib sunset, Isha/Tahajjud night. */
+const HOME_BG_FILE = {Fajr:"home-bg-madinah-fajr.webp", Dhuhr:"home-bg-madinah.webp", Asr:"home-bg-madinah-asr.webp", Maghrib:"home-bg-madinah-maghrib.webp", Isha:"home-bg-madinah-night.webp", Tahajjud:"home-bg-madinah-night.webp"};
+function homeBgFile(waqtId){ return HOME_BG_FILE[waqtId] || "home-bg-madinah.webp"; }
 let lastHomeBgWaqt = "";
 function applyHomeBackground(now=locNow()){
   const w = currentWaqtId(now);
@@ -2750,7 +2752,7 @@ function applyHomeBackground(now=locNow()){
      other waqt shows its own hyper-realistic natural scene. The
      cache key carries the scene too, so crossing into Friday inside
      the same waqt still switches the picture. */
-  const scene = "madinah"; // Fix #79 rev9: Madinah only, permanently
+  const scene = w.toLowerCase(); // Fix #79 rev26: Madinah variant per waqt, all views
   const key = w + "|" + scene;
   if (key === lastHomeBgWaqt) return;
   lastHomeBgWaqt = key;
@@ -2759,7 +2761,8 @@ function applyHomeBackground(now=locNow()){
 
 /* Fix #72 (17 Dec 2026): the crescent ring countdown from the approved
    hyper-realistic glass design. It counts down to the NEXT fard prayer;
-   the golden ring fills with the elapsed fraction of the segment from
+   Fix #79 rev24 (Boss 18 Dec): the arc DECREASES — full at waqt start,
+   empty at waqt end, visible length = remaining fraction of the segment from
    the previous fard prayer's start to the next prayer's start, and the
    crescent moon rides the ring tip. In the last third of the night the
    segment is still Isha → Fajr, so Tahajjud counts toward Fajr and the
@@ -2790,8 +2793,9 @@ function homeRingState(now=locNow()){
   }
   const span = end.getTime() - start.getTime();
   const frac = span > 0 ? Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / span)) : 0;
+  const remainFrac = 1 - frac; // rev24: arc/hourglass show what is LEFT
   const remainSec = Math.max(0, Math.floor((end.getTime() - now.getTime()) / 1000));
-  return {nextId: nx.id, start, end, frac, remainSec};
+  return {nextId: nx.id, start, end, frac, remainFrac, remainSec};
 }
 const RING_CIRCUMFERENCE = Math.PI * 107; // Fix #75: arc r=107 in index.html SVG
 function renderHomeRing(now=locNow()){
@@ -2809,22 +2813,31 @@ function renderHomeRing(now=locNow()){
   $("#ring-next-at").textContent = `${Lb("পরের", "Next")}: ${pname(st.nextId)} ${fmtTimeNoSuffix(timings[st.nextId])}`;
   const prog = $("#ring-prog");
   if (prog){
+    /* rev24: DECREASING arc — dashoffset grows with elapsed frac, so the
+       visible arc is remainFrac of the semicircle: full (offset 0) at
+       waqt start (শুরু, left), empty (offset = circumference) at waqt
+       end (শেষ, right), shrinking proportionally every second. */
     prog.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-    prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - st.frac));
+    prog.style.strokeDashoffset = String(RING_CIRCUMFERENCE * st.frac);
+    prog.style.opacity = st.remainFrac > 0 ? "1" : "0";
   }
+  const markStart = $("#arc-mark-start"), markEnd = $("#arc-mark-end");
+  if (markStart) markStart.textContent = Lb("শুরু", "Start");
+  if (markEnd) markEnd.textContent = Lb("শেষ", "End");
   /* Fix #79 rev8 (Boss 18 Dec 00:48): hourglass does NOT rotate —
      sand falls. Top chamber full at waqt start (frac 0), top sand
      surface lowers and bottom chamber fills as the countdown
-     progresses, in sync with the arc fraction (same 1 s tick). */
+     progresses, in sync with the DECREASING arc (same 1 s tick):
+     top sand height = 11 × remainFrac, exactly like the arc length. */
   const hgTop = $("#hg-sand-top"), hgBottom = $("#hg-sand-bottom"), hgStream = $("#hg-stream");
   if (hgTop && hgBottom){
-    const topY = 4 + 11 * st.frac;           // top surface sinks 4 → 15
-    hgTop.setAttribute("y", topY.toFixed(2));
-    hgTop.setAttribute("height", (15 - topY).toFixed(2));
+    const topH = 11 * st.remainFrac;         // top empties 11 → 0
+    hgTop.setAttribute("y", (15 - topH).toFixed(2));
+    hgTop.setAttribute("height", topH.toFixed(2));
     const botH = 11 * st.frac;               // bottom fills 0 → 11
     hgBottom.setAttribute("y", (28 - botH).toFixed(2));
     hgBottom.setAttribute("height", botH.toFixed(2));
-    if (hgStream) hgStream.style.opacity = (st.frac > 0 && st.frac < 1) ? "1" : "0";
+    if (hgStream) hgStream.style.opacity = (st.frac > 0 && st.remainFrac > 0) ? "1" : "0";
   }
   /* Fix #79: crescent removed — one moon (background) only */
 }
@@ -6694,7 +6707,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 45; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 46; // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);

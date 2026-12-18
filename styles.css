@@ -3,6 +3,15 @@
    Emerald + gold brand on a living sky: the home hero shows a realistic
    sky that changes with the time of day (dawn / day / golden hour / dusk /
    night with stars and moon). No ads, no accounts. */
+/* Fix #79 rev23 (Boss 18 Dec 19:03): font style changed to the elegant
+   Noto Serif Bengali (bundled woff2, OFL — works offline, no Google
+   Fonts fetch for Bengali). Hind Siliguri dropped: Boss disliked it
+   and its ১ read like ৮; Noto Serif Bengali ১/৮ are clearly distinct
+   (verified by rendering). Latin falls back to Georgia serif. */
+@font-face{font-family:"Noto Serif Bengali";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/noto-serif-bengali-400.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif Bengali";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/noto-serif-bengali-500.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif Bengali";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/noto-serif-bengali-600.woff2) format("woff2")}
+@font-face{font-family:"Noto Serif Bengali";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/noto-serif-bengali-700.woff2) format("woff2")}
 :root{
   --emerald:#065f46; --emerald-d:#043d2d; --emerald-l:#0d7a5c;
   --gold:#d4af37; --gold-l:#f0cb60; --gold-d:#a8842a;
@@ -17,7 +26,7 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
-  font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;
+  font-family:"Noto Serif Bengali","Noto Sans Bengali",Georgia,"Times New Roman",serif;
   background:var(--bg); color:var(--text); min-height:100vh;
 }
 [data-theme="dark"] body{
@@ -901,3 +910,276 @@ body.home-bg .home-quote{font-size:14px;line-height:1.45;margin:4px 14px 0;font-
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.85)) drop-shadow(0 0 10px rgba(245,197,66,.35))}
 body.home-bg .home-quote span{font-size:11px;color:#ffe9a8;-webkit-text-fill-color:#ffe9a8}
+
+/* Fix #79 rev12 (Boss 18 Dec, Build 45 screenshot mismatches):
+   1) Madinah dome big AND visible inside frame (zoom/position fixed,
+      dome not cropped out) 2) countdown waqt name not clipped by arc
+   3) darker night Madinah + dark overlay for contrast 4) lantern
+   realistic/glowing 5) date line one line, no wrap 6) prayer rows
+   more transparent glass, less blur 7) bottom nav gold icons */
+body.home-bg,body.home-bg[data-home-bg]{
+  background:
+    linear-gradient(180deg,rgba(3,12,20,.62) 0%,rgba(3,16,22,.38) 34%,rgba(2,14,18,.55) 62%,rgba(2,10,14,.78) 100%),
+    url("img/home-bg-madinah.webp") 74% -26dvh / 158% auto no-repeat fixed,
+    linear-gradient(180deg,#04121e,#071a26)}
+body.home-bg .arcbox{height:min(16.5dvh,132px);margin-top:14px;overflow:visible}
+body.home-bg .arcbox .ring-svg{overflow:visible}
+body.home-bg .arcbox .ring-center{top:16px;bottom:auto}
+body.home-bg .arcbox .ring-next-name{line-height:1.25;padding-top:2px}
+body.home-bg .home-lantern{width:46px;left:10px;top:104px;
+  filter:drop-shadow(0 0 16px rgba(255,190,60,.95)) drop-shadow(0 0 34px rgba(255,160,40,.55))}
+.lan-ring{fill:none;stroke:#f0cb60;stroke-width:1.6}
+.lan-lattice{fill:none;stroke:rgba(240,203,96,.75);stroke-width:1}
+.lan-body{fill:rgba(255,190,60,.14)}
+.lan-flame{fill:#fff3c4;filter:drop-shadow(0 0 6px rgba(255,200,80,1))}
+body.home-bg header .dates{white-space:nowrap;font-size:10.5px;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;max-width:100vw;padding:0 8px}
+body.home-bg #view-home #prayer-list{background:rgba(4,26,22,.10);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.15);backdrop-filter:blur(2.5px) saturate(1.15)}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.03)}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.42)}
+body.home-bg .pillrow .pill,body.home-bg .optrow .opt{background:rgba(4,30,24,.16);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.15);backdrop-filter:blur(2.5px) saturate(1.15)}
+nav button .ic-gold{display:inline-flex;color:#f0cb60;
+  filter:drop-shadow(0 0 5px rgba(245,197,66,.65))}
+nav button .ic-gold svg{width:27px;height:27px}
+nav button.on .ic-gold{color:#ffe9a8;filter:drop-shadow(0 0 10px rgba(74,222,128,.95))}
+
+/* Fix #79 rev13 (Boss 18 Dec 18:42): DAYTIME Madinah background, not
+   night — dark overlay removed; cleaned daytime image, green dome big
+   and clearly visible in centre behind countdown, not cropped/hidden.
+   Dome sits at ~73% x / ~63% y of the source photo; 220% zoom with
+   -111vw / -76dvh offset centres it behind the countdown arc. */
+body.home-bg,body.home-bg[data-home-bg]{
+  background:
+    url("img/home-bg-madinah.webp") -111vw -76dvh / 220% auto no-repeat fixed,
+    linear-gradient(180deg,#7ec3ee,#cfeafb)}
+
+/* Fix #79 rev15 (Boss 18 Dec 18:52): colorful waqt rows reverted —
+   previous was fine. Back to rev13 transparent glass rows: daytime
+   Madinah background/dome visible through, no per-waqt colour tints. */
+body.home-bg #view-home #prayer-list{background:rgba(4,26,22,.10);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.15);backdrop-filter:blur(2.5px) saturate(1.15)}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.03);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.42)}
+
+/* Fix #79 rev16 (Boss 18 Dec 18:53): glass prayer rows even clearer —
+   almost invisible, thin gold border only, background/dome clearly
+   visible through rows, text readable via text-shadow. */
+body.home-bg #view-home #prayer-list{background:transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-color:transparent}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.015);
+  border:1px solid rgba(240,203,96,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  text-shadow:0 1px 5px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.55)}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.20);
+  border-color:rgba(255,233,168,.9);
+  box-shadow:0 0 14px rgba(74,222,128,.45)}
+body.home-bg #view-home #prayer-list .prayer-row.next{border-color:rgba(240,203,96,.85)}
+
+/* Fix #79 rev17 (Boss 18 Dec 18:56): inside texts clearly readable —
+   strong text-shadow/outline on prayer names, times, pills, countdown,
+   date, quote; clear glass rows + daytime Madinah dome kept, rest same. */
+body.home-bg #view-home #prayer-list .prayer-row .p-name,
+body.home-bg #view-home #prayer-list .prayer-row .p-time,
+body.home-bg #view-home #prayer-list .prayer-row .p-range,
+body.home-bg .pillrow .pill,
+body.home-bg .optrow .opt,
+body.home-bg .arcbox .ring-next-name,
+body.home-bg .arcbox .ring-next-label,
+body.home-bg .arcbox .ring-remain,
+body.home-bg .arcbox .ring-next-at,
+body.home-bg header .dates{
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),
+    0 0 14px rgba(0,0,0,.85),1px 0 2px rgba(0,0,0,.9),-1px 0 2px rgba(0,0,0,.9);
+  -webkit-text-stroke:.35px rgba(0,0,0,.55)}
+body.home-bg .home-quote{
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,1)) drop-shadow(0 0 12px rgba(0,0,0,.9))
+    drop-shadow(0 0 10px rgba(245,197,66,.45))}
+body.home-bg .home-quote span{
+  text-shadow:0 1px 3px rgba(0,0,0,1),0 0 12px rgba(0,0,0,.95)}
+
+/* Fix #79 rev18 (Boss 18 Dec 18:57): ALL options same clear glass style —
+   sunrise/location/sunset pills, prayer rows, calendar/forbidden pills
+   and countdown circle: clear transparent glass, thin gold border,
+   background/dome visible through, texts readable via shadow.
+   Frame/lantern/tagline/nav unchanged. */
+body.home-bg .arcbox,
+body.home-bg .pillrow .pill,
+body.home-bg #view-home #prayer-list .prayer-row,
+body.home-bg .optrow .opt{
+  background:rgba(255,255,255,.015);
+  border:1px solid rgba(240,203,96,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),
+    0 0 14px rgba(0,0,0,.85),1px 0 2px rgba(0,0,0,.9),-1px 0 2px rgba(0,0,0,.9)}
+body.home-bg .arcbox{border-radius:50% 50% 20px 20px / 100% 100% 20px 20px}
+body.home-bg .pillrow .pill,body.home-bg .optrow .opt{border-radius:999px}
+body.home-bg #view-home #prayer-list{background:transparent;border-color:transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(13,122,92,.20);
+  border-color:rgba(255,233,168,.9);box-shadow:0 0 14px rgba(74,222,128,.45)}
+body.home-bg #view-home #prayer-list .prayer-row.next{border-color:rgba(240,203,96,.85)}
+
+/* Fix #79 rev19 (Boss 18 Dec 18:58): bottom nav labels under gold icons —
+   হোম / নোটিফিকেশন / কুরআন / দোয়া / মেনু, clear readable, inside
+   boundary, flush bottom. Rev18 clear glass kept. */
+nav{bottom:0;overflow:hidden}
+#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:6px 1px calc(6px + env(safe-area-inset-bottom));overflow:hidden;min-width:0}
+#bottom-nav button .ic-gold{display:inline-flex;line-height:0}
+#bottom-nav button .ic-gold svg{width:24px;height:24px}
+#bottom-nav .nav-lbl{display:block;max-width:100%;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:11px;line-height:1.25;font-weight:700;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.8)}
+#bottom-nav button.on .nav-lbl{color:#ffe9a8}
+#bottom-nav .badge{top:3px}
+body.home-bg #app{padding-bottom:84px}
+
+/* Fix #79 rev20 (Boss 18 Dec 18:59): bottom nav clear glass row style
+   like prayer rows — transparent glass, thin gold border, background
+   visible, gold icons + labels হোম/নোটিফিকেশন/কুরআন/দোয়া/মেনু
+   readable, flush bottom. Rev19 labels kept; green bar + dome notch
+   removed so nav matches the clear glass rows. */
+nav#bottom-nav{bottom:0;width:100%;max-width:560px;overflow:hidden;
+  background:rgba(255,255,255,.015);
+  border:1px solid rgba(240,203,96,.55);border-bottom:none;
+  border-radius:22px 22px 0 0;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+nav#bottom-nav::before{content:none;display:none}
+#bottom-nav button{background:transparent;border:none;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),
+    0 0 14px rgba(0,0,0,.85),1px 0 2px rgba(0,0,0,.9),-1px 0 2px rgba(0,0,0,.9)}
+#bottom-nav button .ic-gold{color:#f0cb60;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.95)) drop-shadow(0 0 6px rgba(0,0,0,.8))}
+#bottom-nav button.on{color:#ffe9a8}
+#bottom-nav button.on .ic-gold{color:#ffe9a8;
+  filter:drop-shadow(0 0 10px rgba(74,222,128,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#bottom-nav .nav-lbl{color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.8)}
+#bottom-nav button.on .nav-lbl{color:#ffe9a8}
+
+/* Fix #79 rev21 (Boss 18 Dec 19:00): upper writings clear glass row
+   style — My Deen title, tagline banner and quote line all clear
+   transparent glass, thin gold border, background visible through,
+   texts readable via shadow. Rev20 kept. */
+body.home-bg header .brand h1,
+body.home-bg header .brand small,
+body.home-bg .home-quote{
+  background:rgba(255,255,255,.015);
+  border:1px solid rgba(240,203,96,.55);
+  border-radius:999px;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),
+    0 0 14px rgba(0,0,0,.85),1px 0 2px rgba(0,0,0,.9),-1px 0 2px rgba(0,0,0,.9)}
+body.home-bg header .brand h1{display:inline-block;padding:2px 22px;color:#fff;
+  -webkit-text-fill-color:#fff}
+body.home-bg header .brand small{display:inline-block;padding:4px 18px;
+  clip-path:none;color:#ffe9a8;-webkit-text-fill-color:#ffe9a8;
+  background-clip:border-box;-webkit-background-clip:border-box}
+body.home-bg .home-quote{padding:4px 14px;color:#ffe9a8;
+  -webkit-text-fill-color:#ffe9a8;
+  background-clip:border-box;-webkit-background-clip:border-box;filter:none}
+body.home-bg .home-quote span{color:#fff;-webkit-text-fill-color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.9)}
+
+/* Fix #79 rev22 (Boss 18 Dec 19:01): bottom nav NO text labels —
+   gold icons only in clear glass bar (rev19 labels reverted,
+   aria-labels kept). Rev21 upper glass kept. */
+#bottom-nav .nav-lbl{display:none}
+#bottom-nav button{padding:10px 1px calc(10px + env(safe-area-inset-bottom))}
+#bottom-nav button .ic-gold svg{width:28px;height:28px}
+body.home-bg #app{padding-bottom:76px}
+
+/* Fix #79 rev23 (Boss 18 Dec 19:03): elegant font + spelling audit.
+   Noto Serif Bengali everywhere (bundled @font-face at top); Bengali
+   letter-spacing forced to 0 so the matra/conjuncts never break.
+   Rev22 kept. */
+body,button,input,select,textarea{font-family:"Noto Serif Bengali","Noto Sans Bengali",Georgia,"Times New Roman",serif}
+header .brand small,body.home-bg .home-quote,body.home-bg header .dates,
+body.home-bg #view-home #prayer-list .p-name,body.home-bg .pillrow .pill,
+body.home-bg .optrow .opt,.ring-next-name,.ring-next-label,.ring-next-at{
+  letter-spacing:0}
+
+/* Fix #79 rev24 (Boss 18 Dec): countdown arc DECREASES — full at waqt
+   start, empty at waqt end (remaining fraction, dashoffset in app.js).
+   শুরু mark bottom-left, শেষ mark bottom-right, readable shadow.
+   Rev23 kept. */
+body.home-bg .arcbox .arc-mark{position:absolute;bottom:0;z-index:2;
+  font-size:11px;font-weight:700;color:#ffe9a8;letter-spacing:0;
+  text-shadow:0 1px 2px rgba(0,0,0,1),0 2px 6px rgba(0,0,0,.95)}
+body.home-bg .arcbox .arc-mark-start{left:2px}
+body.home-bg .arcbox .arc-mark-end{right:2px}
+
+/* Fix #79 rev25 (Boss 18 Dec 19:07): calligraphy font + Madinah
+   background EVERYWHERE. Galada (true Bengali calligraphy display
+   font, OFL, bundled subset woff2 — offline) for headings, tagline,
+   quote, waqt names, pills and buttons; body text stays Noto Serif
+   Bengali so small text stays readable. Galada ১/৮ verified distinct
+   by rendering (fix79-rev25-calligraphy-sample.png). Daytime Madinah
+   picture is now the background on ALL views/screens, not only Home;
+   cards/panels become dark glass so text stays readable over it and
+   the picture shows through. Home layout (body.home-bg) unchanged. */
+@font-face{font-family:"Galada";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/galada-400.woff2) format("woff2")}
+h1,h2,h3,.brand h1,.brand small,.home-quote,.card h2,.card h3,
+.ring-next-name,.p-name,.pillrow .pill,.optrow .opt,.btn,.chip,
+.arc-mark{font-family:"Galada","Noto Serif Bengali","Noto Sans Bengali",Georgia,serif;
+  letter-spacing:0;font-weight:400}
+body.home-bg .home-quote{font-size:16px}
+body.home-bg #view-home #prayer-list .p-name{font-size:19px}
+.card h2{font-size:21px}
+.card h3{font-size:19px}
+:root{--card:rgba(6,32,26,.55);--text:#ffffff;--muted:#e7f2ec;
+  --line:rgba(240,203,96,.45);--shadow:0 2px 14px rgba(0,0,0,.35)}
+html body,[data-theme="dark"] body,body.home-bg,body.home-bg[data-home-bg]{
+  background:url("img/home-bg-madinah.webp") center top / cover no-repeat fixed,
+    linear-gradient(180deg,#7ec3ee,#cfeafb)}
+body.home-bg,body.home-bg[data-home-bg]{
+  background:url("img/home-bg-madinah.webp") -111vw -76dvh / 220% auto no-repeat fixed,
+    linear-gradient(180deg,#7ec3ee,#cfeafb)}
+header{background:rgba(6,32,26,.45);border-bottom:1px solid rgba(240,203,96,.45);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.home-bg header{background:transparent;border-bottom:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.card,#more-menu{background:rgba(6,32,26,.55);
+  border:1px solid rgba(240,203,96,.45);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.card h2,.card h3{color:#ffe9a8}
+.muted,label{color:#e7f2ec}
+.gold{color:#ffe9a8}
+input[type=text],input[type=email],input[type=number],select,textarea{
+  background:rgba(6,32,26,.55);color:#fff;border-color:rgba(240,203,96,.55)}
+.chip{border-color:rgba(240,203,96,.7);color:#ffe9a8;
+  background:rgba(6,32,26,.35)}
+.chip.on{background:var(--emerald);color:#fff}
+.btn.ghost{color:#ffe9a8;border-color:rgba(240,203,96,.7);
+  background:rgba(6,32,26,.35)}
+.prayer-row.next .p-name{color:#ffe9a8}
+
+/* Fix #79 rev26 (Boss 18 Dec 19:08): Madinah background changes by
+   waqt/time on ALL views — Fajr dawn, Dhuhr daytime, Asr golden,
+   Maghrib sunset, Isha/Tahajjud night (same scene/dome, light of the
+   waqt). applyHomeBackground sets body[data-home-bg] on the 1s tick
+   whatever view is open. Home keeps the rev13 dome-centred zoom;
+   other views cover. Glass cards (rev25) keep text readable. */
+html body[data-home-bg="fajr"],[data-theme="dark"] body[data-home-bg="fajr"]{
+  background:url("img/home-bg-madinah-fajr.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#f7c98b,#fdeeda)}
+html body[data-home-bg="asr"],[data-theme="dark"] body[data-home-bg="asr"]{
+  background:url("img/home-bg-madinah-asr.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#f2c879,#fbe8c8)}
+html body[data-home-bg="maghrib"],[data-theme="dark"] body[data-home-bg="maghrib"]{
+  background:url("img/home-bg-madinah-maghrib.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#e8906a,#fbd9b8)}
+html body[data-home-bg="isha"],[data-theme="dark"] body[data-home-bg="isha"],
+html body[data-home-bg="tahajjud"],[data-theme="dark"] body[data-home-bg="tahajjud"]{
+  background:url("img/home-bg-madinah-night.webp") center top / cover no-repeat fixed,linear-gradient(180deg,#0a1a2e,#123)}
+body.home-bg[data-home-bg="fajr"]{
+  background:url("img/home-bg-madinah-fajr.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#f7c98b,#fdeeda)}
+body.home-bg[data-home-bg="asr"]{
+  background:url("img/home-bg-madinah-asr.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#f2c879,#fbe8c8)}
+body.home-bg[data-home-bg="maghrib"]{
+  background:url("img/home-bg-madinah-maghrib.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#e8906a,#fbd9b8)}
+body.home-bg[data-home-bg="isha"],body.home-bg[data-home-bg="tahajjud"]{
+  background:url("img/home-bg-madinah-night.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#0a1a2e,#123)}
+body.home-bg[data-home-bg="dhuhr"]{
+  background:url("img/home-bg-madinah.webp") -111vw -76dvh / 220% auto no-repeat fixed,linear-gradient(180deg,#7ec3ee,#cfeafb)}
