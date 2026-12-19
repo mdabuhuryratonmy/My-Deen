@@ -197,10 +197,11 @@ public final class DuroodPlayer {
         not the notification stream. Fallback is MediaPlayer.create()
         with the same media attributes. */
     public static MediaPlayer createPlayer(Context context) {
+        AlarmReceiver.ensureAlarmVolume(context); // Fix #98
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             Uri uri = Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.durood);
@@ -213,7 +214,7 @@ public final class DuroodPlayer {
                 MediaPlayer mp = MediaPlayer.create(context, R.raw.durood);
                 if (mp != null) {
                     mp.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setUsage(AudioAttributes.USAGE_ALARM)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build());
                     mp.setVolume(1.0f, 1.0f);

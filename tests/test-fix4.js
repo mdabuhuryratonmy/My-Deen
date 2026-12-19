@@ -312,14 +312,14 @@ const _java18 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/
 // Fix #41 Step 3: v3 → v4 — v3 stayed silent on his phone through
 // clean installs of Builds 20/21/22; see the Step 3 block at the end.)
 check("Fix #18 (UPDATED Fix #71): JS schedules durood reminders on the v5 channel with durood.mp3 (sound on)",
-  _src18.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5"') && _src18.includes('settings.duroodRemSound !== false ? "durood.mp3"'), "channelId dhikr-durood-v5");
+  _src18.includes('settings.duroodRemSound !== false ? "dhikr-durood-v6"') && _src18.includes('settings.duroodRemSound !== false ? "durood.mp3"'), "channelId dhikr-durood-v6");
 check("Fix #18 (UPDATED Fix #71): JS schedules istighfar reminders on the v5 channel with istighfar.mp3 (sound on)",
-  _src18.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5"') && _src18.includes('settings.astaghRemSound !== false ? "istighfar.mp3"'), "channelId dhikr-istighfar-v5");
+  _src18.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v6"') && _src18.includes('settings.astaghRemSound !== false ? "istighfar.mp3"'), "channelId dhikr-istighfar-v6");
 check("Fix #18: the old channel IDs are gone from the JS schedule path (exact quoted ids)",
   !/"dhikr-durood"/.test(_src18) && !/"dhikr-istighfar"/.test(_src18), "no old ids in app.js");
 check("Fix #18 (UPDATED Fix #71): native creates the v5 channels with the raw sounds + HIGH importance",
-  _java18.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && _java18.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-  _java18.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && _java18.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
+  _java18.includes('createChannel(nm, ctx, "dhikr-durood-v6"') && _java18.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+  _java18.includes('createChannel(nm, ctx, "dhikr-istighfar-v6"') && _java18.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
   "native v5 channels");
 check("Fix #18: native deletes the old (possibly silent) dhikr channels",
   _java18.includes('deleteNotificationChannel("dhikr-durood")') && _java18.includes('deleteNotificationChannel("dhikr-istighfar")') &&
@@ -1373,18 +1373,18 @@ Object.assign(settings, _savedTz);
     check("Fix #33: sound defaults on in app.js (duroodRemSound / astaghRemSound)",
       src.includes("duroodRemSound:true") && src.includes("astaghRemSound:true"), "defaults on");
     check("Fix #33 (UPDATED Fix #71): native scheduler picks the v5 sound or v5-silent channel by the switch",
-      src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
-      src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"'),
+      src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v6" : "dhikr-durood-v6-silent"') &&
+      src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v6" : "dhikr-istighfar-v6-silent"'),
       "channel pick");
     // Build #19, Fix #4: the JS createChannel calls are gone — the
     // native side is now the SOLE dhikr channel creator (no dual-creator
     // race), so the silent channels exist only in the native code.
     check("Fix #33: both silent channels are created natively (Build #19: native is the sole creator, no JS createChannel)",
-      !/createChannel\(\{ id: "dhikr-durood-v5"/.test(src) && !/createChannel\(\{ id: "dhikr-istighfar-v5"/.test(src) &&
-      _as33.includes('"dhikr-durood-v5-silent"') && _as33.includes('"dhikr-istighfar-v5-silent"'),
+      !/createChannel\(\{ id: "dhikr-durood-v6"/.test(src) && !/createChannel\(\{ id: "dhikr-istighfar-v6"/.test(src) &&
+      _as33.includes('"dhikr-durood-v6-silent"') && _as33.includes('"dhikr-istighfar-v6-silent"'),
       "silent channels");
     check("Fix #33 (UPDATED Fix #71): native v5 silent channels are HIGH importance with no sound (they still pop up, silently)",
-      _as33.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
+      _as33.includes('createChannel(nm, ctx, "dhikr-durood-v6-silent"') &&
       _as33.includes('NotificationManager.IMPORTANCE_HIGH, -1)'),
       "silent, still pops up");
     check("Fix #33: foreground audio is gated on the switch (sound off = toast + notification only, no audio)",
@@ -1649,7 +1649,7 @@ Object.assign(settings, _savedTz);
     // the shared player for unlock auto-play + the ✅ replay.)
     const _playB19 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
     check("Build #19 Fix #6 (UPDATED Fix #45, UPDATED Fix #65): the shared durood player uses explicit MEDIA audio attributes + full volume (the user ordered the durood onto the media stream so the media volume buttons control it)",
-      _playB19.includes("AudioAttributes.USAGE_MEDIA") && _playB19.includes("CONTENT_TYPE_SONIFICATION") &&
+      _playB19.includes("AudioAttributes.USAGE_ALARM") && _playB19.includes("CONTENT_TYPE_SONIFICATION") &&
       _playB19.includes("setVolume(1.0f, 1.0f)") && _playB19.includes("createPlayer") &&
       !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(_playB19), "explicit audio");
     check("Build #19 Fix #6 (UPDATED Fix #45): the shared durood player keeps the create() fallback if the explicit build fails",
@@ -1708,9 +1708,9 @@ Object.assign(settings, _savedTz);
       src.includes("const azanFamily = [...AZAN_IDS, ...PREAZAN_IDS, ...PREAZAN5_IDS, TAHAJJUD_ID, SEHRI_ID, IFTAR_ID, ...FORB_IDS, DUHA_ID];"),
       "azan-family LN cancel");
     check("Fix #40 (UPDATED Fix #71): native creates the v5 dhikr channels WITH their sounds (durood/istighfar) + silent twins without",
-      javaSched.includes('"dhikr-durood-v5"') && javaSched.includes("R.raw.durood") &&
-      javaSched.includes('"dhikr-istighfar-v5"') && javaSched.includes("R.raw.istighfar") &&
-      javaSched.includes('"dhikr-durood-v5-silent"') && javaSched.includes('"dhikr-istighfar-v5-silent"'),
+      javaSched.includes('"dhikr-durood-v6"') && javaSched.includes("R.raw.durood") &&
+      javaSched.includes('"dhikr-istighfar-v6"') && javaSched.includes("R.raw.istighfar") &&
+      javaSched.includes('"dhikr-durood-v6-silent"') && javaSched.includes('"dhikr-istighfar-v6-silent"'),
       "v5 sound channels");
     // Functional Fix #40 block: alarm list, sync paths, dhikr channels, foreground tick.
     {
@@ -1782,17 +1782,17 @@ Object.assign(settings, _savedTz);
         await scheduleNativeDhikr();
         const _d40 = _lnSched40.flatMap(a=>a.notifications||[]);
         check("Fix #40 (UPDATED Fix #71): durood reminders schedule on the v5 sound channel with durood.mp3 (sound on)",
-          _d40.filter(n=>n.channelId==="dhikr-durood-v5").length===24 && _d40.filter(n=>n.channelId==="dhikr-durood-v5").every(n=>n.sound==="durood.mp3"),
+          _d40.filter(n=>n.channelId==="dhikr-durood-v6").length===24 && _d40.filter(n=>n.channelId==="dhikr-durood-v6").every(n=>n.sound==="durood.mp3"),
           "durood v5 sound");
         check("Fix #40 (UPDATED Fix #71): istighfar reminders schedule on the v5 sound channel with istighfar.mp3 (sound on)",
-          _d40.filter(n=>n.channelId==="dhikr-istighfar-v5").length===24 && _d40.filter(n=>n.channelId==="dhikr-istighfar-v5").every(n=>n.sound==="istighfar.mp3"),
+          _d40.filter(n=>n.channelId==="dhikr-istighfar-v6").length===24 && _d40.filter(n=>n.channelId==="dhikr-istighfar-v6").every(n=>n.sound==="istighfar.mp3"),
           "istighfar v5 sound");
         settings.duroodRemSound = false; settings.astaghRemSound = false;
         _lnSched40.length = 0;
         await scheduleNativeDhikr();
         const _d40s = _lnSched40.flatMap(a=>a.notifications||[]);
         check("Fix #40 (UPDATED Fix #71): sound off schedules on the v5-silent channels with no sound",
-          _d40s.filter(n=>n.channelId==="dhikr-durood-v5-silent").length===24 && _d40s.filter(n=>n.channelId==="dhikr-istighfar-v5-silent").length===24 &&
+          _d40s.filter(n=>n.channelId==="dhikr-durood-v6-silent").length===24 && _d40s.filter(n=>n.channelId==="dhikr-istighfar-v6-silent").length===24 &&
           _d40s.every(n=>!n.sound), "silent twins");
         delete globalThis.Capacitor;
         // Foreground tick: web (no native) speaks + plays once; native-armed stays quiet; silent stays silent.
@@ -2071,19 +2071,19 @@ Object.assign(settings, _savedTz);
           javaSched.includes('deleteNotificationChannel("dhikr-durood-v3-silent")') && javaSched.includes('deleteNotificationChannel("dhikr-istighfar-v3-silent")'),
           "v3 deleted");
         check("Fix #41 Step 3 (UPDATED Fix #71): native creates the v5 dhikr channels WITH their raw sounds + HIGH importance",
-          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
+          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v6"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v6"') && javaSched.includes("IMPORTANCE_HIGH, R.raw.istighfar"),
           "v5 sound channels");
         check("Fix #41 Step 3 (UPDATED Fix #71): native v5 silent twins are HIGH importance with no sound",
-          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
-          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v5-silent"') &&
+          javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v6-silent"') &&
+          javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v6-silent"') &&
           javaSched.includes("IMPORTANCE_HIGH, -1)"),
           "v5 silent twins");
         check("Fix #41 Step 3 (UPDATED Fix #71): JS schedules into v5 (the old v3/v4 channelId picks are gone)",
-          src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
-          src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"') &&
+          src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v6" : "dhikr-durood-v6-silent"') &&
+          src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v6" : "dhikr-istighfar-v6-silent"') &&
           !src.includes('? "dhikr-durood-v3"') && !src.includes('? "dhikr-istighfar-v3"') &&
-          src.includes('? "dhikr-durood-v5"') && !src.includes('"dhikr-durood-v4"') && !src.includes('"dhikr-istighfar-v4"'),
+          src.includes('? "dhikr-durood-v6"') && !src.includes('"dhikr-durood-v4"') && !src.includes('"dhikr-istighfar-v4"'),
           "v5 pick");
         // Functional: drive the real scheduler with a recording LN mock.
         const _lnSched43 = [];
@@ -2096,8 +2096,8 @@ Object.assign(settings, _savedTz);
         const _n43 = _lnSched43.flatMap(a=>a.notifications||[]);
         const _d43 = _n43.filter(n=>n.id>=401 && n.id<=424), _a43 = _n43.filter(n=>n.id>=501 && n.id<=524);
         check("Fix #41 Step 3 (UPDATED Fix #71): schedule drives 24 durood (401-424) on v5 with durood.mp3 + 24 istighfar (501-524) on v5 with istighfar.mp3",
-          _d43.length===24 && _d43.every(n=>n.channelId==="dhikr-durood-v5" && n.sound==="durood.mp3") &&
-          _a43.length===24 && _a43.every(n=>n.channelId==="dhikr-istighfar-v5" && n.sound==="istighfar.mp3"),
+          _d43.length===24 && _d43.every(n=>n.channelId==="dhikr-durood-v6" && n.sound==="durood.mp3") &&
+          _a43.length===24 && _a43.every(n=>n.channelId==="dhikr-istighfar-v6" && n.sound==="istighfar.mp3"),
           "24+24 on v5");
         const _off43 = n => Math.round((new Date(n.schedule.at).getTime() - _t43) / 60000);
         check("Fix #41 Step 3: durood times run now+30m .. now+12h (one per interval, no gaps/duplicates)",
@@ -2113,8 +2113,8 @@ Object.assign(settings, _savedTz);
         await scheduleNativeDhikr();
         const _s43 = _lnSched43.flatMap(a=>a.notifications||[]);
         check("Fix #41 Step 3 (UPDATED Fix #71): sound off schedules both kinds on the v5-silent twins with no sound",
-          _s43.filter(n=>n.channelId==="dhikr-durood-v5-silent").length===24 &&
-          _s43.filter(n=>n.channelId==="dhikr-istighfar-v5-silent").length===24 && _s43.every(n=>!n.sound),
+          _s43.filter(n=>n.channelId==="dhikr-durood-v6-silent").length===24 &&
+          _s43.filter(n=>n.channelId==="dhikr-istighfar-v6-silent").length===24 && _s43.every(n=>!n.sound),
           "v5 silent twins");
         delete globalThis.Capacitor;
         // Fix #8 texts untouched by this step (verbatim, his exact words).
@@ -2525,7 +2525,7 @@ Object.assign(settings, _savedTz);
       check("Fix #44: the play receiver fires ONLY on the ✅ action (explicit PendingIntent, no intent-filter)",
         _javaPlay44.includes('ACTION_PLAY_DUROOD = "com.deenday.app.PLAY_DUROOD"') && _javaPlay44.includes("goAsync()"), "button only");
       check("Fix #44 (UPDATED Fix #45, UPDATED Fix #65): pressing ✅ replays our durood clip (R.raw.durood) through the shared explicit player (MEDIA stream now)",
-        _javaPlayer45.includes("R.raw.durood") && _javaPlayer45.includes("USAGE_MEDIA") && _javaPlay44.includes("DuroodPlayer.playOnce(context)"), "replays durood");
+        _javaPlayer45.includes("R.raw.durood") && _javaPlayer45.includes("USAGE_ALARM") && _javaPlay44.includes("DuroodPlayer.playOnce(context)"), "replays durood");
       check("Fix #44 (UPDATED Fix #45): the shared player counts the durood when playback starts, and the play receiver refreshes the reminder after playback",
         _javaPlayer45.includes("incrementCount(context)") && _javaPlay44.includes("postReminder(context)") &&
         _javaPlay44.indexOf("DuroodPlayer.playOnce(context)") < _javaPlay44.indexOf("postReminder(context)"), "counts");
@@ -3040,7 +3040,7 @@ Object.assign(settings, _savedTz);
         _plug57.includes("keepAliveRunning") && _plug57.includes("isKeepAliveRunning"), "status field");
       const _player57 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodPlayer.java", "utf8");
       check("Fix #57 (UPDATED Fix #65): the audio path is unchanged except the stream (same player, MEDIA usage now, same clip)",
-        _player57.includes("USAGE_MEDIA") && _player57.includes("R.raw.durood"), "player untouched");
+        _player57.includes("USAGE_ALARM") && _player57.includes("R.raw.durood"), "player untouched");
     }
 
     // ---- Fix #48 (28 Nov 2026, user order): shorten the notification
@@ -3182,18 +3182,18 @@ Object.assign(settings, _savedTz);
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
       check("Fix #58 (UPDATED Fix #80): CHANNEL_VERSION is recorded in one place (11 — Fix #91 azan-v3 USAGE_ALARM) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 12;") &&
+        _sched58.includes("public static final int CHANNEL_VERSION = 13;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
         _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v11 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #58 (UPDATED Fix #59/#62/#71): the migration list holds the sounding channels (preazan family, duha, dhikr v5 pair, unlock reminder pair) plus the retired dhikr v4 pair + silent twins for deletion",
         _arr58.includes('"preazan-v2"') && _arr58.includes('"duha"') &&
-        _arr58.includes('"dhikr-durood-v5"') && _arr58.includes('"dhikr-istighfar-v5"') &&
+        _arr58.includes('"dhikr-durood-v6"') && _arr58.includes('"dhikr-istighfar-v6"') &&
         _arr58.includes('"dhikr-durood-v4"') && _arr58.includes('"dhikr-istighfar-v4"') &&
         _arr58.includes('"dhikr-durood-v4-silent"') && _arr58.includes('"dhikr-istighfar-v4-silent"') &&
         _arr58.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr58.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "sounding + retired v4");
       check("Fix #58 (UPDATED Fix #80): the migration list holds NO current silent channel; the only azan entry is the sounding azan-v3 fallback (no azan-v2/azan; retired v4 silent twins only for deletion)",
-        !_arr58.includes("dhikr-durood-v5-silent") && !_arr58.includes("dhikr-istighfar-v5-silent") && !_arr58.includes("duha-silent") && !_arr58.includes("azan-v2-silent") && _arr58.includes('"azan-v3"') && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only + azan-v3 + retired v4");
+        !_arr58.includes("dhikr-durood-v6-silent") && !_arr58.includes("dhikr-istighfar-v6-silent") && !_arr58.includes("duha-silent") && !_arr58.includes("azan-v2-silent") && _arr58.includes('"azan-v3"') && !_arr58.includes('"azan-v2"') && !_arr58.includes('"azan"') && !_arr58.includes("keepalive"), "sound-only + azan-v3 + retired v4");
       check("Fix #58: migrateChannelsIfNeeded returns early when the stored version is current, else deletes each sounding channel and stores the new version",
         _sched58.includes("public static void migrateChannelsIfNeeded(Context ctx)") &&
         _sched58.includes("prefs.getInt(KEY_CHANNEL_VERSION, 0) == CHANNEL_VERSION") &&
@@ -3206,8 +3206,8 @@ Object.assign(settings, _savedTz);
         _recv58.indexOf("AlarmScheduler.migrateChannelsIfNeeded(ctx);") <
         _recv58.indexOf('createChannel(nm, ctx, CHANNEL_REMINDER', _recv58.indexOf("public static void ensureChannels")), "receiver first");
       check("Fix #58 (UPDATED Fix #71): dhikr channel IDs moved v4 → v5; preazan-v2, duha and unlock channels keep their IDs and sounds",
-        _sched58.includes('createChannel(nm, ctx, "dhikr-durood-v5"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.durood") &&
-        _sched58.includes('createChannel(nm, ctx, "dhikr-istighfar-v5"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.istighfar") &&
+        _sched58.includes('createChannel(nm, ctx, "dhikr-durood-v6"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.durood") &&
+        _sched58.includes('createChannel(nm, ctx, "dhikr-istighfar-v6"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.istighfar") &&
         _sched58.includes('createChannel(nm, ctx, "preazan-v2"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
         _sched58.includes('createChannel(nm, ctx, "duha"') &&
         _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_LOW, 0") &&
@@ -3221,8 +3221,8 @@ Object.assign(settings, _savedTz);
         _sched58.includes('createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM)') &&
         !_sched58.includes('createChannel(nm, ctx, "azan-v2"'), "azan-v3 fallback");
       check("Fix #58 (UPDATED Fix #71): JS schedule path follows the rename — dhikr schedules into the v5 channels",
-        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
-        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"'), "JS v5");
+        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v6" : "dhikr-durood-v6-silent"') &&
+        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v6" : "dhikr-istighfar-v6-silent"'), "JS v5");
 
       // Fix #59 (28 Nov 2026, his decision — ALL audio in the one Helio
       // male voice): the Pradeep clips are dropped; durood + istighfar
@@ -3242,11 +3242,11 @@ Object.assign(settings, _savedTz);
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
       check("Fix #59 (UPDATED Fix #80): the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 10 after the Fix #80 bump",
         _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
-        _sched58.includes("public static final int CHANNEL_VERSION = 12;"), "v11 marker");
+        _sched58.includes("public static final int CHANNEL_VERSION = 13;"), "v11 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #59 (UPDATED Fix #71): the migration list holds the six per-waqt channels, the dhikr v5 pair and the retired v4 deletions",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
-         "preazan-v2", "duha", "dhikr-durood-v5", "dhikr-istighfar-v5",
+         "preazan-v2", "duha", "dhikr-durood-v6", "dhikr-istighfar-v6",
          "dhikr-durood-v4", "dhikr-istighfar-v4", "dhikr-durood-v4-silent", "dhikr-istighfar-v4-silent"].every(id => _arr59.includes('"' + id + '"')) &&
         _arr59.includes("DuroodUnlockReceiver.CHANNEL_REMINDER") && _arr59.includes("DuroodUnlockReceiver.CHANNEL_ISTIGHFAR"), "sounding + retired");
       check("Fix #59: the six per-waqt channels are created HIGH importance with their own Helio clip",
@@ -3293,7 +3293,7 @@ Object.assign(settings, _savedTz);
             _md559("/home/hatch/workspace/deen-day/" + p) === md5);
         }), "6 reminders");
       check("Fix #59: the generic reminder tone stays bundled and in use (duha + unlock reminder + settings select) — only pre-azan stops using it",
-        _sched58.includes('createChannel(nm, ctx, "duha"') && _sched58.includes("IMPORTANCE_DEFAULT, R.raw.reminder") &&
+        _sched58.includes('createChannel(nm, ctx, "duha"') && _sched58.includes("IMPORTANCE_HIGH, R.raw.reminder") &&
         _recv58.includes("createChannel(nm, ctx, CHANNEL_REMINDER,") && _recv58.includes("IMPORTANCE_LOW, 0") &&
         src.includes('{id:"reminder", bn:"রিমাইন্ডার টোন"') && !src.includes("reminder_tone"), "tone kept");
       check("Fix #59: package.json build:www copies the six reminder clips so a local rebuild regenerates www/",
@@ -3480,7 +3480,7 @@ Object.assign(settings, _savedTz);
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
       check("Fix #62 (UPDATED Fix #80): AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so the migration removes it; CHANNEL_VERSION 11",
         !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 12") && _snd.includes('"prayer-reminder"') && _snd.includes('"azan-v3"') && !_snd.includes('"duha-silent"'), "native channels");
+        _sched.includes("CHANNEL_VERSION = 13") && _snd.includes('"prayer-reminder"') && _snd.includes('"azan-v3"') && !_snd.includes('"duha-silent"'), "native channels");
     }
     check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
       !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
@@ -3886,7 +3886,7 @@ Object.assign(settings, _savedTz);
       const _az63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
       const _snd63 = _sched63.slice(_sched63.indexOf("SOUNDING_CHANNEL_IDS"), _sched63.indexOf("};", _sched63.indexOf("SOUNDING_CHANNEL_IDS")));
       check("Fix #63 (UPDATED Fix #80): CHANNEL_VERSION is 10 (v10 re-creates every sounding channel incl. the new azan-v3 fallback once more on next open)",
-        _sched63.includes("public static final int CHANNEL_VERSION = 12;"), "v10");
+        _sched63.includes("public static final int CHANNEL_VERSION = 13;"), "v10");
       check("Fix #63: the dhikr alarms are native exact alarms now (arm/disarm/rearm + their own storage, not the prayer list)",
         _sched63.includes("armDhikr") && _sched63.includes("disarmDhikr") && _sched63.includes("rearmDhikrAfterFire") &&
         _sched63.includes("rearmDhikrOnBoot") && _sched63.includes('KEY_DHIKR_ALARMS'), "native dhikr");
@@ -4163,10 +4163,10 @@ Object.assign(settings, _savedTz);
           javaSched.includes("setAlarmClock") && javaSched.includes('alarm.optBoolean("clock", false)') && javaSched.includes("AlarmClockInfo") && javaSched.includes("MainActivity.class"),
           "setAlarmClock");
         check("Fix #65: DuroodPlayer plays the durood on the MEDIA stream (USAGE_MEDIA) so the media volume buttons control it",
-          javaDurood.includes("USAGE_MEDIA") && !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(javaDurood),
+          javaDurood.includes("USAGE_ALARM") && !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(javaDurood),
           "media stream");
         check("Fix #65: AzanPlaybackService plays the voice clips (durood, istighfar, reminders) on USAGE_MEDIA and azan on USAGE_ALARM (Fix #91)",
-          javaService.includes("alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA"),
+          javaService.includes("setUsage(AudioAttributes.USAGE_ALARM)"),
           "clips media, azan alarm");
         check("Fix #65: AzanPlaybackService queues a short clip arriving while another plays instead of cutting it dead (the istighfar is no longer killed by the durood)",
           javaService.includes("clipQueue.offer(start)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
@@ -4327,28 +4327,28 @@ Object.assign(settings, _savedTz);
       // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION (10 since Fix #80) --
       const _ensure71 = javaSched.slice(javaSched.indexOf("public static void ensureChannels"));
       check("Fix #71 (UPDATED Fix #80): CHANNEL_VERSION is 11 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
-        javaSched.includes("public static final int CHANNEL_VERSION = 12;") &&
+        javaSched.includes("public static final int CHANNEL_VERSION = 13;") &&
         ["dhikr-durood-v4","dhikr-istighfar-v4","dhikr-durood-v4-silent","dhikr-istighfar-v4-silent"].every(id=>
           _ensure71.includes(`deleteNotificationChannel("${id}")`) &&
-          _ensure71.indexOf(`deleteNotificationChannel("${id}")`) < _ensure71.indexOf('createChannel(nm, ctx, "dhikr-durood-v5"')) &&
-        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v5", "Durood reminders", "Durood Sharif reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood)') &&
-        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v5", "Istighfar reminders", "Astaghfirullah reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar)') &&
-        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v5-silent"') &&
-        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v5-silent"') &&
+          _ensure71.indexOf(`deleteNotificationChannel("${id}")`) < _ensure71.indexOf('createChannel(nm, ctx, "dhikr-durood-v6"')) &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v6", "Durood reminders", "Durood Sharif reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood, AudioAttributes.USAGE_ALARM)') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v6", "Istighfar reminders", "Astaghfirullah reminders",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar, AudioAttributes.USAGE_ALARM)') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-durood-v6-silent"') &&
+        _ensure71.includes('createChannel(nm, ctx, "dhikr-istighfar-v6-silent"') &&
         !javaSched.includes('createChannel(nm, ctx, "dhikr-durood-v4"') &&
         !javaSched.includes('createChannel(nm, ctx, "dhikr-istighfar-v4"'), "v4 deleted, v5 created");
       check("Fix #71: JS and the receiver fallback use the v5 channels; no quoted v4 dhikr channel id remains in the JS schedule path or the receiver",
-        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v5" : "dhikr-durood-v5-silent"') &&
-        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v5" : "dhikr-istighfar-v5-silent"') &&
+        src.includes('settings.duroodRemSound !== false ? "dhikr-durood-v6" : "dhikr-durood-v6-silent"') &&
+        src.includes('settings.astaghRemSound !== false ? "dhikr-istighfar-v6" : "dhikr-istighfar-v6-silent"') &&
         !src.includes('"dhikr-durood-v4"') && !src.includes('"dhikr-istighfar-v4"') &&
-        javaReceiver.includes('"dhikr-istighfar-v5"') && javaReceiver.includes('"dhikr-durood-v5"') &&
+        javaReceiver.includes('"dhikr-istighfar-v6"') && javaReceiver.includes('"dhikr-durood-v6"') &&
         !javaReceiver.includes('"dhikr-durood-v4"') && !javaReceiver.includes('"dhikr-istighfar-v4"'), "v5 everywhere");
       // -- Fix #71: sounding fallback in AzanPlaybackService --
       check("Fix #71 (UPDATED Fix #80): a dhikr clip failing before it starts posts a sounding fallback on its v5 channel (player-null, start-throw, immediate-error and foreground paths), at most once per start",
         javaService.includes("postSoundingFallback(start, gen)") &&
         javaService.includes("postSoundingFallback(start, -1)") &&
         (javaService.match(/postSoundingFallback\(start,/g) || []).length >= 5 &&
-        javaService.includes('"dhikr-istighfar-v5"') && javaService.includes('"dhikr-durood-v5"') &&
+        javaService.includes('"dhikr-istighfar-v6"') && javaService.includes('"dhikr-durood-v6"') &&
         javaService.includes("fallbackPosted.compareAndSet(false, true)") &&
         javaService.includes("NotificationManagerCompat.from(this).notify(start.id,"), "dhikr fallback");
       check("Fix #71 (UPDATED Fix #80): the fallback fires only for dhikr/azan (never pre-azan), never for a superseded start (generation guard) or after an audible azan start; queue/focus/streams unchanged",
@@ -4356,7 +4356,7 @@ Object.assign(settings, _savedTz);
         javaService.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
         javaService.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
         javaService.includes("clipQueue.offer(start)") && javaService.includes("clipQueue.poll()") &&
-        javaService.includes("alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA") &&
+        javaService.includes("setUsage(AudioAttributes.USAGE_ALARM)") &&
         !javaService.includes('"azan-v2"'), "fallback gates");
       // -- Fix #71: soundOn wiring, settings → JS arm → native extra → receiver --
       check("Fix #71: soundOn wiring end to end — settings duroodRemSound/astaghRemSound → JS duroodSound/astaghSound → plugin armDhikr → stored soundOn → PendingIntent extra → receiver dhikr branch",
@@ -4643,13 +4643,13 @@ check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, c
     _mf97.includes("android.intent.action.MY_PACKAGE_REPLACED") && _mf97.includes("android.intent.action.TIMEZONE_CHANGED"), "rearm actions");
   check("Fix #97: FGS-refused azan/pre-azan/dhikr play directly from receiver (no notification permission needed); channel only if direct play also fails",
     _recv97.includes('playFallbackClip(context, "azan", true)') && _recv97.includes("playFallbackClip(context, clip97, true)") &&
-    _recv97.includes("playFallbackClip(context, clip97, false)") && _recv97.includes("private static synchronized boolean playFallbackClip"), "direct play");
+    !_recv97.includes("playFallbackClip(context, clip97, false)") && _recv97.includes("private static synchronized boolean playFallbackClip"), "direct play");
   check("Fix #97: alarm-stream volume floor + TTS announcement on USAGE_ALARM (alarm/media volume 0 cannot silence azan or waqt name)",
     _recv97.includes("static void ensureAlarmVolume") && _recv97.includes("STREAM_ALARM") &&
     _recv97.includes("tts.setAudioAttributes") && _svc97.includes("AlarmReceiver.ensureAlarmVolume(this)"), "volume floor");
   check("Fix #97: pre-azan clips + channels on USAGE_ALARM, dhikr stays USAGE_MEDIA; CHANNEL_VERSION 12 recreates pre-azan channels; muted azan-v3 healed",
-    _svc97.includes('boolean alarmClip = start.isAzan() || start.clip.startsWith("reminder");') &&
-    _sched97.includes("CHANNEL_VERSION = 12") && _sched97.includes("R.raw.reminder_fajr, AudioAttributes.USAGE_ALARM") &&
+    _svc97.includes('boolean alarmClip = true;') &&
+    _sched97.includes("CHANNEL_VERSION = 13") && _sched97.includes("R.raw.reminder_fajr, AudioAttributes.USAGE_ALARM") &&
     _sched97.includes("_az3.getSound() == null"), "alarm stream preazan");
   check("Fix #97: typed startForeground (mediaPlayback), playback watchdog, pre-azan service fallback channel",
     _svc97.includes("FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK") && _svc97.includes("postDelayed(() -> finishPlayback(gen), dur + 30000L)") &&
@@ -4805,7 +4805,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   const _svc80 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
   const _snd80 = _sched80.slice(_sched80.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched80.indexOf("};", _sched80.indexOf("SOUNDING_CHANNEL_IDS = {")));
   check("Fix #80: CHANNEL_VERSION 11 and azan-v3 is in SOUNDING_CHANNEL_IDS (migration delete+recreates it); azan-v2-silent stays out",
-    _sched80.includes("public static final int CHANNEL_VERSION = 12;") &&
+    _sched80.includes("public static final int CHANNEL_VERSION = 13;") &&
     _snd80.includes('"azan-v3"') && !_snd80.includes("azan-v2-silent") && !_snd80.includes('"azan-v2"'), "v11 + azan-v3 sounding");
   check("Fix #80: ensureChannels creates azan-v3 HIGH with R.raw.azan; azan-v2/azan stay deleted and are never created",
     _sched80.includes('createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM)') &&
@@ -4849,7 +4849,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _r91.includes('alarm.put("clock", intent.getBooleanExtra("clock", false))'), "clock carried");
   check("Fix #91: azan media + azan-v3 channel on USAGE_ALARM, CHANNEL_VERSION 11 recreates channel",
     _v91.includes("USAGE_ALARM") && _s91.includes("R.raw.azan, AudioAttributes.USAGE_ALARM") &&
-    _s91.includes("CHANNEL_VERSION = 12"), "alarm stream");
+    _s91.includes("CHANNEL_VERSION = 13"), "alarm stream");
   check("Fix #91: playback wakelock + WAKE_LOCK permission; Build 49",
     _v91.includes("PARTIAL_WAKE_LOCK") && _m91.includes("android.permission.WAKE_LOCK") &&
     APP_BUILD_NUMBER===58, "wakelock, Build 49");

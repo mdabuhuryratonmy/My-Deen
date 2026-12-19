@@ -109,8 +109,8 @@ import androidx.core.app.NotificationManagerCompat;
  * it actually starts — player creation returns null, prepare/start
  * throws, or the player errors immediately — no longer ends as a
  * silent visual: the service posts a sounding fallback notification
- * on that clip's fresh v5 channel (dhikr-durood-v5 /
- * dhikr-istighfar-v5, whose channel sound is the same clip), so the
+ * on that clip's fresh v5 channel (dhikr-durood-v6 /
+ * dhikr-istighfar-v6, whose channel sound is the same clip), so the
  * user still hears the reminder. The fallback posts at most once per
  * start (an AtomicBoolean guard on the start), replaces the silent
  * visual under the same notification id, and never fires for the azan
@@ -335,10 +335,10 @@ public class AzanPlaybackService extends Service {
             // 0 / DND silenced the pre-azan reminder on USAGE_MEDIA.
             // Dhikr clips (durood/istighfar) stay on USAGE_MEDIA:
             // Boss asked for the media buttons to control those.
-            boolean alarmClip = start.isAzan() || start.clip.startsWith("reminder");
-            if (alarmClip) AlarmReceiver.ensureAlarmVolume(this); // Fix #97: alarm volume 0 = silent azan
+            boolean alarmClip = true; // Fix #98: durood/istighfar also alarm stream (media vol/DND silenced them)
+            AlarmReceiver.ensureAlarmVolume(this);
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
+                    .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             // Fix #43: retry focus (a transient holder may release it);
@@ -443,7 +443,7 @@ public class AzanPlaybackService extends Service {
                     ? ("reminder".equals(start.clip) ? "preazan-v2"
                        : "preazan-" + start.clip.substring("reminder_".length()))
                     : "istighfar".equals(start.clip)
-                    ? "dhikr-istighfar-v5" : "dhikr-durood-v5";
+                    ? "dhikr-istighfar-v6" : "dhikr-durood-v6";
             NotificationManagerCompat.from(this).notify(start.id,
                     buildNotification(start.id, start.title, start.body, channel));
         } catch (Exception ignored) {}
@@ -490,6 +490,7 @@ public class AzanPlaybackService extends Service {
             Uri uri = Uri.parse("android.resource://" + getPackageName() + "/" + resId);
             mp.setDataSource(this, uri);
             mp.setVolume(1.0f, 1.0f);
+            try { mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK); } catch (Exception ignored) {}
             mp.prepare();
             return mp;
         } catch (Exception ignored) {

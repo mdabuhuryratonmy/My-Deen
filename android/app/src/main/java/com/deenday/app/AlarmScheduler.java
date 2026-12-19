@@ -122,7 +122,7 @@ public final class AlarmScheduler {
        the service cannot start or fails before the azan audibly
        starts. The bump deletes + recreates every sounding channel
        (azan-v3 included) once on next open. */
-    public static final int CHANNEL_VERSION = 12; // Fix #97: 11->12 pre-azan channels recreated with USAGE_ALARM (DND/notification-volume cannot silence the fallback)
+    public static final int CHANNEL_VERSION = 13; // Fix #98: dhikr v6 channels USAGE_ALARM; all sounding channels healed
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -148,7 +148,7 @@ public final class AlarmScheduler {
         "azan-v3",
         "preazan-v2", "preazan-fajr", "preazan-dhuhr", "preazan-asr",
         "preazan-maghrib", "preazan-isha", "preazan-jumuah",
-        "duha", "prayer-reminder", "dhikr-durood-v5", "dhikr-istighfar-v5",
+        "duha", "prayer-reminder", "dhikr-durood-v6", "dhikr-istighfar-v6",
         "dhikr-durood-v4", "dhikr-istighfar-v4",
         "dhikr-durood-v4-silent", "dhikr-istighfar-v4-silent",
         DuroodUnlockReceiver.CHANNEL_REMINDER, DuroodUnlockReceiver.CHANNEL_ISTIGHFAR
@@ -619,7 +619,7 @@ public final class AlarmScheduler {
             createChannel(nm, ctx, "forbidden", "Forbidden times", "Forbidden prayer time alerts",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
             createChannel(nm, ctx, "duha", "Duha", "Duha prayer alarm",
-                    NotificationManager.IMPORTANCE_DEFAULT, R.raw.reminder);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_ALARM);
             // Fix #60 (28 Nov 2026, audit): the sound picker finally
             // means what it says — a prayer with only Notification
             // selected posts on "prayer-reminder" (HIGH, reminder tone)
@@ -696,19 +696,21 @@ public final class AlarmScheduler {
             nm.deleteNotificationChannel("dhikr-istighfar-v4");
             nm.deleteNotificationChannel("dhikr-durood-v4-silent");
             nm.deleteNotificationChannel("dhikr-istighfar-v4-silent");
-            createChannel(nm, ctx, "dhikr-durood-v5", "Durood reminders", "Durood Sharif reminders",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood);
-            createChannel(nm, ctx, "dhikr-istighfar-v5", "Istighfar reminders", "Astaghfirullah reminders",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar);
+            nm.deleteNotificationChannel("dhikr-durood-v5");
+            nm.deleteNotificationChannel("dhikr-istighfar-v5");
+            createChannel(nm, ctx, "dhikr-durood-v6", "Durood reminders", "Durood Sharif reminders",
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood, AudioAttributes.USAGE_ALARM);
+            createChannel(nm, ctx, "dhikr-istighfar-v6", "Istighfar reminders", "Astaghfirullah reminders",
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar, AudioAttributes.USAGE_ALARM);
             // Fix #33: silent variants of the dhikr channels — same HIGH
             // importance (the notification still pops up) but rawRes -1,
             // so no sound is set at all. The sound switch works by
             // scheduling into the v5 channel (sound on) or the -silent
             // channel (sound off), because Android never updates an
             // existing channel's sound.
-            createChannel(nm, ctx, "dhikr-durood-v5-silent", "Durood reminders (silent)", "Durood Sharif reminders without sound",
+            createChannel(nm, ctx, "dhikr-durood-v6-silent", "Durood reminders (silent)", "Durood Sharif reminders without sound",
                     NotificationManager.IMPORTANCE_HIGH, -1);
-            createChannel(nm, ctx, "dhikr-istighfar-v5-silent", "Istighfar reminders (silent)", "Astaghfirullah reminders without sound",
+            createChannel(nm, ctx, "dhikr-istighfar-v6-silent", "Istighfar reminders (silent)", "Astaghfirullah reminders without sound",
                     NotificationManager.IMPORTANCE_HIGH, -1);
         } catch (Exception ignored) {}
     }
@@ -720,10 +722,17 @@ public final class AlarmScheduler {
 
     private static void createChannel(NotificationManager nm, Context ctx,
             String id, String name, String description, int importance, int rawRes, int usage) {
-        if (nm.getNotificationChannel(id) != null) return;
+        NotificationChannel existing = nm.getNotificationChannel(id);
+        if (existing != null) {
+            // Fix #98: heal muted/stripped sounding channel (ColorOS/backup)
+            if (rawRes > 0 && (existing.getImportance() < NotificationManager.IMPORTANCE_HIGH || existing.getSound() == null)) {
+                nm.deleteNotificationChannel(id);
+            } else return;
+        }
         NotificationChannel ch = new NotificationChannel(id, name, importance);
         ch.setDescription(description);
         ch.enableVibration(true);
+        try { if (rawRes > 0) ch.setBypassDnd(true); } catch (Exception ignored) {} // Fix #98
         if (rawRes > 0) {
             Uri soundUri = Uri.parse("android.resource://" + ctx.getPackageName() + "/" + rawRes);
             AudioAttributes attrs = new AudioAttributes.Builder()

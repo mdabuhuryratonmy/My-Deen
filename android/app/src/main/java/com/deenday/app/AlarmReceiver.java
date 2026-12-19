@@ -221,9 +221,9 @@ public class AlarmReceiver extends BroadcastReceiver {
                 String clip97 = "dhikr-istighfar".equals(type) ? "istighfar" : "durood";
                 if (soundOn) fgsOk = startClipService(context, id, title, body, clip97);
                 diagFgsOk = fgsOk;
-                boolean directOk = (soundOn && !fgsOk) && playFallbackClip(context, clip97, false); // Fix #97: dhikr stays media-usage
+                boolean directOk = (soundOn && !fgsOk) && playFallbackClip(context, clip97, true); // Fix #98 dhikr alarm stream
                 visualChannel = (fgsOk || directOk) ? "prayer-visual"
-                        : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v5" : "dhikr-durood-v5") : "prayer-visual");
+                        : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v6" : "dhikr-durood-v6") : "prayer-visual");
             }
             // Fix #97 diagnostic: record every fire so the next
             // "azan did not sound" is provable (never fired vs fired
@@ -430,7 +430,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         try {
             android.media.AudioManager am =
                     (android.media.AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null && am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) == 0) {
+            if (am != null && am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) < Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM) / 2)) {
                 int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
                 am.setStreamVolume(android.media.AudioManager.STREAM_ALARM,
                         Math.max(1, max / 2), 0);
