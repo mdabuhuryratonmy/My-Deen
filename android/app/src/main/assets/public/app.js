@@ -3088,8 +3088,35 @@ function renderDates(){
 /* ---------------- salah tracker ---------------- */
 function salahLog(){ return store.get("salah", {}); }
 function isDone(pid, dateKey=todayKey()){ const l = salahLog(); return !!(l[dateKey] && l[dateKey][pid]); }
+/* Fix #92 (19 Dec 2026, Boss screenshot: Isha marked সম্পন্ন ✓ at
+   19:40 while Isha starts 20:25): a prayer whose waqt has not started
+   yet today cannot be marked done. Turning OFF is always allowed, so
+   a wrongly-marked future prayer can still be unmarked. Tahajjud's
+   waqt is the last third of the night: before Lastthird, and in the
+   evening after Isha (tonight's last third is still ahead), it is
+   future; from Lastthird through the following day it has started.
+   Without timings there is no waqt to check against, so marking stays
+   as before (home rows show no done button until location is set). */
+function waqtStarted(pid, now=locNow()){
+  if (!timings) return true;
+  const m = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+  if (pid === "Tahajjud"){
+    const lt = toMin(timings.Lastthird), maghrib = toMin(timings.Maghrib);
+    if (lt == null) return true;
+    if (m < lt) return false;
+    if (maghrib != null && m >= maghrib) return false;
+    return true;
+  }
+  const start = toMin(timings[pid]);
+  if (start == null) return true;
+  return m >= start;
+}
 function togglePrayer(pid){
   const l = salahLog(); const k = todayKey(); l[k] = l[k] || {};
+  if (!l[k][pid] && !waqtStarted(pid)){
+    toast(Lb(`${pname(pid)}-এর ওয়াক্ত এখনো শুরু হয়নি`, `${pname(pid)} waqt has not started yet`));
+    return;
+  }
   l[k][pid] = !l[k][pid]; store.set("salah", l);
   renderPrayers(); renderTracker();
   toast(l[k][pid] ? (Lb("আলহামদুলিল্লাহ, নামাজের হিসাব রাখা হলো ✓", "Alhamdulillah, marked ✓")) : "");
@@ -6764,7 +6791,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 49; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 50; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);

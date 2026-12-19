@@ -41,7 +41,7 @@ globalThis.renderForbidden=renderForbidden;
 globalThis.syncPrayerAlarms=syncPrayerAlarms; globalThis.refreshAlarmStatus=refreshAlarmStatus;
 globalThis.renderAlarmStatus=renderAlarmStatus; globalThis.nextAzanInfo=nextAzanInfo;
 globalThis.__getAlarmStatus=()=>alarmStatus;
-globalThis.togglePrayer=togglePrayer; globalThis.isDone=isDone;
+globalThis.togglePrayer=togglePrayer; globalThis.isDone=isDone; globalThis.waqtStarted=waqtStarted; globalThis.__setTimings=v=>{ timings=v; };
 globalThis.tapTasbih=tapTasbih; globalThis.renderTasbih=renderTasbih;
 globalThis.__getTasbihCount=()=>tasbih.count;
 globalThis.renderDuaCats=renderDuaCats; globalThis.renderDuas=renderDuas;
@@ -3748,10 +3748,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৪৯)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৪৯", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫০)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৫০", _av62.textContent);
       check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 48)",
-        APP_BUILD_NUMBER === 49, "build 49");
+        APP_BUILD_NUMBER === 50, "build 49");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3972,7 +3972,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===49, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===50, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -4389,7 +4389,7 @@ Object.assign(settings, _savedTz);
         }
       }
       check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 49, `build ${APP_BUILD_NUMBER}`);
+        APP_BUILD_NUMBER === 50, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4606,13 +4606,13 @@ check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one l
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&
   src.includes("hijriInfo || hijriFromGregorian(now)") && src.includes('$("#ring-remain").textContent = "--:--:--"') &&
-  APP_BUILD_NUMBER===49, "fix87");
+  APP_BUILD_NUMBER===50, "fix87");
 check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, clear glass rows no blur",
   css.includes("Fix #88") && css.includes("width:min(46vw,23dvh,196px)") &&
   css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)") &&
   css.lastIndexOf("Fix #88")>css.lastIndexOf("backdrop-filter:blur(2px)") &&
   css.slice(css.lastIndexOf("Fix #88")).includes("-webkit-backdrop-filter:none;backdrop-filter:none") &&
-  APP_BUILD_NUMBER===49, "fix88");
+  APP_BUILD_NUMBER===50, "fix88");
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
@@ -4715,7 +4715,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===49, "fix79 rev13");
+  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===50, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4755,7 +4755,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
   check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build 49",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===49, "LN unchanged, Build 49");
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===50, "LN unchanged, Build 49");
 }
 
 // ---- Fix #91 (19 Dec 2026, Boss: azan silent at waqt, Build 49) ----
@@ -4775,5 +4775,31 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _s91.includes("CHANNEL_VERSION = 11"), "alarm stream");
   check("Fix #91: playback wakelock + WAKE_LOCK permission; Build 49",
     _v91.includes("PARTIAL_WAKE_LOCK") && _m91.includes("android.permission.WAKE_LOCK") &&
-    APP_BUILD_NUMBER===49, "wakelock, Build 49");
+    APP_BUILD_NUMBER===50, "wakelock, Build 49");
+}
+
+// ---- Fix #92 (19 Dec 2026, Boss: Isha marked done before waqt, Build 50) ----
+{
+  const _RealDate92 = Date, _tz92 = settings.tzName, _lang92 = settings.lang, _tim92 = __getTimings();
+  settings.tzName = ""; settings.lang = "bn";
+  __setTimings({Fajr:"06:03", Sunrise:"07:14", Dhuhr:"13:15", Asr:"16:38", Maghrib:"19:10", Isha:"20:25", Lastthird:"02:30"});
+  const _at92 = (h,mi) => { const t = new _RealDate92(2026,11,19,h,mi,0);
+    globalThis.Date = class extends _RealDate92 { constructor(...a){ super(...(a.length?a:[t.getTime()])); } static now(){ return t.getTime(); } }; };
+  _at92(19,40); // Boss screenshot: Maghrib running, Isha 20:25 not started
+  if (isDone("Isha")) togglePrayer("Isha");
+  togglePrayer("Isha");
+  check("Fix #92: future Isha cannot be marked done at 19:40, toast says waqt not started",
+    !isDone("Isha") && els["#toast"].textContent.includes("ওয়াক্ত এখনো শুরু হয়নি"), els["#toast"].textContent);
+  check("Fix #92: current Maghrib and past Fajr can be marked; Tahajjud future in evening",
+    waqtStarted("Maghrib") && waqtStarted("Fajr") && !waqtStarted("Tahajjud") && !waqtStarted("Isha"), "waqtStarted 19:40");
+  _at92(20,25);
+  togglePrayer("Isha");
+  check("Fix #92: Isha can be marked once its waqt starts (20:25)", isDone("Isha"), "isha on at start");
+  _at92(19,40);
+  togglePrayer("Isha");
+  check("Fix #92: unmarking always allowed even before waqt (wrong mark can be undone)", !isDone("Isha"), "isha off");
+  check("Fix #92: Tahajjud started in last third, future before it",
+    waqtStarted("Tahajjud", new _RealDate92(2026,11,19,3,0)) && !waqtStarted("Tahajjud", new _RealDate92(2026,11,19,1,0)), "tahajjud window");
+  check("Fix #92: Build 50", APP_BUILD_NUMBER===50, "build 50");
+  globalThis.Date = _RealDate92; settings.tzName = _tz92; settings.lang = _lang92; __setTimings(_tim92);
 }
