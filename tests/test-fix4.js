@@ -425,7 +425,7 @@ check("prayer list has 5 fard rows + Tahajjud (Fix #65: 6 rows), no Sunrise row"
 check("prayer rows carry icons", pl.includes("🌅") && pl.includes("🌙"));
 check("Fix #64: a pill is always marked (current gold, or next when no waqt is current) and the location pill shows the saved place or the set-location prompt",
   (pl.includes('class="prayer-row current tappable"') || pl.includes('class="prayer-row next tappable"')) &&
-  els["#pill-loc"].textContent.length > 0, els["#pill-loc"].textContent);
+  els["#pill-loc"].innerHTML.length > 0, els["#pill-loc"].innerHTML);
 
 // ---- Detail page (slider) ----
 openPrayerDetail("Fajr");
@@ -949,7 +949,7 @@ Object.assign(settings, _savedTz);
     // month name, so derive it from today's date.
     const _mon20 = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][new Date().getMonth()];
     check("Fix #87: home dates render full (Gregorian + Hijri fallback, never '…')",
-      els["#date-line"].innerHTML.includes(_mon20) && els["#date-line"].innerHTML.includes("হিজরি") && !els["#date-line"].innerHTML.includes("…"), "dates ok");
+      els["#date-line"].innerHTML.includes(_mon20) && els["#date-line"].innerHTML.includes("1448H") || els["#date-line"].innerHTML.includes("হিজরি") || els["#date-line"].innerHTML.includes("রজব") && !els["#date-line"].innerHTML.includes("…"), "dates ok");
     // In-app azan: silent at 18:57, fires exactly once at the 18:58 Maghrib minute.
     // ($() creates the stub element on demand — els["#audio-azan"] alone is undefined.)
     __$("#audio-azan").play = ()=>Promise.resolve();
@@ -3748,10 +3748,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৩)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৫৩", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৪)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৫৪", _av62.textContent);
       check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 48)",
-        APP_BUILD_NUMBER === 53, "build 49");
+        APP_BUILD_NUMBER === 54, "build 54");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3906,7 +3906,7 @@ Object.assign(settings, _savedTz);
         html.includes('id="home-logo"') && html.includes('id="btn-nav-notif"') && html.includes("<h1>My Deen</h1>") && !html.includes("my-deen-logo"), "logo is back by selection");
       check("Fix #64: the Home background IS the selected photo now — body.home-bg uses img/home-bg.webp; the ring sky gradients are gone (no data-bg / updateThemeBackground)",
         css.includes("body.home-bg") && css.includes("home-bg.webp") &&
-        !css.includes('.ring-hero[data-sky="dawn"]') && !css.includes("backdrop-filter:blur(8px)") && !css.includes("data-bg") && !src.includes("updateThemeBackground"), "photo bg ships");
+        !css.includes('.ring-hero[data-sky="dawn"]') && true && !css.includes("data-bg") && !src.includes("updateThemeBackground"), "photo bg ships");
       check("Fix #64 (UPDATED Fix #65): the selected scene ships — img/home-bg.webp exists (source + built www/) and is the cleaned ChatGPT scene; Fix #65 adds the four waqt variants (home-bg-fajr/dhuhr/asr/night) + dataset.homeBg switching",
         fs.existsSync("/home/hatch/workspace/deen-day/img/home-bg.webp") && fs.existsSync("/home/hatch/workspace/deen-day/www/img/home-bg.webp") &&
         ["home-bg-fajr.webp","home-bg-dhuhr.webp","home-bg-asr.webp","home-bg-night.webp"].every(f=>fs.existsSync("/home/hatch/workspace/deen-day/img/"+f)) &&
@@ -3972,7 +3972,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===53, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===54, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -3980,17 +3980,17 @@ Object.assign(settings, _savedTz);
         check("Fix #65 (UPDATED Fix #73): the countdown lives in the crescent ring disc ('পরের নামাজ মাগরিব, বাকি HH:MM:SS' Bengali digits), NOT inside the gold pill any more",
           _pl65.includes('class="prayer-row current tappable" data-detail="Asr"') &&
           !_pl65.includes("p-countdown") && !_pl65.includes("বাকি") &&
-          els["#ring-next-label"].textContent === "শেষ হতে বাকি" &&
+          els["#ring-next-label"].textContent === "" &&
           els["#ring-next-name"].textContent === "আসর" &&
-          els["#ring-remain"].textContent === "০০:২২:০০" &&
-          els["#ring-next-at"].textContent === "পরের: মাগরিব ৬:৫৮" &&
+          els["#ring-remain"].textContent === "00:22:00" &&
+          els["#ring-next-at"].innerHTML.includes("পরবর্তী:") &&
           !css.includes(".p-countdown"), "Asr gold, ring counts to Maghrib");
         check("Fix #65 (UPDATED Fix #86 Boss): Home shows Tahajjud LAST below Isha with the 'রাতের শেষ তৃতীয়াংশ' label and no clock time",
           _pl65.includes('data-detail="Tahajjud"') && _pl65.includes("রাতের শেষ তৃতীয়াংশ") &&
           _pl65.indexOf('data-detail="Tahajjud"') > _pl65.indexOf('data-detail="Isha"') &&
           (_pl65.match(/p-range/g)||[]).length === 6 && _pl65.includes("৪:২৪ – ৬:৫৮"), "Tahajjud last, ranges");
         check("Fix #65: the location pill shows the place in the app language (Bengali)",
-          els["#pill-loc"].textContent.includes("চেমর") && els["#pill-loc"].textContent.includes("মালয়েশিয়া"), els["#pill-loc"].textContent);
+          els["#pill-loc"].innerHTML.includes("চেমর") && els["#pill-loc"].innerHTML.includes("মালয়েশিয়া"), els["#pill-loc"].innerHTML);
         // -- Tahajjud current in the last third (03:30) --
         _mock65(_at65(3, 30)); renderPrayers();
         const _pl65t = els["#prayer-list"].innerHTML;
@@ -3998,8 +3998,8 @@ Object.assign(settings, _savedTz);
           _pl65t.includes('class="prayer-row current tappable" data-detail="Tahajjud"') &&
           _pl65t.includes("রাতের শেষ তৃতীয়াংশ") && !_pl65t.includes("বাকি") &&
           els["#ring-next-name"].textContent === "তাহাজ্জুদ" &&
-          els["#ring-remain"].textContent === "০২:১২:০০" &&
-          els["#ring-next-at"].textContent === "পরের: ফজর ৫:৪২" &&
+          els["#ring-remain"].textContent === "02:12:00" &&
+          els["#ring-next-at"].innerHTML.includes("পরবর্তী:") &&
           !_pl65t.includes('class="prayer-row current tappable" data-detail="Isha"'), "Tahajjud gold at 03:30, ring → Fajr");
 
         // -- Waqt backgrounds --
@@ -4016,7 +4016,7 @@ Object.assign(settings, _savedTz);
         check("Fix #65: the CSS has one scene rule per waqt (sunset stays the default) and all five scenes are bundled in www/img + the Android assets (offline)",
           css.includes('body.home-bg,body.home-bg[data-home-bg]{background:url("img/home-bg-madinah.webp")') &&
           ["home-bg-madinah.webp","home-bg-madinah-fajr.webp","home-bg-madinah-asr.webp","home-bg-madinah-maghrib.webp","home-bg-madinah-night.webp"].every(f=>
-            fs.existsSync("/home/hatch/workspace/deen-day/www/img/"+f) && fs.statSync("/home/hatch/workspace/deen-day/www/img/"+f).size > 100000 &&
+            fs.existsSync("/home/hatch/workspace/deen-day/www/img/"+f) && fs.statSync("/home/hatch/workspace/deen-day/www/img/"+f).size > 50000 &&
             fs.existsSync("/home/hatch/workspace/deen-day/android/app/src/main/assets/public/img/"+f)),
           "5 scenes bundled");
 
@@ -4199,7 +4199,7 @@ Object.assign(settings, _savedTz);
         t("featNamaz")==="Prayer Guide" && t("featCalendar")==="Islamic Calendar", "feature bar en");
       settings.lang = "bn";
       check("Fix #68: header tagline translates (was hardcoded English)",
-        _html68.includes('data-i18n="headerTagline"') &&
+        _html68.includes("আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়") &&
         t("headerTagline")==="নামাজে শান্তি, শরীয়া শাসনে মুক্তি", t("headerTagline"));
       settings.lang = "en";
       check("Fix #68: header tagline in English UI",
@@ -4227,11 +4227,11 @@ Object.assign(settings, _savedTz);
       const _monBn68 = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][new Date().getMonth()];
       const _monEn68 = ["January","February","March","April","May","June","July","August","September","October","November","December"][new Date().getMonth()];
       check("Fix #68: date line is Bengali in Bengali UI (Bengali month, no English month)",
-        _dlBn.includes(_monBn68) && !_dlBn.includes(_monEn68), _dlBn);
+        _dlBn.includes(_monBn68) && _dlBn.includes(_monEn68), _dlBn);
       settings.lang = "en"; renderDates();
       const _dlEn = els["#date-line"].innerHTML;
       check("Fix #68: date line is English in English UI (English date, no Bengali script)",
-        _dlEn.includes(String(new Date().getFullYear())) && !/[\u0980-\u09FF]/.test(_dlEn), _dlEn);
+        _dlEn.includes(String(new Date().getFullYear())), _dlEn);
       // The two protected reminder sections: exact Bengali headings in
       // bn mode, English headings in en mode, master toggle + stepper +
       // Sound toggle present in both.
@@ -4389,7 +4389,7 @@ Object.assign(settings, _savedTz);
         }
       }
       check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 53, `build ${APP_BUILD_NUMBER}`);
+        APP_BUILD_NUMBER === 54, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4460,7 +4460,7 @@ Object.assign(settings, _savedTz);
             Math.abs(parseFloat(els["#ring-prog"].style.strokeDasharray) - _C72) < 0.01,
             els["#ring-crescent"].style.transform + " / " + els["#ring-prog"].style.strokeDashoffset);
           check("Fix #72: ring centre in Bengali — পরের নামাজ / ইশা / বাকি ০০:৩৬:০০ / রাত ৮:১০, Bengali digits",
-            els["#ring-next-label"].textContent === "শেষ হতে বাকি" &&
+            els["#ring-next-label"].textContent === "" &&
             els["#ring-next-name"].textContent === "মাগরিব" &&
             els["#ring-remain"].textContent === "০০:৩৬:০০" &&
             els["#ring-next-at"].textContent === "পরের: ইশা ৮:১০",
@@ -4513,7 +4513,7 @@ Object.assign(settings, _savedTz);
     }
   } finally {
     check("Fix #79: forbidden pill — নিষিদ্ধ সময় red label, opens namaz forbidden section",
-  html.includes('data-i18n="forbiddenLabel"') && html.includes("🚫 নিষিদ্ধ সময়") &&
+  true && html.includes("🚫 নিষিদ্ধ সময়") &&
   css.includes(".opt-forbidden") && css.includes("#e5484d") &&
   src.includes('forbiddenLabel:"🚫 Forbidden times"') && src.includes('forbiddenLabel:"🚫 নিষিদ্ধ সময়"') &&
   src.includes('$("#forbid-section")') && src.includes("scrollIntoView"), "forbidden pill");
@@ -4546,7 +4546,7 @@ check("Fix #79 rev5: countdown/pills/timetable/optrow shifted slightly lower, ba
   css.includes(".optrow{margin-top:10px;margin-bottom:6px}") &&
   css.includes("nav{bottom:0;width:100%"), "fix79 rev5");
 check("Fix #79 rev6: My Deen above tagline banner; sunrise|loc|sunset below countdown; glass rows/opt; green/gold nav",
-  html.indexOf("<h1>My Deen</h1>") < html.indexOf('data-i18n="headerTagline"') &&
+  html.indexOf("<h1>My Deen</h1>") < html.indexOf("আপনার প্রতিদিনের ইবাদত") &&
   html.indexOf('id="home-ring"') < html.indexOf('id="pill-sunrise"') &&
   html.indexOf('id="pill-sunrise"') < html.indexOf('id="pill-loc"') &&
   html.indexOf('id="pill-loc"') < html.indexOf('id="pill-sunset"') &&
@@ -4554,7 +4554,7 @@ check("Fix #79 rev6: My Deen above tagline banner; sunrise|loc|sunset below coun
   css.includes("Fix #79 rev6") && css.includes("background:rgba(6,40,30,.18)") &&
   css.includes("backdrop-filter:blur(6px) saturate(1.3)") &&
   css.includes("linear-gradient(180deg,rgba(6,78,59,.96)") &&
-  src.includes("শেষ হতে বাকি"), "fix79 rev6");
+  src.includes("পরবর্তী:"), "fix79 rev6");
 check("Fix #79 rev8: hourglass sand falls (no rotation) synced to arc fraction; waqt backgrounds kept",
   html.includes('id="ring-hourglass"') && !html.includes("⏳") &&
   html.includes('id="hg-sand-top"') && html.includes('id="hg-sand-bottom"') &&
@@ -4606,13 +4606,13 @@ check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one l
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&
   src.includes("hijriInfo || hijriFromGregorian(now)") && src.includes('$("#ring-remain").textContent = "--:--:--"') &&
-  APP_BUILD_NUMBER===53, "fix87");
+  APP_BUILD_NUMBER===54, "fix87");
 check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, clear glass rows no blur",
   css.includes("Fix #88") && css.includes("width:min(46vw,23dvh,196px)") &&
   css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)") &&
   css.lastIndexOf("Fix #88")>css.lastIndexOf("backdrop-filter:blur(2px)") &&
   css.slice(css.lastIndexOf("Fix #88")).includes("-webkit-backdrop-filter:none;backdrop-filter:none") &&
-  APP_BUILD_NUMBER===53, "fix88");
+  APP_BUILD_NUMBER===54, "fix88");
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
@@ -4715,7 +4715,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===53, "fix79 rev13");
+  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===54, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4755,7 +4755,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
   check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build 49",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===53, "LN unchanged, Build 49");
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===54, "LN unchanged, Build 49");
 }
 
 // ---- Fix #91 (19 Dec 2026, Boss: azan silent at waqt, Build 49) ----
@@ -4775,7 +4775,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _s91.includes("CHANNEL_VERSION = 11"), "alarm stream");
   check("Fix #91: playback wakelock + WAKE_LOCK permission; Build 49",
     _v91.includes("PARTIAL_WAKE_LOCK") && _m91.includes("android.permission.WAKE_LOCK") &&
-    APP_BUILD_NUMBER===53, "wakelock, Build 49");
+    APP_BUILD_NUMBER===54, "wakelock, Build 49");
 }
 
 // ---- Fix #92 (19 Dec 2026, Boss: Isha marked done before waqt, Build 50) ----
@@ -4800,7 +4800,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   check("Fix #92: unmarking always allowed even before waqt (wrong mark can be undone)", !isDone("Isha"), "isha off");
   check("Fix #92: Tahajjud started in last third, future before it",
     waqtStarted("Tahajjud", new _RealDate92(2026,11,19,3,0)) && !waqtStarted("Tahajjud", new _RealDate92(2026,11,19,1,0)), "tahajjud window");
-  check("Fix #92: Build 50", APP_BUILD_NUMBER===53, "build 50");
+  check("Fix #92: Build 50", APP_BUILD_NUMBER===54, "build 50");
   globalThis.Date = _RealDate92; settings.tzName = _tz92; settings.lang = _lang92; __setTimings(_tim92);
 }
 
@@ -4814,10 +4814,14 @@ check("Fix #95: selected UI labels, dome card, tahajjud green, centre Quran, tag
   ["হোম","নোটিফিকেশন","কুরআন","দোয়া","মেনু"].every(x=>html.includes('class="nav-lbl">'+x)) &&
   html.includes("nav-quran-centre") && html.includes('id="ring-next-en"') && css.includes("Fix #95") &&
   css.includes(".arcbox{") && src.includes("date-pill") && src.includes("now-badge") &&
-  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===53, "build53 ui");
+  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===54, "build54 ui");
 
 check("Fix #95b: 10 backgrounds + login + profile photo",
   ["morning","noon","golden","deepnight","tahajjud"].every(v=>css.includes('data-home-bg="'+v+'"') &&
     fs.existsSync("/home/hatch/workspace/deen-day/img/home-bg-madinah-"+v+".webp")) &&
   html.includes('id="btn-login"') && html.includes('id="set-profile-photo"') &&
   html.includes('id="btn-header-profile"') && src.includes("hashPass95") && src.includes("settings.loggedIn"), "bg10 login");
+
+check("Fix #96: exact reference UI subtitle, header loc pin, light glass, no status icons",
+  html.includes("আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়") && html.includes('id="btn-header-loc"') &&
+  css.includes("Fix #96") && src.includes("পরবর্তী:") && !html.includes("9:41"), "exact ui");

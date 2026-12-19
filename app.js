@@ -2845,7 +2845,7 @@ function renderHomeRing(now=locNow()){
     $("#ring-next-label").textContent = Lb("সেট করুন", "Set location");
     $("#ring-remain").textContent = "--:--:--";
     $("#ring-next-at").textContent = Lb("নামাজের সময়ের জন্য", "For prayer times");
-    const _rk=$("#ring-kicker"); if(_rk)_rk.textContent="NEXT SALAH";
+    const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরবর্তী নামাজ","NEXT SALAH");
     const _ra=$("#ring-adhan"); if(_ra)_ra.textContent="Adhan Alert: "+(settings.azan?"ON":"OFF");
     const _p=$("#ring-prog"); if(_p){_p.style.strokeDasharray=String(RING_CIRCUMFERENCE);_p.style.strokeDashoffset=String(RING_CIRCUMFERENCE);_p.style.opacity="0";}
     return;
@@ -2857,9 +2857,9 @@ function renderHomeRing(now=locNow()){
   const _cur95=currentWaqtId(now)||st.nextId;
   $("#ring-next-name").textContent = pname(_cur95);
   const _re95=$("#ring-next-en"); if(_re95)_re95.textContent=(PRAYER_NAMES.en[_cur95]||_cur95);
-  $("#ring-next-label").textContent = Lb("শেষ হতে বাকি", "Time remaining");
-  $("#ring-remain").textContent = `${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
-  $("#ring-next-at").textContent = `${Lb("পরের", "Next")}: ${pname(st.nextId)} ${fmtTimeNoSuffix(timings[st.nextId])}`;
+  $("#ring-next-label").textContent = "";
+  $("#ring-remain").textContent = `${pad2(h)}:${pad2(m)}:${pad2(ss)}`;
+  $("#ring-next-at").innerHTML = `🌙 ${Lb("পরবর্তী:","Next:")} <b>${pname(st.nextId)}</b> <small>${PRAYER_NAMES.en[st.nextId]||st.nextId}</small> <span class="next-time-pill">${fmtTimeNoSuffix(timings[st.nextId])} ${+timings[st.nextId].split(":")[0]<12?"AM":"PM"}</span> <span class="next-left">${Lb("আর মাত্র","Only")} ${bnNum(Math.max(0,Math.round(st.remainSec/60)))} ${Lb("মিনিট বাকি","min left")} 🕐</span>`;
   /* Fix #94 (Boss PDF): NEXT SALAH kicker + adhan time/alert line,
      PDF presentation inside existing circle; nothing removed. */
   const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরবর্তী নামাজ","NEXT SALAH");
@@ -2965,7 +2965,7 @@ function renderPrayers(){
      displayCountry) — Bengali when the app is Bengali, English when it
      is English. */
   const pl = $("#pill-loc");
-  if (pl) pl.textContent = hasLocation() ? `📍 ${displayCity()}, ${displayCountry()}` : `📍 ${Lb("অবস্থান সেট করুন", "Set location")}`;
+  if (pl) pl.innerHTML = hasLocation() ? `<span class="pill-ic">📍</span><span><b>${displayCity()}</b><small>${displayCountry()}</small></span><span class="pill-chev">⌄</span>` : `<span class="pill-ic">📍</span><span><b>${Lb("অবস্থান সেট করুন","Set location")}</b></span>`;
   renderSunLine();
   renderNafl();
   renderForbidden();
@@ -3099,7 +3099,10 @@ function renderDates(){
      line — the old two-line layout wrapped the Bengali year ("১৪৩৩")
      onto an orphaned third line below the dates. Three short lines,
      each fitting on one line, so nothing wraps below the writing. */
-  $("#date-line").innerHTML = `<span class="date-pill">📅 ${g}<small>${Lb(b.text, b.textEn)}</small></span><span class="date-pill">🌙 <b>${h}</b></span>`; // Fix #95: date + Hijri pills like selected design
+  const _wd=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"][now.getDay()];
+  const _en=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const _hjEn=_hj?`${_hj.day} ${_hj.month.en} ${_hj.year}H`:"";
+  $("#date-line").innerHTML = `<span class="date-pill"><span class="date-ic">📅</span><span><b>${_wd} | ${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}</b><small>${_en}</small></span></span><span class="date-pill"><span class="date-ic">🌙</span><span><b>${h.replace(" হিজরি","")}</b><small>${_hjEn}</small></span><span class="pill-chev">⌄</span></span>`; // Fix #96 exact reference date/hijri pills
   /* Build #19, Fix #1: the home date row is gone — the header date
      line above is the only date on Home. */
 }
@@ -6328,8 +6331,8 @@ function renderSunLine(){
   const sl = $("#sun-line"); if (!sl) return;
   sl.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)} • 🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
   const psr = $("#pill-sunrise"), pss = $("#pill-sunset"); // Fix #75 home pills
-  if (psr) psr.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)}`;
-  if (pss) pss.textContent = `🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
+  if (psr) psr.innerHTML = `<span class="pill-ic">🌅</span><span><b>${Lb("সূর্যোদয়","Sunrise")}</b><small>${fmtTimeNoSuffix(timings.Sunrise)} AM</small></span>`;
+  if (pss) pss.innerHTML = `<span class="pill-ic">🌇</span><span><b>${Lb("সূর্যাস্ত","Sunset")}</b><small>${fmtTimeNoSuffix(timings.Sunset)} PM</small></span>`;
 }
 
 /* ---------------- real-time location (auto-detect city) ----------------
@@ -6825,7 +6828,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 53; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 54; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6999,7 +7002,7 @@ function bindEvents(){
   /* Fix #64: the home 📍 pill GPS-detects on tap (BigDataCloud
      reverse-geocode) — it no longer opens the location setup modal
      (the modal stays for first launch only). */
-  const pillLoc = $("#pill-loc"); if (pillLoc) pillLoc.onclick=()=>detectLocationPill();
+  const pillLoc = $("#pill-loc"); if (pillLoc) pillLoc.onclick=()=>detectLocationPill(); const _hl=$("#btn-header-loc"); if(_hl)_hl.onclick=()=>detectLocationPill();
   const goAlarm = $("#btn-go-alarm"); if (goAlarm) goAlarm.onclick=()=>showView("alarm");
   const goCal = $("#btn-go-calendar"); if (goCal) goCal.onclick=()=>showView("calendar");
   /* Fix #64: the selected Home — the 4-item feature bar (Quran, Duas,

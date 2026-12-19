@@ -43,9 +43,9 @@
       <button id="btn-header-profile" class="header-avatar" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><span id="header-avatar-fallback">👤</span><img id="header-avatar-img" alt="" class="hidden"></button>
       <div class="brand">
         <span class="home-logo" id="home-logo" aria-hidden="true">🌙</span>
-        <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen</h1><small data-i18n="headerTagline">Peace in Prayer, Freedom in Shariah Rule</small></div>
+        <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen</h1><small class="brand-sub">আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়</small></div>
       </div>
-      <div class="row"></div><!-- Fix #79: bell moved to bottom nav (Features slot) -->
+      <button id="btn-header-loc" class="header-loc" aria-label="লোকেশন সেট করুন" title="লোকেশন সেট করুন">📍</button>
     </div>
     <div class="dates" id="date-line">…</div>
     <div class="greet hidden" id="greet-line"></div>
@@ -98,8 +98,8 @@
       <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
 
       <div class="optrow">
-        <button class="opt" id="btn-home-calendar"><span data-i18n="menuCalendar">📅 ক্যালেন্ডার</span></button>
-        <button class="opt opt-forbidden" id="btn-home-forbidden"><span data-i18n="forbiddenLabel">🚫 নিষিদ্ধ সময়</span></button>
+        <button class="opt" id="btn-home-calendar"><span>📅 ক্যালেন্ডার<small>আজকের তারিখ দেখুন</small></span></button>
+        <button class="opt opt-forbidden" id="btn-home-forbidden"><span>🚫 নিষিদ্ধ সময়<small id="forbidden-sub">সকাল ৫:৪২ – ৬:০০</small></span></button>
       </div>
 
       <!-- Fix #79: feature tiles removed at Boss order -->
