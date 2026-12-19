@@ -1544,3 +1544,201 @@ body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name
 .hist-cell.future{opacity:.45}
 .hist-cell.sel{box-shadow:0 0 0 2px var(--emerald) inset}
 .hist-cell.empty{border:none;cursor:default}
+
+/* ============ Fix #97 Build56 — pixel-close to approved
+   ui-10-bigger/03-dhuhr.jpg (Boss: Build55 opaque white dome blob,
+   emoji tiles, clipped centre Quran icon). Transparent glass dome
+   card (Madinah dome visible through), gold SVG line icons in pale
+   gold circles, raised Quran nav fully visible, compact spacing.
+   All functions/backgrounds/tracking unchanged. ============ */
+body.home-bg #app{padding:0 12px 82px}
+body.home-bg header{padding:8px 2px 0}
+body.home-bg .head-row{grid-template-columns:52px 1fr 48px;align-items:start;gap:4px}
+.header-avatar{width:50px;height:50px;display:flex;align-items:center;justify-content:center;color:#a8842a;background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+.header-avatar #header-avatar-fallback{display:flex}
+.header-avatar #header-avatar-fallback svg{width:27px;height:27px}
+.header-avatar img{width:100%;height:100%}
+.header-loc{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#c99a2e;background:rgba(255,255,255,.5);margin-top:3px}
+.header-loc svg{width:23px;height:23px}
+body.home-bg .greet-top{font-size:12.5px;line-height:1.25}
+body.home-bg header .brand h1{font-size:30px;line-height:1.08;display:flex;align-items:center;justify-content:center;gap:6px}
+.brand-mark{display:inline-flex;color:#c99a2e}
+.brand-mark svg{width:30px;height:30px}
+body.home-bg header .brand small.brand-sub{font-size:11.5px;line-height:1.3}
+body.home-bg header .dates{gap:8px;margin-top:7px}
+.date-pill{background:rgba(255,255,255,.55);border-radius:15px;padding:5px 8px;gap:7px;backdrop-filter:blur(6px) saturate(1.15)}
+.date-pill b{font-size:12.5px;line-height:1.25}
+.date-pill small{font-size:10px;line-height:1.25}
+.date-ic{width:30px;height:30px;color:#b8860b;background:radial-gradient(circle,rgba(255,250,230,.95),rgba(255,244,205,.75))}
+.date-ic svg{width:18px;height:18px}
+body.home-bg main{padding:6px 0 0}
+/* --- countdown: transparent glass dome/arch card --- */
+body.home-bg .arcbox{width:100%;height:clamp(184px,24dvh,214px);margin:12px 0 0;flex:0 0 auto;
+  background:rgba(255,255,255,.27)!important;
+  -webkit-backdrop-filter:blur(3px) saturate(1.2);backdrop-filter:blur(3px) saturate(1.2);
+  border:1.5px solid rgba(212,175,55,.85);
+  border-radius:48% 48% 24px 24px/96px 96px 24px 24px;
+  box-shadow:0 8px 24px rgba(0,60,40,.16),inset 0 1px 0 rgba(255,255,255,.55);
+  overflow:visible;position:relative}
+body.home-bg .arcbox::before{content:"";position:absolute;top:-13px;left:calc(50% - 13px);
+  width:26px;height:26px;transform:rotate(45deg);border-radius:5px 0 0 0;
+  background:rgba(255,255,255,.27);
+  border-top:1.5px solid rgba(212,175,55,.85);border-left:1.5px solid rgba(212,175,55,.85);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);pointer-events:none}
+.arc-palm{position:absolute;left:4px;bottom:30px;width:52px;color:#4d7c5f;opacity:.45;pointer-events:none;line-height:0}
+.arc-palm svg{width:100%;height:auto}
+body.home-bg .arcbox .ring-center{padding:12px 76px 8px 14px;align-items:center;justify-content:flex-start}
+body.home-bg .ring-kicker{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 13px;
+  background:rgba(255,255,255,.45);color:#0b5d3b}
+.kicker-ic{display:inline-flex;color:#b8860b;line-height:0}
+.kicker-ic svg{width:15px;height:15px}
+body.home-bg .arcbox .ring-next-name{font-size:34px;line-height:1.14;color:#0b5d3b;
+  text-shadow:0 1px 10px rgba(255,255,255,.75)!important}
+.ring-next-en{font-size:14px;line-height:1.15;color:#17483a;text-shadow:0 1px 8px rgba(255,255,255,.8)!important}
+body.home-bg .arcbox .ring-remain{font-size:40px;line-height:1.14;margin:1px 0 0;letter-spacing:.5px;color:#10243e;
+  text-shadow:0 1px 10px rgba(255,255,255,.8)!important}
+.ring-units{gap:40px;font-size:11px;margin:0;color:#334155;text-shadow:0 1px 8px rgba(255,255,255,.85)!important}
+.ring-hourglass{right:15px;top:50%;margin-top:-14px;width:56px;height:56px;border:3px solid #d4af37;
+  background:radial-gradient(circle,rgba(255,248,220,.55),rgba(255,255,255,.22));
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  box-shadow:0 0 0 2px rgba(255,255,255,.55),0 5px 14px rgba(184,134,11,.35)}
+.ring-hourglass svg{width:24px;height:32px}
+body.home-bg .arcbox .ring-next-at{margin-top:auto;width:calc(100% + 62px);margin-left:-31px;
+  border-top:1px solid rgba(212,175,55,.55);padding-top:7px;font-size:12px;gap:5px;flex-wrap:nowrap;
+  color:#17352b;text-shadow:0 1px 8px rgba(255,255,255,.85)!important}
+.next-ic{display:inline-flex;color:#b8860b;line-height:0;vertical-align:-2px}
+.next-ic svg{width:15px;height:15px}
+.next-time-pill{padding:1px 7px;background:rgba(255,255,255,.55);font-size:11.5px}
+.next-left{margin-left:auto;font-size:11.5px;white-space:nowrap}
+/* --- sunrise | location | sunset pills --- */
+body.home-bg .pillrow{gap:7px;margin:8px 0 6px}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.55);border-radius:15px;padding:6px 8px;gap:6px;
+  backdrop-filter:blur(6px) saturate(1.15)}
+body.home-bg .pillrow .pill b{font-size:12.5px;line-height:1.25}
+body.home-bg .pillrow .pill small{font-size:11px;line-height:1.25}
+.pill-ic{display:inline-flex;color:#b8860b;line-height:0;flex:0 0 auto}
+.pill-ic svg{width:21px;height:21px}
+/* --- prayer rows: white glass, gold line icons --- */
+body.home-bg #view-home #prayer-list{gap:5px}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:clamp(42px,5.5dvh,48px);padding:4px 10px;gap:10px;
+  background:rgba(255,255,255,.55);border:1px solid rgba(212,175,55,.55);border-radius:15px;
+  backdrop-filter:blur(6px) saturate(1.15);box-shadow:0 3px 10px rgba(0,60,40,.12)}
+body.home-bg #view-home #prayer-list .p-ic{width:34px;height:34px;flex:0 0 auto;color:#b8860b;
+  background:radial-gradient(circle,rgba(255,250,230,.95),rgba(255,244,205,.7));
+  border:1px solid rgba(212,175,55,.6);display:flex;align-items:center;justify-content:center}
+body.home-bg #view-home #prayer-list .p-ic svg{width:21px;height:21px}
+body.home-bg #view-home #prayer-list .p-name b{font-size:15px;line-height:1.12;color:#0b4d33}
+body.home-bg #view-home #prayer-list .p-name small{font-size:12px;line-height:1.15;color:#14532d}
+body.home-bg #view-home #prayer-list .p-range{font-size:14px;font-weight:600;color:#1e344d}
+body.home-bg #view-home #prayer-list .done-circle{width:26px;height:26px;font-size:14px}
+body.home-bg #view-home #prayer-list .done-circle.done::after{content:none}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,250,224,.9),rgba(255,240,190,.78));
+  border:1.5px solid #d4af37;box-shadow:0 0 0 1px rgba(255,255,255,.6),0 5px 14px rgba(184,134,11,.3)}
+.now-badge{top:-9px;right:46px;font-size:11px;padding:1px 11px}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:linear-gradient(90deg,rgba(4,63,49,.96),rgba(10,107,79,.94) 60%,rgba(6,80,60,.96));border-color:rgba(212,175,55,.8)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-ic{
+  color:#f0cb60;background:rgba(255,255,255,.13);border-color:rgba(240,203,96,.65)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle{
+  background:transparent;border-color:rgba(240,203,96,.85);color:#f0cb60}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle:not(.done)::after{
+  content:"⌄";color:#f0cb60;font-size:17px;line-height:1;margin-top:-6px}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle.done{
+  background:#16a34a;border-color:#16a34a;color:#fff}
+/* --- calendar / forbidden --- */
+body.home-bg .optrow{gap:8px;margin-top:7px}
+body.home-bg .optrow .opt{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:15px;
+  background:rgba(255,255,255,.55);backdrop-filter:blur(6px) saturate(1.15);text-align:left}
+.opt-ic{display:inline-flex;color:#b8860b;line-height:0;flex:0 0 auto}
+.opt-ic svg{width:24px;height:24px}
+.opt-ic-red{color:#c62828}
+.opt-txt{flex:1;min-width:0}
+.opt-txt b{display:block;font-size:13.5px;line-height:1.2;color:#17352b;white-space:nowrap}
+body.home-bg .optrow .opt small{display:block;font-size:10.5px;line-height:1.25;color:#4b5d54;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.home-bg .opt-forbidden .opt-txt b{color:#17352b}
+/* --- bottom nav: light glass, gold line icons + labels,
+       raised centre Quran circle fully visible (never clipped) --- */
+nav#bottom-nav{left:10px;right:10px;bottom:8px;width:auto;max-width:540px;margin:0 auto;
+  display:flex;align-items:flex-end;overflow:visible;
+  background:rgba(255,255,255,.68);border:1.5px solid rgba(212,175,55,.8);border-radius:24px;
+  -webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);
+  box-shadow:0 10px 26px rgba(0,60,40,.22);padding:6px 6px 5px}
+#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  gap:1px;padding:2px 1px;overflow:visible;color:#0b5d3b}
+#bottom-nav button .ic-gold{display:inline-flex;line-height:0;color:#b8860b;filter:none}
+#bottom-nav button .ic-gold svg{width:24px;height:24px}
+#bottom-nav .nav-lbl{display:block;font-size:10.5px;line-height:1.25;font-weight:700;color:#0b5d3b;white-space:nowrap}
+#bottom-nav button.on .ic-gold{color:#0b7a5c;filter:drop-shadow(0 0 6px rgba(212,175,55,.8))}
+#bottom-nav button.on .nav-lbl{color:#0b5d3b}
+#bottom-nav button.nav-quran-centre{transform:none}
+#bottom-nav button.nav-quran-centre .ic-gold{width:54px;height:54px;border-radius:50%;
+  align-items:center;justify-content:center;margin-top:-24px;color:#a8842a;
+  background:radial-gradient(circle,#fffbe9,#f3df9f);border:2px solid #d4af37;
+  box-shadow:0 8px 18px rgba(184,134,11,.4)}
+#bottom-nav button.nav-quran-centre .ic-gold svg{width:30px;height:30px}
+#bottom-nav .badge{top:-4px;right:calc(50% - 22px)}
+@media (max-height:760px){
+  body.home-bg .arcbox{height:176px}
+  body.home-bg .arcbox .ring-next-name{font-size:30px}
+  body.home-bg .arcbox .ring-remain{font-size:36px}
+  body.home-bg header .brand h1{font-size:27px}
+  body.home-bg #view-home #prayer-list .prayer-row{min-height:42px}
+}
+
+/* Fix #97b Build56 preview iteration vs approved: clean serif (not
+   heavy Galada) on home rows/pills, no pill border on My Deen,
+   stronger gold arch border, next-line inside card, one-screen fit
+   with clear gap above raised centre nav. */
+body.home-bg header .brand h1{background:none;border:none;border-radius:0;padding:0;backdrop-filter:none}
+body.home-bg .greet-top,body.home-bg header .brand small.brand-sub,body.home-bg .date-pill,
+body.home-bg .pillrow .pill,body.home-bg #view-home #prayer-list .p-name,
+body.home-bg .optrow .opt,body.home-bg .arcbox .ring-next-name,body.home-bg .ring-kicker,
+body.home-bg .arcbox .ring-next-at,#bottom-nav .nav-lbl{
+  font-family:"Noto Serif Bengali","Noto Sans Bengali",Georgia,serif}
+body.home-bg .arcbox .ring-next-name{font-weight:700}
+body.home-bg #app{padding-bottom:76px}
+body.home-bg .arcbox{height:clamp(178px,23dvh,206px);margin-top:11px;
+  background:rgba(255,255,255,.30)!important;border:2px solid rgba(190,150,50,.95);
+  border-radius:40% 40% 24px 24px/78px 78px 24px 24px}
+body.home-bg .arcbox::before{top:-15px;left:calc(50% - 15px);width:30px;height:30px;
+  border-top:2px solid rgba(190,150,50,.95);border-left:2px solid rgba(190,150,50,.95)}
+body.home-bg .arcbox .ring-next-at{width:calc(100% + 62px);margin-left:0;font-size:11.5px;gap:4px}
+.next-left{margin-left:6px;font-size:11px}
+.hg-sand{fill:rgba(212,175,55,.5)}
+.hg-glass{stroke:#b8860b;fill:rgba(255,255,255,.25)}
+.hg-cap{stroke:#b8860b}
+.hg-stream{stroke:#c99a2e}
+body.home-bg .pillrow{margin:7px 0 5px}
+body.home-bg .pillrow .pill{padding:5px 8px}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:42px}
+body.home-bg #view-home #prayer-list .orange-dot{display:none}
+body.home-bg #view-home #prayer-list .prayer-row.current .done-circle:not(.done)::after{
+  content:"✓";color:#7c5a00;opacity:.6;font-size:14px;font-weight:800}
+body.home-bg .optrow{margin-top:6px}
+body.home-bg .optrow .opt{padding:5px 10px}
+#bottom-nav button .ic-gold{color:#c99a2e}
+#bottom-nav button .ic-gold svg{stroke-width:2.1}
+#bottom-nav button.nav-quran-centre .ic-gold svg{width:33px;height:33px}
+.header-avatar{background:rgba(255,255,255,.65)}
+
+/* Fix #97c: visible gold arch outline, next-line/optrow no overflow */
+body.home-bg .arcbox{border:2px solid #be9632!important;
+  box-shadow:inset 0 0 0 2px rgba(190,150,50,.85),0 8px 24px rgba(0,60,40,.16)}
+body.home-bg .arcbox .ring-remain{margin-right:0}
+body.home-bg .arcbox .ring-next-at{justify-content:flex-start}
+body.home-bg .optrow .opt{min-width:0;overflow:hidden}
+#bottom-nav button .ic-gold{color:#a8842a}
+#bottom-nav button .ic-gold svg{stroke-width:2.3}
+
+/* Fix #97d: peak integrated into arch, next-line aligned inside card */
+body.home-bg .arcbox::before{top:-10px;left:calc(50% - 12px);width:24px;height:24px;
+  background:rgba(255,255,255,.18)}
+body.home-bg .arcbox .ring-next-at{align-self:flex-start}
+body.home-bg .optrow .opt{gap:6px;padding:5px 8px}
+body.home-bg .optrow .opt small{font-size:9.5px}
+body.home-bg #view-home #prayer-list .p-name b{font-weight:600}
+.date-pill b{font-weight:600}
+body.home-bg .arcbox::before{border-top:2px solid #be9632;border-left:2px solid #be9632;z-index:2}
+body.home-bg .optrow .opt small{font-size:9px}
+.opt-ic svg{width:22px;height:22px}

@@ -40,12 +40,12 @@
 <div id="app">
   <header>
     <div class="head-row">
-      <button id="btn-header-profile" class="header-avatar" aria-label="প্রোফাইল" title="প্রোফাইল"><span id="header-avatar-fallback">👤</span><img id="header-avatar-img" alt="" class="hidden"></button>
+      <button id="btn-header-profile" class="header-avatar" aria-label="প্রোফাইল" title="প্রোফাইল"><span id="header-avatar-fallback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c1.2-3.4 3.9-5 7.2-5s6 1.6 7.2 5"/></svg></span><img id="header-avatar-img" alt="" class="hidden"></button>
       <div class="brand">
         <span class="home-logo" id="home-logo" aria-hidden="true">🌙</span>
-        <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen</h1><small class="brand-sub">আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়</small></div>
+        <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen<span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6v1.7M12 4.3c2.7 1.7 4.3 3.8 4.3 6.4H7.7c0-2.6 1.6-4.7 4.3-6.4Z"/><path d="M4.2 21v-7.6M19.8 21v-7.6M2.8 21h18.4M9.9 21v-3.1a2.1 2.1 0 0 1 4.2 0V21"/></svg></span></h1><small class="brand-sub">আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়</small></div>
       </div>
-      <button id="btn-header-loc" class="header-loc" aria-label="লোকেশন সেট করুন" title="লোকেশন সেট করুন">📍</button>
+      <button id="btn-header-loc" class="header-loc" aria-label="লোকেশন সেট করুন" title="লোকেশন সেট করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.8-5.6-6.8-10.6a6.8 6.8 0 0 1 13.6 0C18.8 15.4 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.6"/></svg></button>
     </div>
     <div class="dates" id="date-line">…</div>
     <div class="greet hidden" id="greet-line"></div>
@@ -72,6 +72,7 @@
           <circle class="ring-track" cx="125" cy="125" r="107"></circle>
           <circle class="ring-prog" id="ring-prog" cx="125" cy="125" r="107"></circle>
         </svg>
+        <span class="arc-palm" aria-hidden="true"><svg viewBox="0 0 60 90" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 88C14 58 30 30 54 8"/><path d="M16 66c8-2 14-7 18-15M21 52c9-1 16-6 21-13M28 38c8 0 15-4 20-10M13 78c7-3 12-8 15-15"/><path d="M16 66c-4-6-5-13-3-20M21 52c-5-5-7-12-6-19M28 38c-5-4-8-10-8-17"/></svg></span>
         <!-- Fix #85 Build 47: no start/end text labels (Boss order); golden arc full at waqt start, empty at end -->
         <div class="ring-center">
           <small class="ring-kicker" id="ring-kicker">NEXT SALAH</small>
@@ -98,8 +99,8 @@
       <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
 
       <div class="optrow">
-        <button class="opt" id="btn-home-calendar"><span>📅 ক্যালেন্ডার<small id="home-tracker-sub">আজকের তারিখ দেখুন</small></span></button>
-        <button class="opt opt-forbidden" id="btn-home-forbidden"><span>🚫 নিষিদ্ধ সময়<small id="forbidden-sub">সকাল ৫:৪২ – ৬:০০</small></span></button>
+        <button class="opt" id="btn-home-calendar"><span class="opt-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/><path d="M7.2 13.4h.01M12 13.4h.01M16.8 13.4h.01M7.2 17h.01M12 17h.01M16.8 17h.01" stroke-width="2.6"/></svg></span><span class="opt-txt"><b>ক্যালেন্ডার</b><small id="home-tracker-sub">আজকের তারিখ দেখুন</small></span><span class="pill-chev">⌄</span></button>
+        <button class="opt opt-forbidden" id="btn-home-forbidden"><span class="opt-ic opt-ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M5.8 5.8l12.4 12.4"/></svg></span><span class="opt-txt"><b>নিষিদ্ধ সময়</b><small id="forbidden-sub">সকাল ৫:৪২ – ৬:০০</small></span><span class="pill-chev">⌄</span></button>
       </div>
 
       <!-- Fix #79: feature tiles removed at Boss order -->
@@ -526,11 +527,11 @@
   </main>
 
   <nav id="bottom-nav"><!-- Fix #75: Boss-approved 5-item nav — Home, Features (নামাজ view), Quran, Duas, More (menu incl. Settings). -->
-    <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-home.webp" alt=""></span><span class="nav-lbl">হোম</span></button>
-    <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-notif.webp" alt=""></span><span class="nav-lbl">নোটিফিকেশন</span><span class="badge hidden" id="notif-badge">১</span></button>
-    <button data-view="quran" class="nav-quran-centre" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-quran.webp" alt=""></span><span class="nav-lbl">কুরআন</span></button>
-    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-dua.webp" alt=""></span><span class="nav-lbl">দোয়া</span></button>
-    <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-menu.webp" alt=""></span><span class="nav-lbl">মেনু</span></button>
+    <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6v1.7M12 4.3c2.7 1.7 4.3 3.8 4.3 6.4H7.7c0-2.6 1.6-4.7 4.3-6.4Z"/><path d="M4.2 21v-7.6M19.8 21v-7.6M2.8 21h18.4M9.9 21v-3.1a2.1 2.1 0 0 1 4.2 0V21"/></svg></span><span class="nav-lbl">হোম</span></button>
+    <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.6 3H4.4Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0M12 3.4V2.2"/></svg></span><span class="nav-lbl">নোটিফিকেশন</span><span class="badge hidden" id="notif-badge">১</span></button>
+    <button data-view="quran" class="nav-quran-centre" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h11.5A1.5 1.5 0 0 1 19 5v14.5H7.5A1.5 1.5 0 0 1 6 18Z"/><path d="M6 18a1.5 1.5 0 0 1 1.5-1.5H19M9 3.5v13"/><path d="M13.8 7.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9Z"/></svg></span><span class="nav-lbl">কুরআন</span></button>
+    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.8 20.6c-3.2-.2-5.6-2.9-5.6-6.4V9.4c0-.9.7-1.6 1.5-1.6.7 0 1.2.4 1.4 1V6.9c0-.9.7-1.6 1.5-1.6.9 0 1.5.8 1.5 1.7v6.2"/><path d="M13.2 20.6c3.2-.2 5.6-2.9 5.6-6.4V9.4c0-.9-.7-1.6-1.5-1.6-.7 0-1.2.4-1.4 1V6.9c0-.9-.7-1.6-1.5-1.6-.9 0-1.5.8-1.5 1.7v6.2"/><path d="M8.1 12.6v2.2M15.9 12.6v2.2"/></svg></span><span class="nav-lbl">দোয়া</span></button>
+    <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></span><span class="nav-lbl">মেনু</span></button>
   </nav>
 
   <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). Fix #65: Shikkha (Quran) lives here now. -->

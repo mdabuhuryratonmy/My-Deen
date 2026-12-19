@@ -2669,7 +2669,24 @@ function nextEvent(now=locNow()){
   next.state = "upcoming";
   return next;
 }
-const PRAYER_ICONS = {Tahajjud:"🌌", Fajr:"🌅", Dhuhr:"☀️", Asr:"🌤️", Maghrib:"🌇", Isha:"🌙"};
+/* Fix #97 Build56: gold line icons (inline SVG, currentColor) replace
+   every home emoji tile — sunrise/sun/sun-cloud/sunset/crescent/
+   crescent-stars, calendar, pin, clock, prohibition, mosque. */
+const _gsvg = inner => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
+const GOLD_SVG = {
+  sunrise:_gsvg(`<path d="M6.5 15.5a5.5 5.5 0 0 1 11 0"/><path d="M12 5V2.6M5.4 7.4 3.8 5.8M18.6 7.4l1.6-1.6M2.5 15.5h19M5 19.5h14"/>`),
+  sun:_gsvg(`<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/>`),
+  cloudsun:_gsvg(`<circle cx="7" cy="6.5" r="2.4"/><path d="M7 1.8v1.2M2.3 6.5h1.2M3.6 3l.9.9"/><path d="M8 20h9.2a4.2 4.2 0 0 0 .9-8.3 5.8 5.8 0 0 0-11.3 1.2A3.9 3.9 0 0 0 8 20Z"/>`),
+  sunset:_gsvg(`<path d="M6.5 15.5a5.5 5.5 0 0 1 11 0"/><path d="M12 2.6V5M9.8 4 12 6.2 14.2 4M2.5 15.5h19M5 19.5h14"/>`),
+  moon:_gsvg(`<path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5Z"/><path d="M17.8 2.8l.55 1.5 1.5.55-1.5.55-.55 1.5-.55-1.5-1.5-.55 1.5-.55Z"/>`),
+  moonstars:_gsvg(`<path d="M19.5 14.5A7.8 7.8 0 1 1 9.5 4.5a6.3 6.3 0 0 0 10 10Z"/><path d="M17.5 3l.5 1.35L19.35 4.85 18 5.35 17.5 6.7 17 5.35l-1.35-.5L17 4.35Z"/><path d="M20.8 8.2l.38 1 1 .38-1 .38-.38 1-.38-1-1-.38 1-.38Z"/>`),
+  calendar:_gsvg(`<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.8h17M8 3v3.6M16 3v3.6"/><path d="M7.2 13.4h.01M12 13.4h.01M16.8 13.4h.01M7.2 17h.01M12 17h.01M16.8 17h.01" stroke-width="2.6"/>`),
+  pin:_gsvg(`<path d="M12 21s-6.8-5.6-6.8-10.6a6.8 6.8 0 0 1 13.6 0C18.8 15.4 12 21 12 21Z"/><circle cx="12" cy="10.2" r="2.6"/>`),
+  clock:_gsvg(`<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/>`),
+  prohibit:_gsvg(`<circle cx="12" cy="12" r="8.8"/><path d="M5.8 5.8l12.4 12.4"/>`),
+  mosque:_gsvg(`<path d="M12 2.6v1.7M12 4.3c2.7 1.7 4.3 3.8 4.3 6.4H7.7c0-2.6 1.6-4.7 4.3-6.4Z"/><path d="M4.2 21v-7.6M19.8 21v-7.6M2.8 21h18.4M9.9 21v-3.1a2.1 2.1 0 0 1 4.2 0V21M4.2 10.6v2.8M19.8 10.6v2.8"/>`)
+};
+const PRAYER_ICONS = {Tahajjud:GOLD_SVG.moonstars, Fajr:GOLD_SVG.sunrise, Dhuhr:GOLD_SVG.sun, Asr:GOLD_SVG.cloudsun, Maghrib:GOLD_SVG.sunset, Isha:GOLD_SVG.moon};
 /* Fix #52 (28 Nov 2026, Muslims Day video): in the morning nafl
    window the circle name rotates ইশরাক → চাশত → দুহা → ইশরাক, ~2 s
    per name, looping — while the countdown is ONE, ticking to the
@@ -2854,7 +2871,7 @@ function renderHomeRing(now=locNow()){
     $("#ring-next-label").textContent = Lb("সেট করুন", "Set location");
     $("#ring-remain").textContent = "--:--:--";
     $("#ring-next-at").textContent = Lb("নামাজের সময়ের জন্য", "For prayer times");
-    const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরবর্তী নামাজ","NEXT SALAH");
+    const _rk=$("#ring-kicker"); if(_rk)_rk.innerHTML=Lb("পরবর্তী নামাজ","NEXT SALAH")+` <span class="kicker-ic">${GOLD_SVG.mosque}</span>`;
     const _ra=$("#ring-adhan"); if(_ra)_ra.textContent="Adhan Alert: "+(settings.azan?"ON":"OFF");
     const _p=$("#ring-prog"); if(_p){_p.style.strokeDasharray=String(RING_CIRCUMFERENCE);_p.style.strokeDashoffset=String(RING_CIRCUMFERENCE);_p.style.opacity="0";}
     return;
@@ -2868,10 +2885,10 @@ function renderHomeRing(now=locNow()){
   const _re95=$("#ring-next-en"); if(_re95)_re95.textContent=(PRAYER_NAMES.en[_cur95]||_cur95);
   $("#ring-next-label").textContent = "";
   $("#ring-remain").textContent = `${pad2(h)}:${pad2(m)}:${pad2(ss)}`;
-  $("#ring-next-at").innerHTML = `🌙 ${Lb("পরবর্তী:","Next:")} <b>${pname(st.nextId)}</b> <small>${PRAYER_NAMES.en[st.nextId]||st.nextId}</small> <span class="next-time-pill">${fmtTimeNoSuffix(timings[st.nextId])} ${+timings[st.nextId].split(":")[0]<12?"AM":"PM"}</span> <span class="next-left">${Lb("আর মাত্র","Only")} ${bnNum(Math.max(0,Math.round(st.remainSec/60)))} ${Lb("মিনিট বাকি","min left")} 🕐</span>`;
+  $("#ring-next-at").innerHTML = `<span class="next-ic">${GOLD_SVG.moon}</span> ${Lb("পরবর্তী:","Next:")} <b>${pname(st.nextId)}</b> <small>${PRAYER_NAMES.en[st.nextId]||st.nextId}</small> <span class="next-time-pill">${fmtTimeNoSuffix(timings[st.nextId])} ${+timings[st.nextId].split(":")[0]<12?"AM":"PM"}</span> <span class="next-left">${Lb("আর মাত্র","Only")} ${bnNum(Math.max(0,Math.round(st.remainSec/60)))} ${Lb("মিনিট বাকি","min left")} <span class="next-ic">${GOLD_SVG.clock}</span></span>`;
   /* Fix #94 (Boss PDF): NEXT SALAH kicker + adhan time/alert line,
      PDF presentation inside existing circle; nothing removed. */
-  const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরবর্তী নামাজ","NEXT SALAH");
+  const _rk=$("#ring-kicker"); if(_rk)_rk.innerHTML=Lb("পরবর্তী নামাজ","NEXT SALAH")+` <span class="kicker-ic">${GOLD_SVG.mosque}</span>`;
   const _ra=$("#ring-adhan"); if(_ra)_ra.textContent=`${Lb("আজানের সময়","Adhan")}: ${fmtTimeNoSuffix(timings[st.nextId])} • Adhan Alert: ${(settings.azan && settings.alarmOn[st.nextId]!==false)?"ON":"OFF"}`;
   const prog = $("#ring-prog");
   if (prog){
@@ -2905,10 +2922,10 @@ function renderPrayers(){
   if(!timings){
     renderHomeRing(); renderHomeQuote();
     const _psr=$("#pill-sunrise"),_pss=$("#pill-sunset"),_pl=$("#pill-loc");
-    if(_psr)_psr.textContent=`🌅 ${Lb("সূর্যোদয়","Sunrise")} —`;
-    if(_pss)_pss.textContent=`🌇 ${Lb("সূর্যাস্ত","Sunset")} —`;
-    if(_pl)_pl.textContent=`📍 ${hasLocation()?displayCity()+", "+displayCountry():Lb("অবস্থান সেট করুন","Set location")}`;
-    list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${pname(pid)}</small></span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
+    if(_psr)_psr.innerHTML=`<span class="pill-ic">${GOLD_SVG.sunrise}</span><span><b>${Lb("সূর্যোদয়","Sunrise")}</b><small>—</small></span>`;
+    if(_pss)_pss.innerHTML=`<span class="pill-ic">${GOLD_SVG.sunset}</span><span><b>${Lb("সূর্যাস্ত","Sunset")}</b><small>—</small></span>`;
+    if(_pl)_pl.innerHTML=`<span class="pill-ic">${GOLD_SVG.pin}</span><span><b>${hasLocation()?displayCity():Lb("অবস্থান সেট করুন","Set location")}</b>${hasLocation()?`<small>${displayCountry()}</small>`:""}</span>`;
+    list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||GOLD_SVG.mosque}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${pname(pid)}</small></span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
       + (hasLocation() ? `<p class="muted center">${t("loadErr")}</p>` : `<button class="btn block mt loc-cta" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`);
     return;
   }
@@ -2956,7 +2973,7 @@ function renderPrayers(){
     const _ap95=_t95&&+_t95.split(":")[0]<12?"AM":"PM";
     const range = `<span class="p-range" title="${isTah?Lb("রাতের শেষ তৃতীয়াংশ","Last third of the night"):fmtTimeNoSuffix(timings[pid])+" – "+fmtTimeNoSuffix(timings[END_OF[pid]])}">${dot}${fmtTimeNoSuffix(_t95)} ${_ap95}</span>`;
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
-      <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${name}</small>${sub}</span>
+      <span class="p-ic">${PRAYER_ICONS[pid]||GOLD_SVG.mosque}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${name}</small>${sub}</span>
       ${isCurrent?`<span class="now-badge">${Lb("এখন","Now")}</span>`:""}${range}
       <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?"✓":""}</button></div>`;
   }).join("");
@@ -2974,7 +2991,7 @@ function renderPrayers(){
      displayCountry) — Bengali when the app is Bengali, English when it
      is English. */
   const pl = $("#pill-loc");
-  if (pl) pl.innerHTML = hasLocation() ? `<span class="pill-ic">📍</span><span><b>${displayCity()}</b><small>${displayCountry()}</small></span><span class="pill-chev">⌄</span>` : `<span class="pill-ic">📍</span><span><b>${Lb("অবস্থান সেট করুন","Set location")}</b></span>`;
+  if (pl) pl.innerHTML = hasLocation() ? `<span class="pill-ic">${GOLD_SVG.pin}</span><span><b>${displayCity()}</b><small>${displayCountry()}</small></span><span class="pill-chev">⌄</span>` : `<span class="pill-ic">${GOLD_SVG.pin}</span><span><b>${Lb("অবস্থান সেট করুন","Set location")}</b></span>`;
   renderSunLine();
   renderNafl();
   renderForbidden();
@@ -3111,7 +3128,7 @@ function renderDates(){
   const _wd=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"][now.getDay()];
   const _en=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const _hjEn=_hj?`${_hj.day} ${_hj.month.en} ${_hj.year}H`:"";
-  $("#date-line").innerHTML = `<span class="date-pill"><span class="date-ic">📅</span><span><b>${_wd} | ${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}</b><small>${_en}</small></span></span><span class="date-pill"><span class="date-ic">🌙</span><span><b>${h.replace(" হিজরি","")}</b><small>${_hjEn}</small></span><span class="pill-chev">⌄</span></span>`; // Fix #96 exact reference date/hijri pills
+  $("#date-line").innerHTML = `<span class="date-pill"><span class="date-ic">${GOLD_SVG.calendar}</span><span><b>${_wd} | ${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}</b><small>${_en}</small></span></span><span class="date-pill"><span class="date-ic">${GOLD_SVG.moon}</span><span><b>${h.replace(" হিজরি","")}</b><small>${_hjEn}</small></span><span class="pill-chev">⌄</span></span>`; // Fix #96 exact reference date/hijri pills
   /* Build #19, Fix #1: the home date row is gone — the header date
      line above is the only date on Home. */
 }
@@ -6429,8 +6446,8 @@ function renderSunLine(){
   const sl = $("#sun-line"); if (!sl) return;
   sl.textContent = `🌅 ${Lb("সূর্যোদয়", "Sunrise")} ${fmtTimeNoSuffix(timings.Sunrise)} • 🌇 ${Lb("সূর্যাস্ত", "Sunset")} ${fmtTimeNoSuffix(timings.Sunset)}`;
   const psr = $("#pill-sunrise"), pss = $("#pill-sunset"); // Fix #75 home pills
-  if (psr) psr.innerHTML = `<span class="pill-ic">🌅</span><span><b>${Lb("সূর্যোদয়","Sunrise")}</b><small>${fmtTimeNoSuffix(timings.Sunrise)} AM</small></span>`;
-  if (pss) pss.innerHTML = `<span class="pill-ic">🌇</span><span><b>${Lb("সূর্যাস্ত","Sunset")}</b><small>${fmtTimeNoSuffix(timings.Sunset)} PM</small></span>`;
+  if (psr) psr.innerHTML = `<span class="pill-ic">${GOLD_SVG.sunrise}</span><span><b>${Lb("সূর্যোদয়","Sunrise")}</b><small>${fmtTimeNoSuffix(timings.Sunrise)} AM</small></span>`;
+  if (pss) pss.innerHTML = `<span class="pill-ic">${GOLD_SVG.sunset}</span><span><b>${Lb("সূর্যাস্ত","Sunset")}</b><small>${fmtTimeNoSuffix(timings.Sunset)} PM</small></span>`;
 }
 
 /* ---------------- real-time location (auto-detect city) ----------------
@@ -6927,7 +6944,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 55; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 56; // Fix #97 Build56 pixel-close to approved ui-10-bigger/03-dhuhr: transparent glass dome countdown, gold SVG line icons, raised Quran nav unclipped; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
