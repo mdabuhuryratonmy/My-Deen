@@ -1816,3 +1816,105 @@ body.home-bg .arcbox .ring-center{padding-top:1.4dvh}
 body.home-bg .arcbox .ring-next-name{font-size:8.6vw;line-height:1.05}
 body.home-bg .arcbox .ring-remain{font-size:9vw;line-height:1.05}
 .ring-next-en{font-size:3.8vw}
+
+/* Fix #100 version 00 pixel-diff vs approved 03-dhuhr: content column
+   inset like template (lantern left), compact rows, white glass,
+   no duplicate greet/quote on home, nav/calendar fit one screen. */
+body.home-bg .greet,body.home-bg .home-quote{display:none!important}
+body.home-bg #app{padding:1dvh 4vw 9.5dvh}
+body.home-bg .head-row{grid-template-columns:14vw 1fr 11vw;align-items:start}
+.header-avatar{width:13vw;height:13vw;margin-left:5vw;background:rgba(255,255,255,.35)}
+.header-loc{width:10.5vw;height:10.5vw;background:rgba(255,255,255,.45);color:#c99a2e}
+body.home-bg .brand{text-align:left;padding-left:2vw}
+body.home-bg .greet-top{font-size:3.2vw;color:#0b5d3b}
+body.home-bg header .brand h1{font-size:9vw;color:#0b5d3b;line-height:1.05}
+body.home-bg header .brand small.brand-sub{font-size:2.9vw;color:#17352b;white-space:nowrap}
+body.home-bg header .dates{margin:1.2dvh 0 0 8.5vw;gap:2vw}
+.date-pill{background:rgba(255,255,255,.72);padding:.7dvh 2.5vw;border-radius:16px}
+.date-pill b{font-size:3.3vw}.date-pill small{font-size:2.6vw}
+body.home-bg main{padding-top:1.2dvh}
+body.home-bg .arcbox{width:75vw;height:24.5dvh;margin:1.8dvh 0 0 8.5vw;background:rgba(255,255,255,.42)!important}
+body.home-bg .arcbox .ring-center{padding:1.6dvh 15vw .8dvh 5vw;align-items:center;text-align:center}
+body.home-bg .ring-kicker{font-size:3.1vw}
+body.home-bg .arcbox .ring-next-name{font-size:9vw}
+.ring-next-en{font-size:3.6vw}
+body.home-bg .arcbox .ring-remain{font-size:9.6vw;letter-spacing:.5px}
+.ring-units{gap:9vw;font-size:2.8vw}
+.ring-hourglass{width:14.5vw;height:14.5vw;right:3.5vw}
+body.home-bg .arcbox .ring-next-at{font-size:2.9vw;width:calc(100% + 15vw);margin-left:-5vw}
+body.home-bg .pillrow{margin:1.2dvh 0 .7dvh 8.5vw;width:75vw;gap:1.8vw}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.74);padding:.65dvh 2vw;border-radius:15px}
+body.home-bg .pillrow .pill b{font-size:3.2vw}body.home-bg .pillrow .pill small{font-size:2.9vw}
+body.home-bg #view-home #prayer-list{margin:0 0 0 8.5vw;width:75vw;gap:.65dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.3dvh;padding:.25dvh 2.5vw;border-radius:15px;background:rgba(255,255,255,.72)}
+body.home-bg #view-home #prayer-list .p-ic{width:9vw;height:9vw}
+body.home-bg #view-home #prayer-list .p-ic img{width:7.2vw;height:7.2vw}
+body.home-bg #view-home #prayer-list .p-name b{font-size:4vw;line-height:1.1}
+body.home-bg #view-home #prayer-list .p-name small{font-size:3.2vw;line-height:1.1}
+body.home-bg #view-home #prayer-list .p-range{font-size:3.6vw}
+body.home-bg #view-home #prayer-list .done-circle{width:6.8vw;height:6.8vw}
+body.home-bg .optrow{margin:.9dvh 0 0 8.5vw;width:75vw;gap:2vw}
+body.home-bg .optrow .opt{background:rgba(255,255,255,.74);padding:.6dvh 2.5vw;border-radius:15px}
+.opt-txt b{font-size:3.4vw}body.home-bg .optrow .opt small{font-size:2.7vw}
+nav#bottom-nav{left:3.5vw;right:3.5vw;bottom:1.2dvh;padding:.6dvh 2vw .5dvh;border-radius:28px;background:rgba(255,255,255,.78)}
+#bottom-nav button .nav-glossy{width:8vw;height:8vw}
+#bottom-nav .nav-lbl{font-size:2.8vw}
+#bottom-nav button.nav-quran-centre .ic-gold{width:15.5vw;height:15.5vw;margin-top:-5dvh}
+#bottom-nav button.nav-quran-centre .nav-glossy{width:10vw;height:10vw}
+/* Fix #100b */
+body.home-bg .brand,body.home-bg .brand>div{text-align:left}
+body.home-bg header .dates{margin-left:6vw;width:86vw}
+body.home-bg .arcbox .ring-center{padding-right:17vw}
+body.home-bg .arcbox .ring-remain{font-size:8.6vw}
+.ring-hourglass{width:13.5vw;height:13.5vw;right:2.5vw}
+body.home-bg .optrow .opt small{font-size:2.5vw}
+body.home-bg .arcbox{border-radius:50% 50% 26px 26px/26% 26% 26px 26px}
+
+/* Fix #101 version 00 countdown same-to-same approved: mihrab glass
+   shape (peak + stepped shoulders), pill, green waqt, navy digits,
+   big double gold-ring hourglass, divider diamond, next line. */
+body.home-bg .arcbox{height:27dvh;margin-top:1.4dvh;border:none!important;border-radius:0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='.18'/%3E%3Cstop offset='.55' stop-color='%23ffffff' stop-opacity='.34'/%3E%3Cstop offset='1' stop-color='%23fff8e7' stop-opacity='.72'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 1.5 L63 9 Q68 12 68.5 17 L84 17 Q97 17 97 31 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 31 Q3 17 16 17 L31.5 17 Q32 12 37 9 Z' fill='url(%23g)' stroke='%23c9a227' stroke-width='.7'/%3E%3Cpath d='M50 3.2 L62 10.2 Q66.6 13 67.2 18.4 L83.6 18.4 Q95.6 18.4 95.6 31 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 31 Q4.4 18.4 16.4 18.4 L32.8 18.4 Q33.4 13 38 10.2 Z' fill='none' stroke='%23ffffff' stroke-opacity='.65' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:none;filter:drop-shadow(0 8px 18px rgba(0,60,40,.18))}
+body.home-bg .arcbox::before{display:none}
+body.home-bg .arcbox .ring-center{padding:3.2dvh 19vw .9dvh 4vw}
+body.home-bg .ring-kicker{background:rgba(255,255,255,.28);border:1.5px solid rgba(201,162,39,.9);
+  border-radius:999px;padding:.35dvh 5vw;font-size:3.6vw;font-weight:700;color:#0b5d3b;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+body.home-bg .arcbox .ring-next-name{font-size:11.5vw;line-height:1.12;color:#075e3c;font-weight:700;margin-top:.4dvh}
+.ring-next-en{font-size:4.4vw;color:#17483a;line-height:1.1}
+body.home-bg .arcbox .ring-remain{font-size:11vw;line-height:1.12;color:#0d2138;font-weight:800;
+  letter-spacing:0;font-variant-numeric:tabular-nums;margin-top:.6dvh}
+.ring-units{gap:10.5vw;font-size:3.2vw;color:#17352b;font-weight:600}
+.ring-hourglass{width:19vw;height:19vw;max-width:82px;max-height:82px;right:2.5vw;top:54%;
+  margin-top:-9.5vw;border:4px solid #d4af37;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.85),rgba(255,243,196,.45) 55%,rgba(212,175,55,.35));
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 0 0 6px rgba(201,162,39,.85),0 6px 18px rgba(184,134,11,.45)}
+.ring-hourglass svg{width:42%;height:56%}
+.hg-glass{stroke:#a8842a;stroke-width:1.6;fill:rgba(255,255,255,.35)}
+.hg-cap{stroke:#a8842a;stroke-width:2.2;stroke-linecap:round}
+.hg-sand{fill:rgba(212,175,55,.85)}
+.arc-palm{left:1vw;bottom:6dvh;width:15vw;opacity:.55}
+body.home-bg .arcbox .ring-next-at{position:relative;border-top:1.5px solid rgba(201,162,39,.65);
+  padding-top:.8dvh;margin-top:auto;font-size:3.3vw;width:calc(100% + 15vw);margin-left:-4vw;gap:1.5vw}
+body.home-bg .arcbox .ring-next-at::before{content:"◆";position:absolute;top:-1.15dvh;left:50%;
+  transform:translateX(-50%);font-size:2.6vw;color:#c9a227;text-shadow:0 0 4px #fff}
+.next-time-pill{background:rgba(255,255,255,.65);border:1px solid rgba(201,162,39,.6);
+  border-radius:999px;padding:.2dvh 2.5vw;font-size:3.1vw;font-weight:700;color:#0d2138}
+.next-left{font-size:3.1vw;color:#0b5d3b;font-weight:700}
+/* keep one screen with taller countdown */
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.05dvh}
+body.home-bg .pillrow{margin-top:1dvh}
+body.home-bg .optrow{margin-top:.7dvh}
+/* Fix #101b countdown alignment */
+body.home-bg .arcbox .ring-center{padding-top:4.4dvh}
+.ring-hourglass{top:63%}
+body.home-bg .arcbox .ring-next-at{width:calc(100% + 19vw);margin-left:-4vw;font-size:3vw;gap:1.2vw}
+.next-left{font-size:2.9vw}
+.next-time-pill{font-size:2.9vw;padding:.2dvh 2vw}
+.ring-hourglass{top:64%!important}
+.hg-glass{stroke-width:2}
+body.home-bg .arcbox .ring-remain{font-size:10vw}
+body.home-bg .arcbox .ring-center{padding-right:21vw}
+body.home-bg .arcbox .ring-next-at{width:calc(100% + 21vw)}
