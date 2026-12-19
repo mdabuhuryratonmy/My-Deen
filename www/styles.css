@@ -1332,3 +1332,9 @@ html body[data-home-bg="dhuhr"],body.home-bg[data-home-bg="dhuhr"]{background:ur
 
 /* Fix #90 Build48: Tahajjud ONLY below Isha row — top pills sunrise|location|sunset only */
 body.home-bg .pillrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+
+/* Fix #93 Build51: hyper-realistic 3D gold nav icons, icon-only */
+#bottom-nav button .nav-img{width:46px;height:46px;object-fit:cover;border-radius:13px;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+#bottom-nav button{padding:5px 1px calc(5px + env(safe-area-inset-bottom))}
+#bottom-nav button.on .nav-img{filter:drop-shadow(0 0 10px rgba(240,203,96,.95));transform:scale(1.08)}
+body.home-bg #app{padding-bottom:72px}
