@@ -3752,10 +3752,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৮)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৫৮", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৯)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৫৯", _av62.textContent);
       check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 48)",
-        APP_BUILD_NUMBER === 58, "build 55");
+        APP_BUILD_NUMBER === 59, "build 55");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3976,7 +3976,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===58, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===59, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -4393,7 +4393,7 @@ Object.assign(settings, _savedTz);
         }
       }
       check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 58, `build ${APP_BUILD_NUMBER}`);
+        APP_BUILD_NUMBER === 59, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4610,13 +4610,13 @@ check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one l
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&
   src.includes("hijriInfo || hijriFromGregorian(now)") && src.includes('$("#ring-remain").textContent = "--:--:--"') &&
-  APP_BUILD_NUMBER===58, "fix87");
+  APP_BUILD_NUMBER===59, "fix87");
 check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, clear glass rows no blur",
   css.includes("Fix #88") && css.includes("width:min(46vw,23dvh,196px)") &&
   css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)") &&
   css.lastIndexOf("Fix #88")>css.lastIndexOf("backdrop-filter:blur(2px)") &&
   css.slice(css.lastIndexOf("Fix #88")).includes("-webkit-backdrop-filter:none;backdrop-filter:none") &&
-  APP_BUILD_NUMBER===58, "fix88");
+  APP_BUILD_NUMBER===59, "fix88");
 
 // ---- Fix #97 (19 Dec 2026, Boss: azan did not sound today — full audit) ----
 {
@@ -4792,7 +4792,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===58, "fix79 rev13");
+  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===59, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4832,7 +4832,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
   check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build 49",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===58, "LN unchanged, Build 49");
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===59, "LN unchanged, Build 49");
 }
 
 // ---- Fix #91 (19 Dec 2026, Boss: azan silent at waqt, Build 49) ----
@@ -4852,7 +4852,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _s91.includes("CHANNEL_VERSION = 13"), "alarm stream");
   check("Fix #91: playback wakelock + WAKE_LOCK permission; Build 49",
     _v91.includes("PARTIAL_WAKE_LOCK") && _m91.includes("android.permission.WAKE_LOCK") &&
-    APP_BUILD_NUMBER===58, "wakelock, Build 49");
+    APP_BUILD_NUMBER===59, "wakelock, Build 49");
 }
 
 // ---- Fix #92 (19 Dec 2026, Boss: Isha marked done before waqt, Build 50) ----
@@ -4877,7 +4877,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   check("Fix #92: unmarking always allowed even before waqt (wrong mark can be undone)", !isDone("Isha"), "isha off");
   check("Fix #92: Tahajjud started in last third, future before it",
     waqtStarted("Tahajjud", new _RealDate92(2026,11,19,3,0)) && !waqtStarted("Tahajjud", new _RealDate92(2026,11,19,1,0)), "tahajjud window");
-  check("Fix #92: Build 50", APP_BUILD_NUMBER===58, "build 50");
+  check("Fix #92: Build 50", APP_BUILD_NUMBER===59, "build 50");
   globalThis.Date = _RealDate92; settings.tzName = _tz92; settings.lang = _lang92; __setTimings(_tim92);
 }
 
@@ -4891,7 +4891,7 @@ check("Fix #95: selected UI labels, dome card, tahajjud green, centre Quran, tag
   ["হোম","নোটিফিকেশন","কুরআন","দোয়া","মেনু"].every(x=>html.includes('class="nav-lbl">'+x)) &&
   html.includes("nav-quran-centre") && html.includes('id="ring-next-en"') && css.includes("Fix #95") &&
   css.includes(".arcbox{") && src.includes("date-pill") && src.includes("now-badge") &&
-  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===58, "build58 ui");
+  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===59, "build59 ui");
 
 check("Fix #95b/Part C: 10 backgrounds + profile photo, no login",
   ["morning","noon","golden","deepnight","tahajjud"].every(v=>css.includes('data-home-bg="'+v+'"') &&
