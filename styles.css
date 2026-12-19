@@ -1956,41 +1956,168 @@ body.home-bg .arcbox .ring-next-at{font-size:2.5vw;gap:1vw}
 body.home-bg .arcbox .ring-next-at{font-size:2.42vw;padding-left:2.2vw;padding-right:2.2vw}
 .next-time-pill,.next-left{font-size:2.42vw}
 
-/* Fix #103 version 00 final pixel refine vs approved 03-dhuhr:
-   wider content column like template, smaller left header, more
-   transparent glass, countdown proportions closer to approved. */
-body.home-bg #app{padding:1dvh 3vw 9.5dvh}
-body.home-bg .head-row{grid-template-columns:13vw 1fr 11vw;gap:1vw}
-.header-avatar{width:12vw;height:12vw;margin-left:4.5vw;background:rgba(255,255,255,.28)}
-.header-loc{width:10vw;height:10vw;background:rgba(255,255,255,.38)}
-body.home-bg .brand{text-align:left;padding-left:1vw}
-body.home-bg .greet-top{font-size:3vw}
-body.home-bg header .brand h1{font-size:8.4vw;justify-content:flex-start}
-body.home-bg header .brand small.brand-sub{font-size:2.75vw}
-body.home-bg header .dates{margin:1.1dvh 0 0 5vw;width:89vw;gap:2vw}
-.date-pill{background:rgba(255,255,255,.58);padding:.65dvh 2.4vw}
-body.home-bg .arcbox{width:84vw;height:25.8dvh;margin:1.5dvh 0 0 5vw}
-body.home-bg .arcbox .ring-center{padding:3.3dvh 4vw .7dvh}
-body.home-bg .ring-kicker{font-size:3.25vw;padding:.3dvh 4.2vw;background:rgba(255,255,255,.38)}
-body.home-bg .arcbox .ring-next-name{font-size:10.2vw;line-height:1.08}
-.ring-next-en{font-size:4vw}
-body.home-bg .arcbox .ring-remain{font-size:8.7vw;padding-right:16vw;line-height:1.1}
-.ring-units{gap:8.2vw;padding-right:16vw;font-size:3vw}
-.ring-hourglass{width:15vw;height:15vw;right:3.2vw;top:61%!important;margin-top:-7.5vw}
-body.home-bg .arcbox .ring-next-at{font-size:2.65vw;padding:.75dvh 3vw 0}
-.next-time-pill,.next-left{font-size:2.65vw}
-body.home-bg .pillrow{margin:1.05dvh 0 .65dvh 5vw;width:84vw}
-body.home-bg .pillrow .pill{background:rgba(255,255,255,.58)}
-body.home-bg #view-home #prayer-list{margin-left:5vw;width:84vw;gap:.6dvh}
-body.home-bg #view-home #prayer-list .prayer-row{min-height:4.15dvh;background:rgba(255,255,255,.56);border-radius:16px}
-body.home-bg #view-home #prayer-list .prayer-row.current{background:linear-gradient(180deg,rgba(255,250,224,.82),rgba(255,240,190,.66))}
-body.home-bg .optrow{margin:.8dvh 0 0 5vw;width:84vw}
-body.home-bg .optrow .opt{background:rgba(255,255,255,.58)}
-nav#bottom-nav{left:3vw;right:3vw;background:rgba(255,255,255,.62)}
-/* Fix #103b header left like approved, clearer glass */
-body.home-bg header .brand{justify-content:flex-start;text-align:left;align-items:flex-start}
-body.home-bg header .brand>div{text-align:left}
-body.home-bg .greet-top{text-align:left}
-body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.48);backdrop-filter:blur(3px) saturate(1.15)}
-body.home-bg .pillrow .pill,body.home-bg .optrow .opt,.date-pill{background:rgba(255,255,255,.5)}
-nav#bottom-nav{background:rgba(255,255,255,.52)}
+/* Fix #104 version 00 (Boss 19 Dec 22:18): Build63 rejected, back to
+   Build62 then measured-geometry iteration vs approved original
+   03-dhuhr (1088x2320): content column x12.5-88.2%W, card 29%H,
+   rows 4.7%H, header block x30-72, date pills x15.2-94.9, nav
+   x3.5-96.5. Compare-render-compare loop. */
+body.home-bg #app{padding:3.4dvh 0 10.5dvh;max-width:none}
+body.home-bg header{padding:0}
+body.home-bg .head-row{display:grid;grid-template-columns:29.5vw 1fr 12vw;gap:0;align-items:start;max-width:none}
+.header-avatar{width:12.9vw;height:12.9vw;max-width:none;max-height:none;margin-left:15.8vw;
+  background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 0 0 3px rgba(255,255,255,.35),0 4px 14px rgba(0,60,40,.25)}
+.header-loc{width:8.8vw;height:8.8vw;max-width:none;max-height:none;margin:1dvh 0 0 0;
+  background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.9);color:#c79a3b}
+body.home-bg .brand{text-align:left;padding-left:2.5vw;justify-content:flex-start;align-items:flex-start}
+body.home-bg .brand>div{text-align:left}
+body.home-bg .greet-top{font-size:3.6vw;text-align:left;color:#14573e;font-weight:600;line-height:1.3}
+body.home-bg header .brand h1{font-size:10.5vw;line-height:1.12;justify-content:flex-start;color:#14573e}
+.brand-mark svg{width:7vw;height:7vw}
+body.home-bg header .brand small.brand-sub{font-size:3.3vw;color:#14573e;white-space:nowrap;line-height:1.35}
+body.home-bg header .dates{display:flex;margin:1.6dvh 0 0 15.2vw;width:79.7vw;gap:1.4vw}
+.date-pill{flex:1.08;border-radius:999px;padding:.8dvh 3vw;background:rgba(255,255,255,.52);
+  border:1.5px solid rgba(255,255,255,.9);backdrop-filter:blur(4px) saturate(1.15)}
+.date-pill:last-child{flex:1}
+.date-pill b{font-size:3.7vw;line-height:1.3;color:#14573e}
+.date-pill small{font-size:3vw;line-height:1.3;color:#2c4a3e}
+.date-ic{width:9vw;height:9vw;background:rgba(255,255,255,.85)}
+.date-ic svg{width:5.4vw;height:5.4vw}
+body.home-bg main{padding:0}
+body.home-bg .arcbox{width:75.7vw;height:28.6dvh;margin:1.4dvh 0 0 12.5vw}
+body.home-bg .arcbox .ring-center{padding:3.9dvh 3vw .8dvh}
+body.home-bg .ring-kicker{font-size:3.9vw;padding:.45dvh 5.5vw;background:rgba(255,255,255,.30)}
+body.home-bg .arcbox .ring-next-name{font-size:12.5vw;line-height:1.12;color:#0f573e}
+.ring-next-en{font-size:5vw;color:#14573e}
+body.home-bg .arcbox .ring-remain{font-size:10.6vw;padding-right:19vw;color:#0c1d36;line-height:1.14}
+.ring-units{gap:10vw;padding-right:19vw;font-size:3.4vw}
+.ring-hourglass{width:17.7vw;height:17.7vw;max-width:none;max-height:none;right:2.7vw;top:60%!important;margin-top:-8.85vw}
+body.home-bg .arcbox .ring-next-at{font-size:3.1vw;padding:.8dvh 3.5vw 0}
+.next-time-pill,.next-left{font-size:3.1vw}
+body.home-bg .pillrow{margin:1.1dvh 0 .8dvh 12.8vw;width:74.5vw;gap:1.2vw}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.62);border:1.5px solid rgba(255,255,255,.9);
+  border-radius:4.5vw;padding:.75dvh 2.4vw;backdrop-filter:blur(4px)}
+body.home-bg .pillrow .pill:nth-child(2){flex:1.22}
+body.home-bg .pillrow .pill b{font-size:3.6vw;color:#14573e}
+body.home-bg .pillrow .pill small{font-size:3.1vw}
+body.home-bg #view-home #prayer-list{margin:0 0 0 12.6vw;width:74.9vw;gap:.45dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.65dvh;padding:.3dvh 3vw;gap:3vw;
+  background:rgba(255,255,255,.60);border:1.5px solid rgba(255,255,255,.9);border-radius:4.6vw;
+  backdrop-filter:blur(4px) saturate(1.1);box-shadow:0 3px 10px rgba(0,60,40,.10)}
+body.home-bg #view-home #prayer-list .p-ic{width:9.5vw;height:9.5vw;max-width:none;max-height:none;
+  background:rgba(255,255,255,.55);border:none}
+body.home-bg #view-home #prayer-list .p-ic img{width:7.6vw;height:7.6vw;max-width:none;max-height:none}
+body.home-bg #view-home #prayer-list .p-name b{font-size:4.3vw;line-height:1.15;color:#14573e}
+body.home-bg #view-home #prayer-list .p-name small{font-size:3.5vw;line-height:1.15;color:#14573e}
+body.home-bg #view-home #prayer-list .p-range{font-size:3.9vw;color:#1e344d}
+body.home-bg #view-home #prayer-list .done-circle{width:7.6vw;height:7.6vw;max-width:none;max-height:none;
+  background:rgba(255,255,255,.35);border:2px solid rgba(201,162,39,.85)}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,251,230,.88),rgba(255,243,200,.75));
+  border:2px solid #d4af37}
+.now-badge{top:-1.1dvh;right:9vw;font-size:3vw;padding:.25dvh 3.4vw}
+body.home-bg .optrow{margin:.9dvh 0 0 11.8vw;width:76.2vw;gap:1.7vw}
+body.home-bg .optrow .opt{background:rgba(255,255,255,.60);border:1.5px solid rgba(255,255,255,.9);
+  border-radius:4.5vw;padding:.75dvh 3vw;backdrop-filter:blur(4px)}
+.opt-txt b{font-size:3.7vw;color:#14573e}
+body.home-bg .optrow .opt small{font-size:3.1vw}
+nav#bottom-nav{left:3.5vw;right:3.5vw;bottom:1.4dvh;border-radius:999px;padding:.9dvh 2vw .8dvh;
+  background:rgba(255,255,255,.60);border:1.5px solid rgba(255,255,255,.9);backdrop-filter:blur(6px)}
+#bottom-nav button .nav-glossy{width:8.6vw;height:8.6vw;max-width:none;max-height:none}
+#bottom-nav .nav-lbl{font-size:3.3vw;color:#264a32}
+#bottom-nav button.nav-quran-centre .ic-gold{width:18.9vw;height:18.9vw;max-width:none;max-height:none;margin-top:-5.6dvh}
+#bottom-nav button.nav-quran-centre .nav-glossy{width:12vw;height:12vw;max-width:none;max-height:none}
+/* Fix #104b fit: measured column kept, vertical compressed to one
+   screen (calendar+nav visible), digits/next-line clear of hourglass */
+body.home-bg #app{padding-top:2.1dvh}
+.header-avatar{width:11.6vw;height:11.6vw}
+.header-loc{width:8.2vw;height:8.2vw}
+body.home-bg .brand>div{width:100%}
+body.home-bg .greet-top{font-size:3.25vw}
+body.home-bg header .brand h1{font-size:9.3vw}
+.brand-mark svg{width:6.2vw;height:6.2vw}
+body.home-bg header .brand small.brand-sub{font-size:3vw}
+body.home-bg header .dates{margin-top:1dvh}
+.date-pill{padding:.55dvh 2.6vw}
+.date-pill b{font-size:3.45vw}.date-pill small{font-size:2.85vw}
+.date-ic{width:8.2vw;height:8.2vw}
+body.home-bg .arcbox{height:25.4dvh;margin-top:1.1dvh}
+body.home-bg .arcbox .ring-center{padding-top:3.3dvh}
+body.home-bg .ring-kicker{font-size:3.5vw;padding:.35dvh 5vw}
+body.home-bg .arcbox .ring-next-name{font-size:11vw}
+.ring-next-en{font-size:4.4vw}
+body.home-bg .arcbox .ring-remain{font-size:9.3vw;padding-right:20.5vw}
+.ring-units{gap:9vw;padding-right:20.5vw;font-size:3.1vw}
+.ring-hourglass{width:15.6vw;height:15.6vw;margin-top:-7.8vw;right:2.9vw}
+body.home-bg .arcbox .ring-next-at{font-size:2.78vw;padding:.65dvh 2.6vw 0;gap:1vw}
+.next-time-pill,.next-left{font-size:2.78vw}
+body.home-bg .pillrow{margin-top:.95dvh;margin-bottom:.65dvh}
+body.home-bg .pillrow .pill{padding:.55dvh 2.2vw}
+body.home-bg .pillrow .pill b{font-size:3.35vw}
+body.home-bg .pillrow .pill small{font-size:2.9vw}
+body.home-bg #view-home #prayer-list{gap:.4dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.22dvh}
+body.home-bg #view-home #prayer-list .p-ic{width:8.6vw;height:8.6vw}
+body.home-bg #view-home #prayer-list .p-ic img{width:6.9vw;height:6.9vw}
+body.home-bg #view-home #prayer-list .p-name b{font-size:4vw}
+body.home-bg #view-home #prayer-list .p-name small{font-size:3.25vw}
+body.home-bg #view-home #prayer-list .p-range{font-size:3.65vw}
+body.home-bg #view-home #prayer-list .done-circle{width:6.9vw;height:6.9vw}
+body.home-bg .optrow{margin-top:.75dvh}
+body.home-bg .optrow .opt{padding:.55dvh 2.8vw}
+.opt-txt b{font-size:3.45vw}
+body.home-bg .optrow .opt small{font-size:2.9vw}
+nav#bottom-nav{padding:.7dvh 2vw .6dvh}
+#bottom-nav button .nav-glossy{width:7.8vw;height:7.8vw}
+#bottom-nav .nav-lbl{font-size:3vw}
+#bottom-nav button.nav-quran-centre .ic-gold{width:16.6vw;height:16.6vw;margin-top:-4.9dvh}
+#bottom-nav button.nav-quran-centre .nav-glossy{width:10.6vw;height:10.6vw}
+/* Fix #104c measured boxes vs original: remove app side padding
+   shift, greet left, taller card/rows fill to nav like original */
+body.home-bg #app{padding:3.6dvh 0 10.5dvh}
+body.home-bg .greet-top{display:block;width:100%;text-align:left!important}
+.date-pill{min-width:0;overflow:hidden}
+body.home-bg .arcbox{height:27.8dvh}
+body.home-bg .arcbox .ring-center{padding-top:4.1dvh}
+body.home-bg .ring-kicker{font-size:3.4vw;padding:.4dvh 3.4vw}
+body.home-bg .arcbox .ring-next-name{font-size:10.6vw;font-family:"Noto Serif Bengali",Georgia,serif}
+.ring-next-en{font-size:4.6vw}
+body.home-bg .arcbox .ring-remain{font-size:9.8vw;padding-right:19.5vw}
+.ring-units{padding-right:19.5vw}
+.ring-hourglass{width:16.8vw;height:16.8vw;margin-top:-8.4vw;right:2.7vw!important;top:61%!important}
+body.home-bg .pillrow{margin-top:1.15dvh}
+body.home-bg .pillrow .pill{padding:.7dvh 2.2vw}
+body.home-bg #view-home #prayer-list{gap:.5dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.55dvh;padding:.35dvh 2.6vw;gap:2.4vw}
+body.home-bg #view-home #prayer-list .p-ic{width:8.2vw;height:8.2vw;background:rgba(255,255,255,.42)}
+body.home-bg #view-home #prayer-list .done-circle{background:rgba(255,255,255,.18)}
+body.home-bg .optrow{margin-top:.95dvh}
+body.home-bg .optrow .opt{padding:.7dvh 2.8vw}
+/* Fix #104d: view-home side padding + greet margin removed (measured) */
+body.home-bg #view-home{padding-left:0;padding-right:0}
+body.home-bg .greet-top{margin:0}
+body.home-bg #app{padding-top:3dvh}
+body.home-bg header .brand h1{font-size:8.9vw}
+body.home-bg header .dates{margin-top:.85dvh}
+body.home-bg .arcbox{height:27.2dvh;margin-top:1dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.45dvh}
+/* Fix #104e final measured polish: greet left, date text fits,
+   mihrab peak/shoulders like original, nav centre clear of optrow */
+body.home-bg header .brand small.greet-top{margin:0!important;width:auto;text-align:left!important}
+.date-pill{padding:.55dvh 2.2vw;gap:2vw}
+.date-pill b{font-size:3.15vw;white-space:nowrap}
+.date-pill small{font-size:2.65vw;white-space:nowrap}
+.date-ic{width:7.6vw;height:7.6vw;flex:0 0 auto}
+body.home-bg .arcbox{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff' stop-opacity='.16'/%3E%3Cstop offset='.55' stop-color='%23ffffff' stop-opacity='.32'/%3E%3Cstop offset='1' stop-color='%23fff8e7' stop-opacity='.70'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M50 1 L71 16 Q76 19.5 77 24.5 L85 24.5 Q97 24.5 97 37 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 37 Q3 24.5 15 24.5 L23 24.5 Q24 19.5 29 16 Z' fill='url(%23g)' stroke='%23c9a227' stroke-width='.7'/%3E%3Cpath d='M50 2.8 L70 17.4 Q74.6 20.6 75.6 25.9 L84.6 25.9 Q95.6 25.9 95.6 37 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 37 Q4.4 25.9 15.4 25.9 L24.4 25.9 Q25.4 20.6 30 17.4 Z' fill='none' stroke='%23ffffff' stroke-opacity='.65' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+body.home-bg .arcbox .ring-center{padding-top:4.7dvh}
+body.home-bg .arcbox .ring-next-name{font-size:10.2vw}
+body.home-bg .pillrow .pill{border-radius:3.6vw}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.52);border-radius:3.8vw}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:linear-gradient(180deg,rgba(255,251,230,.88),rgba(255,243,200,.75))}
+body.home-bg .optrow .opt{border-radius:3.6vw}
+#bottom-nav button.nav-quran-centre .ic-gold{width:16vw;height:16vw;margin-top:-4.2dvh}
+/* Fix #104f: date year fits, clearer hourglass ring/nav like original */
+.date-pill small{font-size:2.5vw}
+.ring-hourglass{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,243,196,.28) 55%,rgba(212,175,55,.20))}
+nav#bottom-nav{background:rgba(255,255,255,.50)}
+.arc-palm{width:13vw;opacity:.42}
