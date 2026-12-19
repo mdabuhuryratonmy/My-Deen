@@ -1955,3 +1955,42 @@ body.home-bg .arcbox .ring-next-at{font-size:2.5vw;gap:1vw}
 .ring-hourglass{width:14.5vw;height:14.5vw;margin-top:-7.25vw;right:2.5vw}
 body.home-bg .arcbox .ring-next-at{font-size:2.42vw;padding-left:2.2vw;padding-right:2.2vw}
 .next-time-pill,.next-left{font-size:2.42vw}
+
+/* Fix #103 version 00 final pixel refine vs approved 03-dhuhr:
+   wider content column like template, smaller left header, more
+   transparent glass, countdown proportions closer to approved. */
+body.home-bg #app{padding:1dvh 3vw 9.5dvh}
+body.home-bg .head-row{grid-template-columns:13vw 1fr 11vw;gap:1vw}
+.header-avatar{width:12vw;height:12vw;margin-left:4.5vw;background:rgba(255,255,255,.28)}
+.header-loc{width:10vw;height:10vw;background:rgba(255,255,255,.38)}
+body.home-bg .brand{text-align:left;padding-left:1vw}
+body.home-bg .greet-top{font-size:3vw}
+body.home-bg header .brand h1{font-size:8.4vw;justify-content:flex-start}
+body.home-bg header .brand small.brand-sub{font-size:2.75vw}
+body.home-bg header .dates{margin:1.1dvh 0 0 5vw;width:89vw;gap:2vw}
+.date-pill{background:rgba(255,255,255,.58);padding:.65dvh 2.4vw}
+body.home-bg .arcbox{width:84vw;height:25.8dvh;margin:1.5dvh 0 0 5vw}
+body.home-bg .arcbox .ring-center{padding:3.3dvh 4vw .7dvh}
+body.home-bg .ring-kicker{font-size:3.25vw;padding:.3dvh 4.2vw;background:rgba(255,255,255,.38)}
+body.home-bg .arcbox .ring-next-name{font-size:10.2vw;line-height:1.08}
+.ring-next-en{font-size:4vw}
+body.home-bg .arcbox .ring-remain{font-size:8.7vw;padding-right:16vw;line-height:1.1}
+.ring-units{gap:8.2vw;padding-right:16vw;font-size:3vw}
+.ring-hourglass{width:15vw;height:15vw;right:3.2vw;top:61%!important;margin-top:-7.5vw}
+body.home-bg .arcbox .ring-next-at{font-size:2.65vw;padding:.75dvh 3vw 0}
+.next-time-pill,.next-left{font-size:2.65vw}
+body.home-bg .pillrow{margin:1.05dvh 0 .65dvh 5vw;width:84vw}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.58)}
+body.home-bg #view-home #prayer-list{margin-left:5vw;width:84vw;gap:.6dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.15dvh;background:rgba(255,255,255,.56);border-radius:16px}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:linear-gradient(180deg,rgba(255,250,224,.82),rgba(255,240,190,.66))}
+body.home-bg .optrow{margin:.8dvh 0 0 5vw;width:84vw}
+body.home-bg .optrow .opt{background:rgba(255,255,255,.58)}
+nav#bottom-nav{left:3vw;right:3vw;background:rgba(255,255,255,.62)}
+/* Fix #103b header left like approved, clearer glass */
+body.home-bg header .brand{justify-content:flex-start;text-align:left;align-items:flex-start}
+body.home-bg header .brand>div{text-align:left}
+body.home-bg .greet-top{text-align:left}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.48);backdrop-filter:blur(3px) saturate(1.15)}
+body.home-bg .pillrow .pill,body.home-bg .optrow .opt,.date-pill{background:rgba(255,255,255,.5)}
+nav#bottom-nav{background:rgba(255,255,255,.52)}
