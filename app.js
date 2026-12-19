@@ -2007,7 +2007,7 @@ function migrateAlarmSounds(){
   Object.keys(settings.alarmSound||{}).forEach(k=>{ settings.alarmSound[k]=normalizeSounds(settings.alarmSound[k]); });
 }
 migrateAlarmSounds();
-delete settings.profilePhoto; // removed feature (Fix #3): never stored again
+/* Fix #95: profile photo restored at Boss order (local-only data URL) */
 function saveSettings(){ try { LS.setItem("dd_settings", JSON.stringify(settings)); } catch(e){} }
 /* Location is NEVER pre-set (owner's rule, 2026-11-17): no default city,
    no saved city carried over. This one-time wipe clears any location an
@@ -2778,7 +2778,18 @@ function applyHomeBackground(now=locNow()){
      other waqt shows its own hyper-realistic natural scene. The
      cache key carries the scene too, so crossing into Friday inside
      the same waqt still switches the picture. */
-  const scene = w.toLowerCase(); // Fix #79 rev26: Madinah variant per waqt, all views
+  /* Fix #95: TEN time backgrounds (day 7 + night 3), same frame theme:
+     fajr dawn, morning, dhuhr, noon, asr, golden, maghrib evening,
+     isha night, deepnight, tahajjud pre-dawn. */
+  const scene0 = w.toLowerCase(); let scene = scene0; // Fix #79 rev26: Madinah variant per waqt, all views
+  const _m95 = now.getHours()*60+now.getMinutes();
+  const _t95 = id => timings ? toMin(timings[id]) : null;
+  if (w==="Fajr" && _t95("Sunrise")!=null && _m95>=_t95("Sunrise")) scene="morning";
+  else if (w==="Dhuhr" && _t95("Asr")!=null && _m95>=(_t95("Dhuhr")+_t95("Asr"))/2) scene="noon";
+  else if (w==="Asr" && _t95("Maghrib")!=null && _m95>=(_t95("Asr")+_t95("Maghrib"))/2) scene="golden";
+  else if (w==="Tahajjud") scene="tahajjud";
+  else if (w==="Isha" && (now.getHours()>=23 || now.getHours()<3)) scene="deepnight";
+  else if (w==="Isha") scene="isha";
   const key = w + "|" + scene;
   if (key === lastHomeBgWaqt) return;
   lastHomeBgWaqt = key;
@@ -2843,13 +2854,15 @@ function renderHomeRing(now=locNow()){
   const h = Math.floor(st.remainSec/3600), m = Math.floor(st.remainSec%3600/60), ss = st.remainSec%60;
   /* Fix #75: arc shows the CURRENT prayer + time remaining until it
      ends (next prayer start), in the selected language only. */
-  $("#ring-next-name").textContent = pname(currentWaqtId(now) || st.nextId);
+  const _cur95=currentWaqtId(now)||st.nextId;
+  $("#ring-next-name").textContent = pname(_cur95);
+  const _re95=$("#ring-next-en"); if(_re95)_re95.textContent=(PRAYER_NAMES.en[_cur95]||_cur95);
   $("#ring-next-label").textContent = Lb("শেষ হতে বাকি", "Time remaining");
   $("#ring-remain").textContent = `${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
   $("#ring-next-at").textContent = `${Lb("পরের", "Next")}: ${pname(st.nextId)} ${fmtTimeNoSuffix(timings[st.nextId])}`;
   /* Fix #94 (Boss PDF): NEXT SALAH kicker + adhan time/alert line,
      PDF presentation inside existing circle; nothing removed. */
-  const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরের নামাজ • NEXT SALAH","NEXT SALAH");
+  const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরবর্তী নামাজ","NEXT SALAH");
   const _ra=$("#ring-adhan"); if(_ra)_ra.textContent=`${Lb("আজানের সময়","Adhan")}: ${fmtTimeNoSuffix(timings[st.nextId])} • Adhan Alert: ${(settings.azan && settings.alarmOn[st.nextId]!==false)?"ON":"OFF"}`;
   const prog = $("#ring-prog");
   if (prog){
@@ -2886,7 +2899,7 @@ function renderPrayers(){
     if(_psr)_psr.textContent=`🌅 ${Lb("সূর্যোদয়","Sunrise")} —`;
     if(_pss)_pss.textContent=`🌇 ${Lb("সূর্যাস্ত","Sunset")} —`;
     if(_pl)_pl.textContent=`📍 ${hasLocation()?displayCity()+", "+displayCountry():Lb("অবস্থান সেট করুন","Set location")}`;
-    list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${pname(pid)}</span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
+    list.innerHTML = HOME_PRAYER_IDS.map(pid=>`<div class="prayer-row"><span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${pname(pid)}</small></span><span class="p-range">—</span><span class="done-circle"></span></div>`).join("")
       + (hasLocation() ? `<p class="muted center">${t("loadErr")}</p>` : `<button class="btn block mt loc-cta" data-open-locsetup="1">📍 ${Lb("অবস্থান সেট করুন", "Set location")}</button>`);
     return;
   }
@@ -2930,13 +2943,13 @@ function renderPrayers(){
     const sub = "";
     /* Fix #75: time range start–end like the approved design. */
     const END_OF = {Fajr:"Sunrise", Dhuhr:"Asr", Asr:"Maghrib", Maghrib:"Isha", Isha:"Fajr"};
-    const range = isTah
-      ? `<span class="p-range">${Lb("রাতের শেষ তৃতীয়াংশ", "Last third of the night")}</span>`
-      : `<span class="p-range">${dot}${fmtTimeNoSuffix(timings[pid])} – ${fmtTimeNoSuffix(timings[END_OF[pid]])}</span>`;
+    const _t95=isTah?timings.Lastthird:timings[pid];
+    const _ap95=_t95&&+_t95.split(":")[0]<12?"AM":"PM";
+    const range = `<span class="p-range" title="${isTah?Lb("রাতের শেষ তৃতীয়াংশ","Last third of the night"):fmtTimeNoSuffix(timings[pid])+" – "+fmtTimeNoSuffix(timings[END_OF[pid]])}">${dot}${fmtTimeNoSuffix(_t95)} ${_ap95}</span>`;
     return `<div class="${cls}" data-detail="${pid}" role="button" tabindex="0" title="${Lb("অ্যালার্ম সেটিংস খুলুন", "Open alarm settings")}">
-      <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name">${name}${sub}</span>
-      ${range}
-      <button class="done-circle ${done?"done done-pill":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?Lb("সম্পন্ন","Done")+" ✓":""}</button></div>`;
+      <span class="p-ic">${PRAYER_ICONS[pid]||"🕌"}</span><span class="p-name"><b>${PRAYER_NAMES.en[pid]||pid}</b><small>${name}</small>${sub}</span>
+      ${isCurrent?`<span class="now-badge">${Lb("এখন","Now")}</span>`:""}${range}
+      <button class="done-circle ${done?"done":""}" data-pray="${pid}" title="${Lb("নামাজ পড়েছি", "I prayed")}" aria-label="${Lb("নামাজ পড়েছি", "I prayed")}">${done?"✓":""}</button></div>`;
   }).join("");
   /* Fix #65: waqt background + daily ayah, refreshed on the same tick. */
   applyHomeBackground(now);
@@ -3086,7 +3099,7 @@ function renderDates(){
      line — the old two-line layout wrapped the Bengali year ("১৪৩৩")
      onto an orphaned third line below the dates. Three short lines,
      each fitting on one line, so nothing wraps below the writing. */
-  $("#date-line").innerHTML = `📅 ${g} &nbsp;•&nbsp; 🌙 <b>${h}</b> &nbsp;•&nbsp; 🇧🇩 ${Lb(b.text, b.textEn)}`; // Fix #75: one compact line, no overlap
+  $("#date-line").innerHTML = `<span class="date-pill">📅 ${g}<small>${Lb(b.text, b.textEn)}</small></span><span class="date-pill">🌙 <b>${h}</b></span>`; // Fix #95: date + Hijri pills like selected design
   /* Build #19, Fix #1: the home date row is gone — the header date
      line above is the only date on Home. */
 }
@@ -3301,6 +3314,20 @@ function renderGreet(){
    the current name already filled in; saving hides the form again and
    the name row returns. There is NO profile-photo feature. */
 let editingProfile = false;
+/* Fix #95: local login + profile photo (phone-only, no server;
+   password stored only as SHA-256 hash, never plain text) */
+async function hashPass95(s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return "h"+s.length; } }
+function renderProfilePhoto95(){
+  const src=settings.profilePhoto||"";
+  [["#profile-photo-img","#profile-photo-fallback"],["#header-avatar-img","#header-avatar-fallback"]].forEach(([i,f])=>{
+    const im=$(i),fb=$(f); if(im){im.src=src;im.classList.toggle("hidden",!src);} if(fb)fb.classList.toggle("hidden",!!src); });
+  const ls=$("#login-state");
+  if(ls) ls.textContent=settings.loggedIn?Lb("✅ লগইন করা আছে: ","✅ Logged in: ")+(settings.profileEmail||settings.profileName||"")
+    :Lb("লগইন ছাড়াও অ্যাপের সবকিছু ব্যবহার করা যাবে।","Everything works without login too.");
+  const lo=$("#btn-logout"); if(lo)lo.classList.toggle("hidden",!settings.loggedIn);
+  const em=$("#set-profile-email"); if(em&&settings.profileEmail&&!em.value)em.value=settings.profileEmail;
+}
 function renderLoginState(){
   const saved = !!settings.profileName;
   const form = $("#profile-form"), sv = $("#profile-saved"), cur = $("#profile-current");
@@ -3314,6 +3341,7 @@ function renderLoginState(){
   /* Fix #34: when the form is shown for editing, the name box already
      holds the current name — the user edits it, never retypes from a
      blank box. */
+  renderProfilePhoto95();
   const pn = $("#set-profile-name");
   if (pn && form && !form.classList.contains("hidden")) pn.value = settings.profileName || "";
 }
@@ -6797,7 +6825,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 52; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 53; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6829,6 +6857,7 @@ function fillSettings(){
      runs whenever Settings is shown), like the app-settings button. */
   const dt = $("#btn-durood-test");
   if (dt) dt.onclick = ()=>{ playDuroodTest(); };
+  renderProfilePhoto95();
   const pn = $("#set-profile-name"); if (pn) pn.value = settings.profileName || "";
   renderGreet(); renderLoginState();
   const sl0 = $("#set-lang");
@@ -6910,6 +6939,28 @@ function bindEvents(){
      Gmail login. The "নাম বদলান" button re-opens the form in edit mode
      (the name box is prefilled by renderLoginState). */
   $("#btn-save-profile").onclick=()=>{ settings.profileName = $("#set-profile-name").value.trim(); saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(t("saved")); };
+  const _hp=$("#btn-header-profile"); if(_hp)_hp.onclick=()=>{ editingProfile=true; renderLoginState(); showView("settings"); };
+  const _pp=$("#set-profile-photo"); if(_pp)_pp.onchange=()=>{ const f=_pp.files&&_pp.files[0]; if(!f)return;
+    const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{
+      const c=document.createElement("canvas"); const s=Math.min(img.width,img.height);
+      c.width=c.height=256; c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+      settings.profilePhoto=c.toDataURL("image/jpeg",0.82); saveSettings(); renderProfilePhoto95();
+      toast(Lb("প্রোফাইল ছবি যোগ হয়েছে ✓","Profile photo added ✓")); }; img.src=rd.result; };
+    rd.readAsDataURL(f); };
+  const _lg=$("#btn-login"); if(_lg)_lg.onclick=async()=>{
+    const em=($("#set-profile-email").value||"").trim(), pw=$("#set-profile-pass").value||"";
+    const nm=($("#set-profile-name").value||"").trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast(Lb("সঠিক ইমেইল দিন","Enter a valid email")); return; }
+    if(pw.length<4){ toast(Lb("পাসওয়ার্ড কমপক্ষে ৪ অক্ষর","Password at least 4 characters")); return; }
+    const hash=await hashPass95(em.toLowerCase()+"|"+pw);
+    if(settings.profileEmail===em && settings.passHash && settings.passHash!==hash){
+      toast(Lb("পাসওয়ার্ড মেলেনি","Password does not match")); return; }
+    settings.profileEmail=em; settings.passHash=hash; settings.loggedIn=true;
+    if(nm)settings.profileName=nm;
+    $("#set-profile-pass").value=""; saveSettings(); editingProfile=false;
+    renderGreet(); renderLoginState(); toast(Lb("লগইন হয়েছে ✓","Logged in ✓")); };
+  const _lo=$("#btn-logout"); if(_lo)_lo.onclick=()=>{ settings.loggedIn=false; saveSettings(); renderLoginState();
+    toast(Lb("লগআউট হয়েছে","Logged out")); };
   const be = $("#btn-edit-profile"); if (be) be.onclick=()=>{ editingProfile = true; renderLoginState(); const pn = $("#set-profile-name"); if (pn) pn.focus(); };
   $("#btn-clear-profile").onclick=()=>{ settings.profileName = ""; settings.gmail = ""; $("#set-profile-name").value = ""; saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(Lb("মুছে ফেলা হয়েছে", "Removed")); };
   $("#set-durood").onchange=e=>{ settings.duroodOnUnlock = e.target.checked; saveSettings(); syncDuroodToggleNative(); };

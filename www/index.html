@@ -25,6 +25,11 @@
 <link rel="preload" as="image" href="img/home-bg-madinah-asr.webp">
 <link rel="preload" as="image" href="img/home-bg-madinah-maghrib.webp">
 <link rel="preload" as="image" href="img/home-bg-madinah-night.webp">
+<link rel="preload" as="image" href="img/home-bg-madinah-morning.webp">
+<link rel="preload" as="image" href="img/home-bg-madinah-noon.webp">
+<link rel="preload" as="image" href="img/home-bg-madinah-golden.webp">
+<link rel="preload" as="image" href="img/home-bg-madinah-deepnight.webp">
+<link rel="preload" as="image" href="img/home-bg-madinah-tahajjud.webp">
 </head>
 <!-- Fix #69: class="home-bg" ships in the markup so the Home photo
      paints immediately on open — before this the class was only added
@@ -35,10 +40,10 @@
 <div id="app">
   <header>
     <div class="head-row">
-      <div class="row"></div><!-- Fix #79: hamburger removed at Boss order; menu via bottom nav অন্যান্য -->
+      <button id="btn-header-profile" class="header-avatar" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><span id="header-avatar-fallback">👤</span><img id="header-avatar-img" alt="" class="hidden"></button>
       <div class="brand">
         <span class="home-logo" id="home-logo" aria-hidden="true">🌙</span>
-        <div><h1>My Deen</h1><small data-i18n="headerTagline">Peace in Prayer, Freedom in Shariah Rule</small></div>
+        <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen</h1><small data-i18n="headerTagline">Peace in Prayer, Freedom in Shariah Rule</small></div>
       </div>
       <div class="row"></div><!-- Fix #79: bell moved to bottom nav (Features slot) -->
     </div>
@@ -70,9 +75,9 @@
         <!-- Fix #85 Build 47: no start/end text labels (Boss order); golden arc full at waqt start, empty at end -->
         <div class="ring-center">
           <small class="ring-kicker" id="ring-kicker">NEXT SALAH</small>
-          <div class="ring-next-name" id="ring-next-name"></div>
+          <div class="ring-next-name" id="ring-next-name"></div><div class="ring-next-en" id="ring-next-en"></div>
           <small class="ring-next-label" id="ring-next-label"></small>
-          <div class="ring-remain" id="ring-remain"></div>
+          <div class="ring-remain" id="ring-remain"></div><div class="ring-units"><span>ঘণ্টা</span><span>মিনিট</span><span>সেকেন্ড</span></div>
           <!-- Fix #79 rev8 (Boss 18 Dec 00:48): hourglass does NOT
                rotate — sand falls: top chamber full at waqt start,
                empties as countdown progresses, bottom fills. -->
@@ -401,10 +406,22 @@
         <h2 data-i18n="profileTitle">প্রোফাইল</h2>
         <div id="profile-form">
           <p class="muted small" data-i18n="profileDescFull">আপনার নাম শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না, কোনো লগইন লাগে না।</p>
+          <div class="profile-photo-row"><img id="profile-photo-img" class="profile-photo hidden" alt=""><span id="profile-photo-fallback" class="profile-photo">👤</span>
+          <label class="btn ghost" for="set-profile-photo">📷 প্রোফাইল ছবি যোগ করুন</label>
+          <input type="file" id="set-profile-photo" accept="image/*" class="hidden"></div>
           <label data-i18n="yourName">আপনার নাম</label>
           <input type="text" id="set-profile-name" placeholder="নাম" data-i18n-ph="namePlaceholder">
+          <label>ইমেইল (লগইন)</label>
+          <input type="email" id="set-profile-email" placeholder="you@example.com" autocomplete="email">
+          <label>পাসওয়ার্ড</label>
+          <input type="password" id="set-profile-pass" placeholder="••••••••" autocomplete="current-password">
+          <div class="row mt">
+            <button class="btn gold block" id="btn-login">🔐 লগইন করুন</button>
+          </div>
+          <p class="muted small" id="login-state"></p>
           <div class="row mt">
             <button class="btn block" id="btn-save-profile" data-i18n="saveBtn">সংরক্ষণ করুন</button>
+            <button class="btn ghost hidden" id="btn-logout">লগআউট</button>
           </div>
         </div>
         <!-- Fix #34: after saving, the form hides but the profile card is
@@ -499,11 +516,11 @@
   </main>
 
   <nav id="bottom-nav"><!-- Fix #75: Boss-approved 5-item nav — Home, Features (নামাজ view), Quran, Duas, More (menu incl. Settings). -->
-    <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-home.webp" alt=""></span></button>
-    <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-notif.webp" alt=""></span><span class="badge hidden" id="notif-badge">১</span></button>
-    <button data-view="quran" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-quran.webp" alt=""></span></button>
-    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-dua.webp" alt=""></span></button>
-    <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-menu.webp" alt=""></span></button>
+    <button data-view="home" class="on" aria-label="হোম" title="হোম" data-i18n-title="nav_home"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-home.webp" alt=""></span><span class="nav-lbl">হোম</span></button>
+    <button data-view="notif" id="btn-nav-notif" class="nav-notif-icon" aria-label="নোটিফিকেশন" title="নোটিফিকেশন" data-i18n-title="notifLabel"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-notif.webp" alt=""></span><span class="nav-lbl">নোটিফিকেশন</span><span class="badge hidden" id="notif-badge">১</span></button>
+    <button data-view="quran" class="nav-quran-centre" aria-label="কুরআন" title="কুরআন" data-i18n-title="nav_quran"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-quran.webp" alt=""></span><span class="nav-lbl">কুরআন</span></button>
+    <button data-view="duas" aria-label="দোয়া" title="দোয়া" data-i18n-title="nav_duas"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-dua.webp" alt=""></span><span class="nav-lbl">দোয়া</span></button>
+    <button data-view="more" id="btn-nav-more" aria-label="মেনু" title="মেনু" data-i18n-title="nav_more"><span class="ic ic-gold" aria-hidden="true"><img class="nav-img" src="img/nav-menu.webp" alt=""></span><span class="nav-lbl">মেনু</span></button>
   </nav>
 
   <!-- Fix #64: the "আরও" menu — the remaining views (the header hamburger opens the same menu). Fix #65: Shikkha (Quran) lives here now. -->
