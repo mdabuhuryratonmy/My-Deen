@@ -2834,6 +2834,8 @@ function renderHomeRing(now=locNow()){
     $("#ring-next-label").textContent = Lb("সেট করুন", "Set location");
     $("#ring-remain").textContent = "--:--:--";
     $("#ring-next-at").textContent = Lb("নামাজের সময়ের জন্য", "For prayer times");
+    const _rk=$("#ring-kicker"); if(_rk)_rk.textContent="NEXT SALAH";
+    const _ra=$("#ring-adhan"); if(_ra)_ra.textContent="Adhan Alert: "+(settings.azan?"ON":"OFF");
     const _p=$("#ring-prog"); if(_p){_p.style.strokeDasharray=String(RING_CIRCUMFERENCE);_p.style.strokeDashoffset=String(RING_CIRCUMFERENCE);_p.style.opacity="0";}
     return;
   }
@@ -2845,6 +2847,10 @@ function renderHomeRing(now=locNow()){
   $("#ring-next-label").textContent = Lb("শেষ হতে বাকি", "Time remaining");
   $("#ring-remain").textContent = `${num(pad2(h))}:${num(pad2(m))}:${num(pad2(ss))}`;
   $("#ring-next-at").textContent = `${Lb("পরের", "Next")}: ${pname(st.nextId)} ${fmtTimeNoSuffix(timings[st.nextId])}`;
+  /* Fix #94 (Boss PDF): NEXT SALAH kicker + adhan time/alert line,
+     PDF presentation inside existing circle; nothing removed. */
+  const _rk=$("#ring-kicker"); if(_rk)_rk.textContent=Lb("পরের নামাজ • NEXT SALAH","NEXT SALAH");
+  const _ra=$("#ring-adhan"); if(_ra)_ra.textContent=`${Lb("আজানের সময়","Adhan")}: ${fmtTimeNoSuffix(timings[st.nextId])} • Adhan Alert: ${(settings.azan && settings.alarmOn[st.nextId]!==false)?"ON":"OFF"}`;
   const prog = $("#ring-prog");
   if (prog){
     /* rev24: DECREASING arc — dashoffset grows with elapsed frac, so the
@@ -6791,7 +6797,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 51; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 52; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);

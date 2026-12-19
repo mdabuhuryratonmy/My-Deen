@@ -1338,3 +1338,8 @@ body.home-bg .pillrow{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax
 #bottom-nav button{padding:5px 1px calc(5px + env(safe-area-inset-bottom))}
 #bottom-nav button.on .nav-img{filter:drop-shadow(0 0 10px rgba(240,203,96,.95));transform:scale(1.08)}
 body.home-bg #app{padding-bottom:72px}
+
+/* Fix #94 PDF NEXT SALAH presentation */
+.ring-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#fde68a;line-height:1.1}
+.ring-adhan{font-size:10.5px;font-weight:700;color:#fff;line-height:1.2;white-space:nowrap}
+body.home-bg .arcbox .ring-center{padding:9% 6%}
