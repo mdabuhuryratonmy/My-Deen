@@ -1920,3 +1920,38 @@ body.home-bg .arcbox .ring-center{padding-right:21vw}
 body.home-bg .arcbox .ring-next-at{width:calc(100% + 21vw)}
 body.home-bg .arcbox .ring-remain{font-size:9.2vw}
 .ring-hourglass{width:17vw;height:17vw;margin-top:-8.5vw}
+
+/* Fix #102 version 00 countdown retry (Boss 19 Dec 21:59): hyper-realistic
+   gold hourglass image (img/icon-hourglass.webp) with live sand overlay
+   synced by JS (top empties / bottom fills, stream falls); পরবর্তী নামাজ +
+   waqt name exactly in the MIDDLE; every text INSIDE the frame, nothing
+   outside, nothing overlapping anything. */
+body.home-bg .arcbox{overflow:hidden}
+body.home-bg .arcbox .ring-center{padding:3.6dvh 4vw .8dvh;align-items:center;text-align:center;box-sizing:border-box;width:100%}
+body.home-bg .ring-kicker{align-self:center;margin:0 auto}
+body.home-bg .arcbox .ring-next-name{align-self:center;text-align:center;font-size:10.5vw;width:100%}
+.ring-next-en{align-self:center;text-align:center;width:100%}
+body.home-bg .arcbox .ring-remain{align-self:center;text-align:center;font-size:8.4vw;width:100%;white-space:nowrap}
+.ring-units{align-self:center;justify-content:center;gap:9vw;width:100%}
+body.home-bg .arcbox .ring-next-at{align-self:center;width:100%;max-width:100%;margin-left:0;margin-right:0;
+  justify-content:center;flex-wrap:nowrap;white-space:nowrap;overflow:hidden;box-sizing:border-box;
+  font-size:2.75vw;gap:1.4vw;padding-left:1vw;padding-right:1vw}
+body.home-bg .arcbox .ring-next-at .next-left{margin-left:0}
+.next-time-pill{font-size:2.75vw;padding:.15dvh 2vw}
+.next-left{font-size:2.75vw}
+.ring-hourglass{width:15.5vw;height:15.5vw;max-width:68px;max-height:68px;right:3vw;top:60%!important;margin-top:-7.75vw;
+  overflow:hidden}
+.ring-hourglass .hg-img{position:absolute;inset:7% 12%;width:76%;height:86%;object-fit:contain;
+  filter:drop-shadow(0 3px 6px rgba(146,104,10,.45))}
+.ring-hourglass .hg-sand-svg{position:absolute;inset:7% 12%;width:76%;height:86%}
+.ring-hourglass .hg-sand{fill:rgba(245,197,66,.55)}
+.ring-hourglass .hg-stream{stroke:#d9a514;stroke-width:1.1;stroke-dasharray:1.6 1.6;animation:hgfall .7s linear infinite}
+@keyframes hgfall{to{stroke-dashoffset:-3.2}}
+/* Fix #102b: digits/units clear of hourglass, next-line fully inside */
+body.home-bg .arcbox .ring-remain{font-size:7.9vw;padding-right:17vw;box-sizing:border-box}
+.ring-units{gap:7.5vw;padding-right:17vw;box-sizing:border-box}
+body.home-bg .arcbox .ring-next-at{font-size:2.5vw;gap:1vw}
+.next-time-pill,.next-left{font-size:2.5vw}
+.ring-hourglass{width:14.5vw;height:14.5vw;margin-top:-7.25vw;right:2.5vw}
+body.home-bg .arcbox .ring-next-at{font-size:2.42vw;padding-left:2.2vw;padding-right:2.2vw}
+.next-time-pill,.next-left{font-size:2.42vw}
