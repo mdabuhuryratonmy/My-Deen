@@ -1,5 +1,5 @@
 
-/* My Deen v2.0 — free Islamic app. Data: Aladhan (prayer times) + AlQuran Cloud (Quran).
+/* My Deen v00 — free Islamic app. Data: Aladhan (prayer times) + AlQuran Cloud (Quran).
    All personal data stays in localStorage on the device. No accounts, no ads.
    Optional profile (photo + name) is local-only, on this phone. */
 "use strict";
@@ -158,7 +158,7 @@ const STR = {  en: {
     offsetsDesc:"You can play the azan for each prayer earlier or later than the prayer time — e.g. 15 minutes before Fajr (to prepare), or 5 minutes after Maghrib.",
     saveOffsets:"Save times",
     aboutTitle:"About the App",
-    aboutLine1:"My Deen v2.0 — free Islamic app. Prayer times: Aladhan API; Quran: AlQuran Cloud. No ads.",
+    aboutLine1:"My Deen v00 — free Islamic app. Prayer times: Aladhan API; Quran: AlQuran Cloud. No ads.",
     aboutLine2:"A small effort to make your religious practice easier.",
     privacyBtn:"Privacy Policy",
     backToSettings:"← Settings",
@@ -317,7 +317,7 @@ const STR = {  en: {
     offsetsDesc:"يمكنك تشغيل الأذان لكل صلاة قبل وقتها أو بعده — مثلاً قبل الفجر بـ 15 دقيقة (للاستعداد)، أو بعد المغرب بـ 5 دقائق.",
     saveOffsets:"حفظ الأوقات",
     aboutTitle:"عن التطبيق",
-    aboutLine1:"My Deen v2.0 — تطبيق إسلامي مجاني. مواقيت الصلاة: Aladhan API؛ القرآن: AlQuran Cloud. بدون إعلانات.",
+    aboutLine1:"My Deen v00 — تطبيق إسلامي مجاني. مواقيت الصلاة: Aladhan API؛ القرآن: AlQuran Cloud. بدون إعلانات.",
     aboutLine2:"جهد صغير لتيسير عبادتك.",
     privacyBtn:"سياسة الخصوصية",
     backToSettings:"← الإعدادات",
@@ -442,7 +442,7 @@ const STR = {  en: {
     offsetsDesc:"প্রত্যেক ওয়াক্তের আজান নামাজের সময়ের চেয়ে আগে বা পরে বাজাতে পারেন — যেমন ফজরে ১৫ মিনিট আগে (প্রস্তুতির জন্য), বা মাগরিবে ৫ মিনিট পরে।",
     saveOffsets:"সময় সংরক্ষণ করুন",
     aboutTitle:"অ্যাপ সম্পর্কে",
-    aboutLine1:"My Deen v2.0 — ফ্রি ইসলামিক অ্যাপ। নামাজের সময়: Aladhan API; কুরআন: AlQuran Cloud। কোনো বিজ্ঞাপন নেই।",
+    aboutLine1:"My Deen v00 — ফ্রি ইসলামিক অ্যাপ। নামাজের সময়: Aladhan API; কুরআন: AlQuran Cloud। কোনো বিজ্ঞাপন নেই।",
     aboutLine2:"আপনাদের দ্বীনি পালন সহজ করতে ছোট একটু প্রচেষ্টা।",
     privacyBtn:"গোপনীয়তা নীতি",
     backToSettings:"← সেটিংস",
@@ -599,7 +599,7 @@ const STR = {  en: {
     offsetsDesc:"ہر نماز کی اذان نماز کے وقت سے پہلے یا بعد میں بجا سکتے ہیں — مثلاً فجر سے ۱۵ منٹ پہلے (تیاری کے لیے)، یا مغرب کے ۵ منٹ بعد۔",
     saveOffsets:"اوقات محفوظ کریں",
     aboutTitle:"ایپ کے بارے میں",
-    aboutLine1:"My Deen v2.0 — مفت اسلامی ایپ۔ نماز کے اوقات: Aladhan API؛ قرآن: AlQuran Cloud۔ کوئی اشتہار نہیں۔",
+    aboutLine1:"My Deen v00 — مفت اسلامی ایپ۔ نماز کے اوقات: Aladhan API؛ قرآن: AlQuran Cloud۔ کوئی اشتہار نہیں۔",
     aboutLine2:"آپ کی دینی عبادت آسان بنانے کی چھوٹی سی کوشش۔",
     privacyBtn:"پرائیویسی پالیسی",
     backToSettings:"← ترتیبات",
@@ -704,7 +704,7 @@ const STR = {  en: {
     offsetsDesc:"Anda boleh memainkan azan bagi setiap solat lebih awal atau lebih lewat daripada waktu solat — contohnya 15 minit sebelum Subuh (untuk bersiap), atau 5 minit selepas Maghrib.",
     saveOffsets:"Simpan waktu",
     aboutTitle:"Tentang Aplikasi",
-    aboutLine1:"My Deen v2.0 — aplikasi Islam percuma. Waktu solat: Aladhan API; Al-Quran: AlQuran Cloud. Tiada iklan.",
+    aboutLine1:"My Deen v00 — aplikasi Islam percuma. Waktu solat: Aladhan API; Al-Quran: AlQuran Cloud. Tiada iklan.",
     aboutLine2:"Usaha kecil untuk memudahkan ibadah anda.",
     privacyBtn:"Dasar Privasi",
     backToSettings:"← Tetapan",
@@ -809,7 +809,7 @@ const STR = {  en: {
     offsetsDesc:"Anda dapat memutar azan untuk setiap sholat lebih awal atau lebih lambat dari waktu sholat — misalnya 15 menit sebelum Subuh (untuk bersiap), atau 5 menit setelah Maghrib.",
     saveOffsets:"Simpan waktu",
     aboutTitle:"Tentang Aplikasi",
-    aboutLine1:"My Deen v2.0 — aplikasi Islam gratis. Waktu sholat: Aladhan API; Al-Qur'an: AlQuran Cloud. Tanpa iklan.",
+    aboutLine1:"My Deen v00 — aplikasi Islam gratis. Waktu sholat: Aladhan API; Al-Qur'an: AlQuran Cloud. Tanpa iklan.",
     aboutLine2:"Usaha kecil untuk memudahkan ibadah Anda.",
     privacyBtn:"Kebijakan Privasi",
     backToSettings:"← Pengaturan",
@@ -914,7 +914,7 @@ const STR = {  en: {
     offsetsDesc:"Her namaz için ezanı namaz vaktinden önce veya sonra çalabilirsiniz — örneğin sabah namazından 15 dakika önce (hazırlanmak için) veya akşam namazından 5 dakika sonra.",
     saveOffsets:"Vakitleri kaydet",
     aboutTitle:"Uygulama Hakkında",
-    aboutLine1:"My Deen v2.0 — ücretsiz İslami uygulama. Namaz vakitleri: Aladhan API; Kur'an: AlQuran Cloud. Reklam yok.",
+    aboutLine1:"My Deen v00 — ücretsiz İslami uygulama. Namaz vakitleri: Aladhan API; Kur'an: AlQuran Cloud. Reklam yok.",
     aboutLine2:"İbadetinizi kolaylaştırmak için küçük bir çaba.",
     privacyBtn:"Gizlilik Politikası",
     backToSettings:"← Ayarlar",
@@ -1019,7 +1019,7 @@ const STR = {  en: {
     offsetsDesc:"می‌توانید اذان هر نماز را زودتر یا دیرتر از وقت نماز پخش کنید — مثلاً ۱۵ دقیقه پیش از فجر (برای آماده شدن)، یا ۵ دقیقه پس از مغرب.",
     saveOffsets:"ذخیره اوقات",
     aboutTitle:"درباره برنامه",
-    aboutLine1:"My Deen v2.0 — برنامه اسلامی رایگان. اوقات نماز: Aladhan API؛ قرآن: AlQuran Cloud. بدون تبلیغات.",
+    aboutLine1:"My Deen v00 — برنامه اسلامی رایگان. اوقات نماز: Aladhan API؛ قرآن: AlQuran Cloud. بدون تبلیغات.",
     aboutLine2:"تلاشی کوچک برای آسان‌تر کردن عبادت شما.",
     privacyBtn:"سیاست حریم خصوصی",
     backToSettings:"← تنظیمات",
@@ -1124,7 +1124,7 @@ const STR = {  en: {
     offsetsDesc:"Vous pouvez jouer l'adhan de chaque prière avant ou après l'heure de la prière — par exemple 15 minutes avant le Fajr (pour se préparer), ou 5 minutes après le Maghrib.",
     saveOffsets:"Enregistrer les horaires",
     aboutTitle:"À propos de l'application",
-    aboutLine1:"My Deen v2.0 — application islamique gratuite. Horaires de prière : Aladhan API ; Coran : AlQuran Cloud. Aucune publicité.",
+    aboutLine1:"My Deen v00 — application islamique gratuite. Horaires de prière : Aladhan API ; Coran : AlQuran Cloud. Aucune publicité.",
     aboutLine2:"Un petit effort pour faciliter votre pratique religieuse.",
     privacyBtn:"Politique de Confidentialité",
     backToSettings:"← Réglages",
@@ -1229,7 +1229,7 @@ const STR = {  en: {
     offsetsDesc:"आप हर नमाज़ की अज़ान नमाज़ के समय से पहले या बाद में बजा सकते हैं — जैसे फ़ज्र से १५ मिनट पहले (तैयारी के लिए), या मग़रिब के ५ मिनट बाद।",
     saveOffsets:"समय सहेजें",
     aboutTitle:"ऐप के बारे में",
-    aboutLine1:"My Deen v2.0 — मुफ़्त इस्लामिक ऐप। नमाज़ के समय: Aladhan API; क़ुरआन: AlQuran Cloud। कोई विज्ञापन नहीं।",
+    aboutLine1:"My Deen v00 — मुफ़्त इस्लामिक ऐप। नमाज़ के समय: Aladhan API; क़ुरआन: AlQuran Cloud। कोई विज्ञापन नहीं।",
     aboutLine2:"आपकी धार्मिक प्रथा को आसान बनाने का एक छोटा प्रयास।",
     privacyBtn:"गोपनीयता नीति",
     backToSettings:"← सेटिंग्स",
@@ -1523,7 +1523,7 @@ const STR = {  en: {
     offsetsDesc:"Unaweza kucheza adhana kwa kila sala mapema au baadaye kuliko wakati wa sala — kwa mfano dakika 15 kabla ya Alfajiri (kujiandaa), au dakika 5 baada ya Magharibi.",
     saveOffsets:"Hifadhi nyakati",
     aboutTitle:"Kuhusu Programu",
-    aboutLine1:"My Deen v2.0 — programu ya Kiislamu ya bure. Nyakat za sala: Aladhan API; Qur'an: AlQuran Cloud. Hakuna matangazo.",
+    aboutLine1:"My Deen v00 — programu ya Kiislamu ya bure. Nyakat za sala: Aladhan API; Qur'an: AlQuran Cloud. Hakuna matangazo.",
     aboutLine2:"Juhudi ndogo ya kurahisisha ibada yako.",
     privacyBtn:"Sera ya Faragha",
     backToSettings:"← Mipangilio",
@@ -1627,7 +1627,7 @@ const STR = {  en: {
     offsetsDesc:"Можно включать азан для каждого намаза раньше или позже времени намаза — например, за 15 минут до фаджра (чтобы подготовиться) или через 5 минут после магриба.",
     saveOffsets:"Сохранить время",
     aboutTitle:"О приложении",
-    aboutLine1:"My Deen v2.0 — бесплатное исламское приложение. Время намазов: Aladhan API; Коран: AlQuran Cloud. Без рекламы.",
+    aboutLine1:"My Deen v00 — бесплатное исламское приложение. Время намазов: Aladhan API; Коран: AlQuran Cloud. Без рекламы.",
     aboutLine2:"Небольшое усилие, чтобы облегчить вашу религиозную практику.",
     privacyBtn:"Политика конфиденциальности",
     backToSettings:"← Настройки",
@@ -1732,7 +1732,7 @@ const STR = {  en: {
     offsetsDesc:"Puedes reproducir el adhan de cada oración antes o después de la hora de la oración — por ejemplo, 15 minutos antes del Fajr (para prepararse), o 5 minutos después del Maghrib.",
     saveOffsets:"Guardar horarios",
     aboutTitle:"Acerca de la Aplicación",
-    aboutLine1:"My Deen v2.0 — aplicación islámica gratuita. Horarios de oración: Aladhan API; Corán: AlQuran Cloud. Sin anuncios.",
+    aboutLine1:"My Deen v00 — aplicación islámica gratuita. Horarios de oración: Aladhan API; Corán: AlQuran Cloud. Sin anuncios.",
     aboutLine2:"Un pequeño esfuerzo para facilitar tu práctica religiosa.",
     privacyBtn:"Política de Privacidad",
     backToSettings:"← Ajustes",
@@ -1837,7 +1837,7 @@ const STR = {  en: {
     offsetsDesc:"Du kannst den Adhan für jedes Gebet früher oder später als die Gebetszeit abspielen — z. B. 15 Minuten vor Fajr (zur Vorbereitung) oder 5 Minuten nach Maghrib.",
     saveOffsets:"Zeiten speichern",
     aboutTitle:"Über die App",
-    aboutLine1:"My Deen v2.0 — kostenlose islamische App. Gebetszeiten: Aladhan API; Koran: AlQuran Cloud. Keine Werbung.",
+    aboutLine1:"My Deen v00 — kostenlose islamische App. Gebetszeiten: Aladhan API; Koran: AlQuran Cloud. Keine Werbung.",
     aboutLine2:"Ein kleiner Beitrag, um deine religiöse Praxis zu erleichtern.",
     privacyBtn:"Datenschutz",
     backToSettings:"← Einstellungen",
@@ -6945,10 +6945,10 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 59; // Fix #97 Build56 pixel-close to approved ui-10-bigger/03-dhuhr: transparent glass dome countdown, gold SVG line icons, raised Quran nav unclipped; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 0; // Boss final version 00 — lifetime, no more updates // Fix #97 Build56 pixel-close to approved ui-10-bigger/03-dhuhr: transparent glass dome countdown, gold SVG line icons, raised Quran nav unclipped; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
-  if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
+  if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(String(APP_BUILD_NUMBER).padStart(2,"0"));
 }
 function fillSettings(){
   renderAboutVersion(); // Fix #62: the installed build, provable on the phone
