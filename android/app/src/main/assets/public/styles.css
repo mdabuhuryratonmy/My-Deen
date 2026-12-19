@@ -1918,3 +1918,5 @@ body.home-bg .arcbox .ring-next-at{width:calc(100% + 19vw);margin-left:-4vw;font
 body.home-bg .arcbox .ring-remain{font-size:10vw}
 body.home-bg .arcbox .ring-center{padding-right:21vw}
 body.home-bg .arcbox .ring-next-at{width:calc(100% + 21vw)}
+body.home-bg .arcbox .ring-remain{font-size:9.2vw}
+.ring-hourglass{width:17vw;height:17vw;margin-top:-8.5vw}
