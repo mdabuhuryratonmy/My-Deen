@@ -2121,3 +2121,6 @@ body.home-bg .optrow .opt{border-radius:3.6vw}
 .ring-hourglass{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,243,196,.28) 55%,rgba(212,175,55,.20))}
 nav#bottom-nav{background:rgba(255,255,255,.50)}
 .arc-palm{width:13vw;opacity:.42}
+/* Fix #104g date pill year fully visible */
+.date-pill{flex:1.16}.date-pill:last-child{flex:1}
+.date-pill small{font-size:2.32vw}
