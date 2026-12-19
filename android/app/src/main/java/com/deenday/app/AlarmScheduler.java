@@ -122,7 +122,7 @@ public final class AlarmScheduler {
        the service cannot start or fails before the azan audibly
        starts. The bump deletes + recreates every sounding channel
        (azan-v3 included) once on next open. */
-    public static final int CHANNEL_VERSION = 11; // Fix #91: 10->11 azan-v3 recreated with USAGE_ALARM
+    public static final int CHANNEL_VERSION = 12; // Fix #97: 11->12 pre-azan channels recreated with USAGE_ALARM (DND/notification-volume cannot silence the fallback)
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -245,18 +245,35 @@ public final class AlarmScheduler {
                 || "iftar".equals(_type) || "forbidden".equals(_type)
                 || _type.startsWith("duha");
             if (_prayerFamily) { try { alarm.put("clock", true); } catch (Exception ignored) {} }
+            PendingIntent pi = pendingIntent(ctx, alarm);
             if (alarm.optBoolean("clock", false)) {
-                Intent show = new Intent(ctx, MainActivity.class);
-                show.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show,
-                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pendingIntent(ctx, alarm));
-                return true;
+                try {
+                    Intent show = new Intent(ctx, MainActivity.class);
+                    show.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show,
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
+                    return true;
+                } catch (Exception clockFailed) {
+                    // Fix #97: a refused setAlarmClock (OEM policy /
+                    // SecurityException) must not leave the azan
+                    // unarmed — fall through to the exact/inexact
+                    // paths below instead of returning false.
+                }
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                return false;
+            boolean exactOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
+            if (exactOk) {
+                try {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                    return true;
+                } catch (Exception exactFailed) { /* fall through to inexact */ }
             }
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(ctx, alarm));
+            // Fix #97: last resort — an inexact allow-while-idle alarm
+            // (Android 14+ denies SCHEDULE_EXACT_ALARM by default; the
+            // manifest now also declares USE_EXACT_ALARM for this
+            // alarm-clock app, but if every exact path is still
+            // refused, a slightly-inexact azan beats no azan at all).
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             return true;
         } catch (Exception e) {
             return false;
@@ -543,6 +560,16 @@ public final class AlarmScheduler {
             // azan at all, and it only ever sounds when the media
             // path already failed, so the azan never plays twice.
             nm.deleteNotificationChannel("azan-v2");
+            // Fix #97: heal an azan-v3 channel that exists but cannot
+            // sound (muted / importance lowered / sound stripped by a
+            // backup restore) — createChannel alone leaves an existing
+            // channel untouched forever, so the fallback stayed silent.
+            try {
+                android.app.NotificationChannel _az3 = nm.getNotificationChannel("azan-v3");
+                if (_az3 != null && (_az3.getImportance() < NotificationManager.IMPORTANCE_HIGH || _az3.getSound() == null)) {
+                    nm.deleteNotificationChannel("azan-v3");
+                }
+            } catch (Exception ignored) {}
             createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",
                     NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM); // Fix #91
             // Fix #38: silent azan channel — a "নিঃশব্দ" alarm posts here,
@@ -563,7 +590,7 @@ public final class AlarmScheduler {
             // never updates an existing channel, so only a new channel
             // id fixes it. The old channel is deleted.
             createChannel(nm, ctx, "preazan-v2", "Pre-azan reminders", "Waqt announcement 5 and 2 minutes before each prayer",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_ALARM); // Fix #97
             nm.deleteNotificationChannel("preazan");
             // Fix #59: per-waqt pre-azan channels — each waqt's T-5/T-2
             // reminders post on their own HIGH-importance channel whose
@@ -572,17 +599,17 @@ public final class AlarmScheduler {
             // Friday Dhuhr posts on preazan-jumuah. preazan-v2 above
             // stays for stale alarms until the JS re-sync replaces them.
             createChannel(nm, ctx, "preazan-fajr", "Pre-azan reminders (Fajr)", "Fajr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_fajr);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_fajr, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "preazan-dhuhr", "Pre-azan reminders (Dhuhr)", "Dhuhr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_dhuhr);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_dhuhr, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "preazan-asr", "Pre-azan reminders (Asr)", "Asr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_asr);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_asr, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "preazan-maghrib", "Pre-azan reminders (Maghrib)", "Maghrib reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_maghrib);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_maghrib, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "preazan-isha", "Pre-azan reminders (Isha)", "Isha reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_isha);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_isha, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "preazan-jumuah", "Pre-azan reminders (Jumu'ah)", "Friday Jumu'ah reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_jumuah);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_jumuah, AudioAttributes.USAGE_ALARM); // Fix #97
             createChannel(nm, ctx, "tahajjud", "Tahajjud", "Tahajjud notification (no azan)",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
             createChannel(nm, ctx, "sehri", "Sehri", "Sehri alarm",

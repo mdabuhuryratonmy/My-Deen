@@ -59,6 +59,17 @@ public class PrayerAlarmPlugin extends Plugin {
             call.reject("alarms array is required");
             return;
         }
+        // Fix #97: an EMPTY list is "no information" (JS timings not
+        // loaded yet), never "cancel every azan". Refuse it and keep
+        // the stored/armed alarms exactly as they are.
+        if (alarms.length() == 0) {
+            JSObject kept = new JSObject();
+            kept.put("scheduled", AlarmScheduler.readStored(getContext()).length());
+            kept.put("skipped", 0);
+            kept.put("kept", true);
+            call.resolve(kept);
+            return;
+        }
         int scheduled = 0, skipped = 0;
         JSONArray next = new JSONArray();
         try {
@@ -78,6 +89,20 @@ public class PrayerAlarmPlugin extends Plugin {
                     }
                     if (!stillListed) AlarmScheduler.cancel(getContext(), oldId);
                 } catch (Exception ignored) {}
+            }
+            // Fix #97: cancel zombie PendingIntents for known prayer-
+            // family ids that are not in the new list, even when they
+            // are no longer in storage (the stored-only cancel above
+            // could never reach them, so an orphaned alarm kept
+            // firing/re-arming with stale wording). Dhikr ids
+            // (401/501) are deliberately not in this family list.
+            int[] familyIds = {1,2,3,4,5,31,32,33,34,35,36,37,38,41,42,43,44,51,52,53,54,55};
+            for (int fid : familyIds) {
+                boolean listed = false;
+                for (int j = 0; j < alarms.length(); j++) {
+                    if (alarms.getJSONObject(j).optInt("id", -1) == fid) { listed = true; break; }
+                }
+                if (!listed) AlarmScheduler.cancel(getContext(), fid);
             }
             for (int i = 0; i < alarms.length(); i++) {
                 JSONObject a = alarms.getJSONObject(i);
@@ -116,6 +141,12 @@ public class PrayerAlarmPlugin extends Plugin {
         int cancelled = 0;
         JSONArray stored = AlarmScheduler.readStored(getContext());
         JSONArray kept = new JSONArray();
+        // Fix #97: cancel the AlarmManager PendingIntent for EVERY
+        // requested id, stored or not — before this, an id missing
+        // from storage (legacy/zombie alarm) was never cancelled.
+        try {
+            if (ids != null) for (int j = 0; j < ids.length(); j++) AlarmScheduler.cancel(getContext(), ids.getInt(j));
+        } catch (Exception ignored) {}
         try {
             for (int i = 0; i < stored.length(); i++) {
                 JSONObject a = stored.getJSONObject(i);
@@ -202,6 +233,39 @@ public class PrayerAlarmPlugin extends Plugin {
         // Fix #25: battery exemption (Doze) decides whether alarms ring
         // while the phone sleeps.
         ret.put("batteryExempt", batteryExempt());
+        // Fix #97 diagnostic: next armed fire time + last receiver
+        // fire (written by AlarmReceiver) + alarm-stream volume, so
+        // "azan did not sound" is provable from the Alarm page state
+        // instead of guessed: never armed / fired stale / fired but
+        // volume 0 are three different failures.
+        try {
+            JSONArray stored = AlarmScheduler.readStored(getContext());
+            long nextAt = 0;
+            for (int i = 0; i < stored.length(); i++) {
+                long at = stored.getJSONObject(i).optLong("at", 0);
+                if (at > 0 && (nextAt == 0 || at < nextAt)) nextAt = at;
+            }
+            ret.put("nextAlarmAt", nextAt);
+            android.content.SharedPreferences dp =
+                    getContext().getSharedPreferences(AlarmScheduler.PREFS, Context.MODE_PRIVATE);
+            ret.put("lastFireAt", dp.getLong("last_fire_at", 0));
+            ret.put("lastFireSchedAt", dp.getLong("last_fire_sched_at", 0));
+            ret.put("lastFireType", dp.getString("last_fire_type", ""));
+            ret.put("lastFireStale", dp.getBoolean("last_fire_stale", false));
+            ret.put("lastFireFgsOk", dp.getBoolean("last_fire_fgs_ok", false));
+            android.media.AudioManager am =
+                    (android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                ret.put("alarmVolume", am.getStreamVolume(android.media.AudioManager.STREAM_ALARM));
+                ret.put("alarmVolumeMax", am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM));
+                ret.put("ringerMode", am.getRingerMode());
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                android.app.NotificationManager nm =
+                        (android.app.NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+                ret.put("dndFilter", nm != null ? nm.getCurrentInterruptionFilter() : -1);
+            }
+        } catch (Exception ignored) {}
         call.resolve(ret);
     }
 

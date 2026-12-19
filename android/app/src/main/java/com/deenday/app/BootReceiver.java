@@ -15,7 +15,21 @@ import org.json.JSONObject;
 public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (intent == null || !Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) return;
+        // Fix #97: re-arm not only on BOOT_COMPLETED but also after
+        // an app update (MY_PACKAGE_REPLACED — alarms/channels must
+        // heal without waiting for the next app open), a clock change
+        // (TIME_SET) or a timezone change (TIMEZONE_CHANGED), and on
+        // ColorOS-style quick boot. Stored absolute times are
+        // advanced past "now" by whole days exactly as on boot; the
+        // JS re-sync on next open recomputes exact prayer times.
+        String action = intent == null ? null : intent.getAction();
+        boolean rearm = Intent.ACTION_BOOT_COMPLETED.equals(action)
+                || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+                || Intent.ACTION_TIME_CHANGED.equals(action)
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+                || "android.intent.action.QUICKBOOT_POWERON".equals(action);
+        if (!rearm) return;
+        try { AlarmScheduler.ensureChannels(context); } catch (Exception ignored) {}
         try {
             JSONArray stored = AlarmScheduler.readStored(context);
             JSONArray updated = new JSONArray();

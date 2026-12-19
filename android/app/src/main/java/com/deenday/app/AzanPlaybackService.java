@@ -203,6 +203,8 @@ public class AzanPlaybackService extends Service {
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
+                // Fix #97: release the previous lock instead of leaking it until timeout.
+                try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
                 wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyDeen:azan");
                 wakeLock.setReferenceCounted(false);
                 wakeLock.acquire(10 * 60 * 1000L);
@@ -232,7 +234,14 @@ public class AzanPlaybackService extends Service {
         // comes from the MediaPlayer only, never the channel.
         Notification n = buildNotification(id, title, body, "azan-v2-silent");
         try {
-            startForeground(id, n);
+            // Fix #97: pass the FGS type explicitly (Android 14+
+            // targetSdk 34+ requires the type to be stated; the
+            // 2-arg call relied on manifest inference).
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(id, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(id, n);
+            }
         } catch (Exception e) {
             // Fix #80: a non-queued azan/dhikr clip that cannot even
             // go foreground posts its sounding fallback (azan-v3 /
@@ -262,6 +271,7 @@ public class AzanPlaybackService extends Service {
     @Override
     public void onDestroy() {
         playbackGeneration++;
+        try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {} // Fix #97
         stopPlayback();
         clipQueue.clear();
         clipPlaying = false;
@@ -320,8 +330,15 @@ public class AzanPlaybackService extends Service {
             // USAGE_NOTIFICATION (Fix #43 — it must not go silent if
             // media volume is 0). The focus request below uses the same
             // attributes, so focus follows the same stream.
+            // Fix #97: prayer-family clips (azan + per-waqt pre-azan
+            // voice clips) play on the ALARM stream — media volume at
+            // 0 / DND silenced the pre-azan reminder on USAGE_MEDIA.
+            // Dhikr clips (durood/istighfar) stay on USAGE_MEDIA:
+            // Boss asked for the media buttons to control those.
+            boolean alarmClip = start.isAzan() || start.clip.startsWith("reminder");
+            if (alarmClip) AlarmReceiver.ensureAlarmVolume(this); // Fix #97: alarm volume 0 = silent azan
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(start.resId == R.raw.azan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA) // Fix #91: azan on alarm stream (notification volume/DND silenced it)
+                    .setUsage(alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             // Fix #43: retry focus (a transient holder may release it);
@@ -370,6 +387,17 @@ public class AzanPlaybackService extends Service {
             try {
                 mp.start();
                 start.started = true;
+                // Fix #97 watchdog: if completion/error never arrives
+                // (OEM player wedge), finish anyway so clipPlaying can
+                // never stick true and queue every later reminder
+                // forever. Duration + 30 s, generation-guarded.
+                try {
+                    int dur = mp.getDuration();
+                    if (dur > 0) {
+                        new android.os.Handler(android.os.Looper.getMainLooper())
+                                .postDelayed(() -> finishPlayback(gen), dur + 30000L);
+                    }
+                } catch (Exception ignored) {}
             } catch (Exception ignored) {
                 // Fix #71: start() itself failed — dhikr fallback, as above.
                 postSoundingFallback(start, gen);
@@ -403,11 +431,17 @@ public class AzanPlaybackService extends Service {
         path, before any thread ran). */
     private void postSoundingFallback(ClipStart start, int gen) {
         try {
-            if (start == null || (!start.isDhikr() && !start.isAzan())) return;
+            // Fix #97: pre-azan clips get their sounding-channel
+            // fallback too (before this, an FGS that started but a
+            // player that failed = silent visual only).
+            if (start == null || (!start.isDhikr() && !start.isAzan() && !start.clip.startsWith("reminder"))) return;
             if (gen >= 0 && gen != playbackGeneration) return;
             if (!start.fallbackPosted.compareAndSet(false, true)) return;
             AlarmScheduler.ensureChannels(this);
             String channel = start.isAzan() ? "azan-v3"
+                    : start.clip.startsWith("reminder")
+                    ? ("reminder".equals(start.clip) ? "preazan-v2"
+                       : "preazan-" + start.clip.substring("reminder_".length()))
                     : "istighfar".equals(start.clip)
                     ? "dhikr-istighfar-v5" : "dhikr-durood-v5";
             NotificationManagerCompat.from(this).notify(start.id,

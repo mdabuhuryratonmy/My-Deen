@@ -190,25 +190,53 @@ public class AlarmReceiver extends BroadcastReceiver {
             // (no permission needed) — see the class note. The visual
             // is silent whenever the service started the clip.
             String visualChannel = type;
+            boolean diagFgsOk = false; // Fix #97 diagnostic
             if ("azan-v2".equals(type)) {
                 // Fix #65: a stale azan never rings (see the class note).
                 boolean fgsOk = false;
                 if (!stale) fgsOk = startClipService(context, id, title, body, "azan");
-                visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";
+                diagFgsOk = fgsOk;
+                // Fix #97: if the foreground service cannot start, play
+                // the azan DIRECTLY from this receiver before relying
+                // on the azan-v3 channel — a channel sound needs the
+                // notification permission, which is OFF on Boss's phone
+                // by his own order, so the channel fallback alone was
+                // silent there. Direct play started = visual stays
+                // silent (never twice); direct play failed = azan-v3.
+                boolean directOk = (!stale && !fgsOk) && playFallbackClip(context, "azan", true);
+                visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";
             } else if (type.startsWith("preazan")) {
                 boolean fgsOk = false;
                 // Fix #65: a stale pre-azan never speaks — and it must not
                 // fall back to the sounding channel either, or the guard
                 // would be defeated; the visual posts silently.
-                if (!stale) fgsOk = startClipService(context, id, title, body, clipForPreazan(type, intent.getStringExtra("prayerId")));
-                visualChannel = fgsOk ? "prayer-visual" : (stale ? "prayer-visual" : type);
+                String clip97 = clipForPreazan(type, intent.getStringExtra("prayerId"));
+                if (!stale) fgsOk = startClipService(context, id, title, body, clip97);
+                diagFgsOk = fgsOk;
+                boolean directOk = (!stale && !fgsOk) && playFallbackClip(context, clip97, true); // Fix #97
+                visualChannel = (fgsOk || directOk) ? "prayer-visual" : (stale ? "prayer-visual" : type);
             } else if (type.startsWith("dhikr-")) {
                 boolean soundOn = intent.getBooleanExtra("soundOn", true);
                 boolean fgsOk = false;
-                if (soundOn) fgsOk = startClipService(context, id, title, body, "dhikr-istighfar".equals(type) ? "istighfar" : "durood");
-                visualChannel = fgsOk ? "prayer-visual"
+                String clip97 = "dhikr-istighfar".equals(type) ? "istighfar" : "durood";
+                if (soundOn) fgsOk = startClipService(context, id, title, body, clip97);
+                diagFgsOk = fgsOk;
+                boolean directOk = (soundOn && !fgsOk) && playFallbackClip(context, clip97, false); // Fix #97: dhikr stays media-usage
+                visualChannel = (fgsOk || directOk) ? "prayer-visual"
                         : (soundOn ? ("dhikr-istighfar".equals(type) ? "dhikr-istighfar-v5" : "dhikr-durood-v5") : "prayer-visual");
             }
+            // Fix #97 diagnostic: record every fire so the next
+            // "azan did not sound" is provable (never fired vs fired
+            // stale vs FGS refused) via PrayerAlarm.getStatus.
+            try {
+                context.getSharedPreferences("mydeen", Context.MODE_PRIVATE).edit()
+                        .putLong("last_fire_at", System.currentTimeMillis())
+                        .putLong("last_fire_sched_at", schedAt)
+                        .putString("last_fire_type", type)
+                        .putBoolean("last_fire_stale", stale)
+                        .putBoolean("last_fire_fgs_ok", diagFgsOk)
+                        .apply();
+            } catch (Exception ignored) {}
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, visualChannel)
                     // Fix #14: was android.R.drawable.ic_dialog_info (the
                     // generic "i" in the screenshot). Small icon is the
@@ -334,6 +362,82 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
     }
 
+    /* Fix #97: direct-play fallback when the foreground service
+       cannot start (ColorOS background-FGS refusal). Plays the clip
+       from this receiver process with a wake lock; the broadcast
+       itself finishes normally (holding goAsync for a 3.5-minute
+       azan would ANR), so this is best-effort — but unlike the
+       sounding-channel fallback it needs NO notification
+       permission, which is off on Boss's phone. Returns true only
+       when playback actually started. */
+    private static android.media.MediaPlayer fallbackPlayer;
+    private static android.os.PowerManager.WakeLock fallbackWakeLock;
+    private static synchronized boolean playFallbackClip(Context context, String clip, boolean alarmUsage) {
+        try {
+            int resId;
+            switch (clip == null ? "" : clip) {
+                case "azan": resId = R.raw.azan; break;
+                case "reminder_fajr": resId = R.raw.reminder_fajr; break;
+                case "reminder_dhuhr": resId = R.raw.reminder_dhuhr; break;
+                case "reminder_asr": resId = R.raw.reminder_asr; break;
+                case "reminder_maghrib": resId = R.raw.reminder_maghrib; break;
+                case "reminder_isha": resId = R.raw.reminder_isha; break;
+                case "reminder_jumuah": resId = R.raw.reminder_jumuah; break;
+                case "durood": resId = R.raw.durood; break;
+                case "istighfar": resId = R.raw.istighfar; break;
+                default: resId = R.raw.reminder; break;
+            }
+            if (alarmUsage) ensureAlarmVolume(context);
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) context.getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    if (fallbackWakeLock != null && fallbackWakeLock.isHeld()) fallbackWakeLock.release();
+                    fallbackWakeLock = pm.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "MyDeen:azan-fallback");
+                    fallbackWakeLock.setReferenceCounted(false);
+                    fallbackWakeLock.acquire(600000L);
+                }
+            } catch (Exception ignored) {}
+            if (fallbackPlayer != null) { try { fallbackPlayer.release(); } catch (Exception ignored) {} fallbackPlayer = null; }
+            android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                    .setUsage(alarmUsage ? android.media.AudioAttributes.USAGE_ALARM
+                                         : android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            mp.setDataSource(context, android.net.Uri.parse("android.resource://" + context.getPackageName() + "/" + resId));
+            mp.setVolume(1.0f, 1.0f);
+            mp.setOnCompletionListener(m -> releaseFallback());
+            mp.setOnErrorListener((m, what, extra) -> { releaseFallback(); return true; });
+            mp.prepare();
+            mp.start();
+            fallbackPlayer = mp;
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static synchronized void releaseFallback() {
+        try { if (fallbackPlayer != null) fallbackPlayer.release(); } catch (Exception ignored) {}
+        fallbackPlayer = null;
+        try { if (fallbackWakeLock != null && fallbackWakeLock.isHeld()) fallbackWakeLock.release(); } catch (Exception ignored) {}
+    }
+
+    /** Fix #97: an azan on the alarm stream is silent when the alarm
+        volume is 0 — raise it to half (and leave it there, like a
+        clock alarm the user set) so the azan is actually heard. */
+    static void ensureAlarmVolume(Context context) {
+        try {
+            android.media.AudioManager am =
+                    (android.media.AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) == 0) {
+                int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
+                am.setStreamVolume(android.media.AudioManager.STREAM_ALARM,
+                        Math.max(1, max / 2), 0);
+            }
+        } catch (Exception ignored) {}
+    }
+
     /** The bundled clip for a pre-azan alarm type ("preazan-fajr" →
         "reminder_fajr", ...). A legacy "preazan-v2" alarm has no waqt
         in its type, so its prayerId decides; Dhuhr on a Friday is the
@@ -384,6 +488,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                         synchronized (lock) { done[0] = true; lock.notifyAll(); }
                     }
                 });
+                // Fix #97: announcement on the ALARM stream (like the
+                // azan clip) — the TTS default follows media volume,
+                // so media-at-0 silenced the spoken waqt name.
+                try {
+                    tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build());
+                } catch (Exception ignored) {}
                 tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "preazan");
             });
             synchronized (lock) {
