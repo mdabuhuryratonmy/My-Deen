@@ -1752,3 +1752,67 @@ body.home-bg .pillrow .pill,body.home-bg .date-pill{background:rgba(255,255,255,
 #bottom-nav{left:3vw;right:3vw;background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
 .glossy-ic{width:34px;height:34px;object-fit:contain}
 .nav-glossy{width:38px;height:38px}
+
+/* Fix #99 Build58 literal template proportions (ui-10-bigger/03-dhuhr) */
+body.home-bg #app{padding:1.2dvh 4.5vw 11dvh;max-width:560px;margin:0 auto}
+body.home-bg header{padding:0}
+body.home-bg .head-row{grid-template-columns:15vw 1fr 12vw;max-width:500px}
+.header-avatar{width:13.5vw;height:13.5vw;max-width:58px;max-height:58px;border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,60,40,.25)}
+.header-loc{width:11vw;height:11vw;max-width:48px;max-height:48px;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,60,40,.2)}
+body.home-bg .greet-top{font-size:3.4vw}
+body.home-bg header .brand h1{font-size:9.5vw}
+body.home-bg header .brand small.brand-sub{font-size:3.1vw}
+body.home-bg header .dates{margin-top:1.4dvh;gap:2.5vw}
+.date-pill{border-radius:18px;padding:1dvh 3vw;background:rgba(255,255,255,.62)}
+.date-pill b{font-size:3.6vw}.date-pill small{font-size:2.9vw}
+body.home-bg main{padding-top:1.6dvh}
+body.home-bg .arcbox{width:86%;margin:2.2dvh auto 0;height:25.5dvh;border-radius:50% 50% 26px 26px/22% 22% 26px 26px;background:rgba(255,255,255,.34)!important}
+body.home-bg .arcbox .ring-center{padding:2.2dvh 18vw 1dvh 6vw}
+body.home-bg .ring-kicker{font-size:3.4vw;padding:.4dvh 4vw}
+body.home-bg .arcbox .ring-next-name{font-size:10.5vw}
+.ring-next-en{font-size:4.2vw}
+body.home-bg .arcbox .ring-remain{font-size:11vw}
+.ring-units{gap:11vw;font-size:3vw}
+.ring-hourglass{width:16vw;height:16vw;max-width:72px;max-height:72px;right:4vw}
+body.home-bg .arcbox .ring-next-at{font-size:3.2vw;width:calc(100% + 18vw);margin-left:-6vw}
+body.home-bg .pillrow{margin:1.6dvh 1vw .8dvh;gap:2vw}
+body.home-bg .pillrow .pill{border-radius:17px;padding:.9dvh 2.5vw;background:rgba(255,255,255,.66)}
+body.home-bg .pillrow .pill b{font-size:3.5vw}body.home-bg .pillrow .pill small{font-size:3.1vw}
+body.home-bg #view-home #prayer-list{gap:.75dvh;margin:0 1vw}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:5.6dvh;border-radius:17px;padding:.5dvh 3vw;background:rgba(255,255,255,.66)}
+body.home-bg #view-home #prayer-list .p-ic{width:10vw;height:10vw;max-width:44px;max-height:44px;background:rgba(255,255,255,.75);border:none}
+body.home-bg #view-home #prayer-list .p-ic img{width:8vw;height:8vw;max-width:36px;max-height:36px;object-fit:contain}
+body.home-bg #view-home #prayer-list .p-name b{font-size:4.4vw}
+body.home-bg #view-home #prayer-list .p-name small{font-size:3.6vw}
+body.home-bg #view-home #prayer-list .p-range{font-size:4vw}
+body.home-bg #view-home #prayer-list .done-circle{width:7.5vw;height:7.5vw;max-width:32px;max-height:32px}
+body.home-bg .optrow{margin:1.2dvh 1vw 0;gap:2.5vw}
+body.home-bg .optrow .opt{border-radius:17px;padding:1dvh 3vw;background:rgba(255,255,255,.66)}
+.opt-txt b{font-size:3.8vw}body.home-bg .optrow .opt small{font-size:3vw}
+nav#bottom-nav{left:3.5vw;right:3.5vw;bottom:1.6dvh;border-radius:30px;padding:1dvh 2vw .8dvh;background:rgba(255,255,255,.72)}
+#bottom-nav button .nav-glossy{width:9vw;height:9vw;max-width:40px;max-height:40px}
+#bottom-nav .nav-lbl{font-size:3vw}
+#bottom-nav button.nav-quran-centre .ic-gold{width:17vw;height:17vw;max-width:72px;max-height:72px;margin-top:-6dvh}
+#bottom-nav button.nav-quran-centre .nav-glossy{width:11vw;height:11vw;max-width:48px;max-height:48px}
+/* Fix #99b fit one screen like template */
+body.home-bg .arcbox{height:23dvh;margin-top:1.6dvh}
+body.home-bg .arcbox .ring-remain{font-size:9.8vw}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:5.15dvh}
+body.home-bg .greet-top,body.home-bg header .brand small.brand-sub{text-shadow:0 1px 8px rgba(255,255,255,.9),0 0 2px #fff}
+body.home-bg header .brand h1{text-shadow:0 1px 10px rgba(255,255,255,.85)}
+body.home-bg .arcbox{height:21.5dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.85dvh}
+body.home-bg .arcbox .ring-next-name{font-size:9.5vw}
+body.home-bg #app{padding-bottom:10dvh}
+.header-avatar{width:11.5vw;height:11.5vw}
+body.home-bg header .brand h1{font-size:8.2vw}
+body.home-bg .arcbox{height:20.5dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.55dvh}
+body.home-bg .optrow .opt{padding:.7dvh 3vw}
+body.home-bg .arcbox{height:19dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.35dvh}
+body.home-bg .pillrow{margin-top:1.1dvh}
+body.home-bg .arcbox .ring-center{padding-top:1.4dvh}
+body.home-bg .arcbox .ring-next-name{font-size:8.6vw;line-height:1.05}
+body.home-bg .arcbox .ring-remain{font-size:9vw;line-height:1.05}
+.ring-next-en{font-size:3.8vw}
