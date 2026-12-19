@@ -1742,3 +1742,13 @@ body.home-bg #view-home #prayer-list .p-name b{font-weight:600}
 body.home-bg .arcbox::before{border-top:2px solid #be9632;border-left:2px solid #be9632;z-index:2}
 body.home-bg .optrow .opt small{font-size:9px}
 .opt-ic svg{width:22px;height:22px}
+
+/* Fix #98 Build57 100% same approved ui-10-bigger proportions */
+body.home-bg #app{padding-left:7.5vw;padding-right:5vw}
+body.home-bg .home-head{justify-content:flex-start;text-align:left}
+body.home-bg .arcbox{width:82%;margin-left:2%;margin-right:auto;border-radius:46% 46% 28px 28px/18% 18% 28px 28px;background:rgba(255,255,255,.22);backdrop-filter:blur(3px)}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:38px;background:rgba(255,255,255,.55);backdrop-filter:blur(4px)}
+body.home-bg .pillrow .pill,body.home-bg .date-pill{background:rgba(255,255,255,.55)}
+#bottom-nav{left:3vw;right:3vw;background:rgba(255,255,255,.55);backdrop-filter:blur(6px)}
+.glossy-ic{width:34px;height:34px;object-fit:contain}
+.nav-glossy{width:38px;height:38px}
