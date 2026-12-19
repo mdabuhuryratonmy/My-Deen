@@ -1,7 +1,7 @@
 
 /* My Deen v2.0 — free Islamic app. Data: Aladhan (prayer times) + AlQuran Cloud (Quran).
    All personal data stays in localStorage on the device. No accounts, no ads.
-   Optional profile is local-only; login is never required. */
+   Optional profile (photo + name) is local-only, on this phone. */
 "use strict";
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -211,7 +211,7 @@ const STR = {  en: {
     plus30:"+30 min",
     exactTime:"Exact time",
     calendarTitle:"Calendar",
-    profileDescFull:"Your name stays only on your phone — it is never sent to any server, and no login is needed.",
+    profileDescFull:"Your name and photo stay only on your phone — they are never sent to any server.",
     namePlaceholder:"Name",
     editNameBtn:"✏️ Change name",
     remindSoundLabel:"🔔 Reminder sound",
@@ -493,7 +493,7 @@ const STR = {  en: {
     plus30:"+৩০ মিনিট",
     exactTime:"সময়মতো",
     calendarTitle:"ক্যালেন্ডার",
-    profileDescFull:"আপনার নাম শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না, কোনো লগইন লাগে না।",
+    profileDescFull:"আপনার নাম ও ছবি শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না।",
     namePlaceholder:"নাম",
     editNameBtn:"✏️ নাম বদলান",
     remindSoundLabel:"🔔 রিমাইন্ডারের শব্দ",
@@ -1945,7 +1945,7 @@ const Lb = (bn, en) => { const l = settings.lang; if (l==="bn") return bn;
 /* ---------------- settings ---------------- */
 const DEFAULTS = {city:"", country:"", countryCode:"", cityBn:"", cityEn:"", lat:null, lon:null, method:0, school:0, schoolExplicit:false,
   lang:"en", theme:"dark", azan:true, adhan:"a1", reciter:"ar.alafasy", notif:false, tasbihTarget:33,
-  autoLoc:true, useCoords:false, profileName:"", gmail:"", duroodOnUnlock:true, duroodRemindSound:"reminder", duroodAppSettingsOpened:false, learnMadhhab:"hanafi",
+  autoLoc:true, useCoords:false, profileName:"", duroodOnUnlock:true, duroodRemindSound:"reminder", duroodAppSettingsOpened:false, learnMadhhab:"hanafi",
   dailyNotif:true, duroodRemOn:true, duroodRemMin:30, duroodRemSound:true, astaghRemOn:true, astaghRemMin:30, astaghRemSound:true,
   /* Location identity: locId names the CURRENT location ("c:lat,lon" for
      coordinate locations, "n:city|country" for city-name ones). The
@@ -2007,8 +2007,14 @@ function migrateAlarmSounds(){
   Object.keys(settings.alarmSound||{}).forEach(k=>{ settings.alarmSound[k]=normalizeSounds(settings.alarmSound[k]); });
 }
 migrateAlarmSounds();
-/* Fix #95: profile photo restored at Boss order (local-only data URL) */
 function saveSettings(){ try { LS.setItem("dd_settings", JSON.stringify(settings)); } catch(e){} }
+/* Part C: there is no login at all — the profile is photo + name only.
+   Purge any legacy email/password-hash/login fields an older build
+   saved, so they do not linger on the phone. */
+if ("profileEmail" in settings || "passHash" in settings || "loggedIn" in settings || "gmail" in settings){
+  delete settings.profileEmail; delete settings.passHash; delete settings.loggedIn; delete settings.gmail;
+  saveSettings();
+}
 /* Location is NEVER pre-set (owner's rule, 2026-11-17): no default city,
    no saved city carried over. This one-time wipe clears any location an
    older version stored (the old build shipped with Ipoh pre-set), so
@@ -2315,7 +2321,10 @@ async function fetchTimings(){
     if (!hijriInfo) hijriInfo = hijriFromGregorian(locNow());
     /* Fix #81 (Boss): method 17 (JAKIM) local times are ihtiyat-tuned
        below — the API must not overwrite them with untuned times. */
-    if (effMethod() !== 17) fetchTimingsFromApi(date).then(ok=>{ if (ok){ try { renderDates(); renderPrayers(); renderHomeLocation(); } catch(e){} } }).catch(()=>{});
+    /* Fix #97: when the API refines the local times, re-arm the native
+       alarms on the refined times too — before this the alarms stayed
+       armed on the on-device times (minutes off) until the next open. */
+    if (effMethod() !== 17) fetchTimingsFromApi(date).then(ok=>{ if (ok){ try { renderDates(); renderPrayers(); renderHomeLocation(); syncPrayerAlarms(); } catch(e){} } }).catch(()=>{});
     return true;
   }
   if (await fetchTimingsFromApi(date)) return true;
@@ -3140,40 +3149,112 @@ function togglePrayer(pid){
     return;
   }
   l[k][pid] = !l[k][pid]; store.set("salah", l);
-  renderPrayers(); renderTracker();
+  renderPrayers(); renderTracker(); renderSalahHistory();
   toast(l[k][pid] ? (Lb("আলহামদুলিল্লাহ, নামাজের হিসাব রাখা হলো ✓", "Alhamdulillah, marked ✓")) : "");
 }
+/* Part C: visible prayer tracking, all from the existing salah done
+   log (store "salah": {"YYYY-MM-DD":{Fajr:true,...}}). A day counts as
+   "prayed" when at least one waqt is marked; full days are 5/5. Future
+   days never count toward a month total. */
+function salahDayCount(log, key){
+  const day = (log && log[key]) || {};
+  return PRAYER_IDS.filter(pid=>day[pid]).length;
+}
+function salahMonthStats(year, month, log=salahLog()){
+  const now = locNow();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  let lastDay = daysInMonth;
+  if (year > now.getFullYear() || (year === now.getFullYear() && month > now.getMonth())) lastDay = 0;
+  else if (year === now.getFullYear() && month === now.getMonth()) lastDay = now.getDate();
+  let prayedDays = 0, fullDays = 0, waqts = 0;
+  for (let d = 1; d <= lastDay; d++){
+    const c = salahDayCount(log, `${year}-${pad2(month+1)}-${pad2(d)}`);
+    if (c > 0) prayedDays++;
+    if (c === PRAYER_IDS.length) fullDays++;
+    waqts += c;
+  }
+  return {daysInMonth, prayedDays, fullDays, waqts};
+}
 function renderTracker(){
-  /* Top Features tracker ring (Fix #6/7): today's prayer completion %. */
-  const doneToday = PRAYER_IDS.filter(pid=>isDone(pid)).length;
-  const fr = $("#feat-tracker-ring");
-  if (fr) fr.textContent = num(Math.round(doneToday / PRAYER_IDS.length * 100)) + "%";
+  const log = salahLog();
+  const doneToday = salahDayCount(log, todayKey());
+  const now = locNow();
+  const ms = salahMonthStats(now.getFullYear(), now.getMonth(), log);
+  const set = (sel, txt)=>{ const el = $(sel); if (el) el.textContent = txt; };
+  set("#tracker-today-count", `${num(doneToday)}/${num(5)}`);
+  set("#tracker-month-days", num(ms.prayedDays));
+  set("#tracker-month-full", num(ms.fullDays));
+  set("#tracker-month-waqts", num(ms.waqts));
+  set("#tracker-month-days-lbl", Lb("এই মাসে নামাজ পড়া দিন", "Days prayed this month"));
+  set("#tracker-month-full-lbl", Lb("পূর্ণ ৫/৫ দিন", "Full 5/5 days"));
+  set("#tracker-month-waqts-lbl", Lb("এই মাসে মোট ওয়াক্ত", "Waqts prayed this month"));
+  /* Home calendar button subtext: today x/5, visible on Home itself. */
+  set("#btn-tracker-history", Lb("📅 ক্যালেন্ডার / ইতিহাস দেখুন", "📅 View calendar / history"));
+  set("#btn-menu-tracker", Lb("✅ নামাজের হিসাব", "✅ Prayer tracker"));
+  set("#home-tracker-sub", Lb(`আজ ${bnNum(doneToday)}/${bnNum(5)} নামাজ • ইতিহাস দেখুন`,
+                              `Today ${doneToday}/5 prayers • view history`));
   const box = $("#tracker-today");
-  if (!box) return;
-  box.innerHTML = PRAYER_IDS.map(pid=>{
-    const p = PRAYERS.find(x=>x.id===pid);
-    return `<div class="prayer-row"><div class="p-name">${pname(p.id)}</div>
-      <button class="dotbtn" data-tr="${pid}" style="font-size:26px">${isDone(pid)?"✅":"⭕"}</button></div>`;
-  }).join("");
-  $$("#tracker-today [data-tr]").forEach(b=>b.onclick=()=>togglePrayer(b.dataset.tr));
+  if (box){
+    box.innerHTML = PRAYER_IDS.map(pid=>{
+      const done = isDone(pid), started = waqtStarted(pid);
+      const state = done ? Lb("✓ পড়া হয়েছে", "✓ Prayed")
+        : started ? Lb("○ পড়া হয়নি", "○ Not prayed yet")
+        : Lb("ওয়াক্ত শুরু হয়নি", "Waqt not started");
+      return `<div class="prayer-row tracker-row${done?" done":""}${started?"":" future"}"><div class="p-name">${pname(pid)}<small>${state}</small></div>
+        <button class="dotbtn" data-tr="${pid}" aria-label="${pname(pid)}" style="font-size:26px">${done?"✅":started?"⭕":"🔒"}</button></div>`;
+    }).join("");
+    $$("#tracker-today [data-tr]").forEach(b=>b.onclick=()=>togglePrayer(b.dataset.tr));
+  }
   // last 7 days
-  const l = salahLog(); const dots = [];
-  let done7 = 0, total7 = 0;
+  const dots = []; let done7 = 0, total7 = 0;
   for (let i=6; i>=0; i--){
     const d = locNow(); d.setDate(d.getDate()-i);
-    const k = todayKey(d); const day = l[k]||{};
-    const c = PRAYER_IDS.filter(p=>day[p]).length;
+    const c = salahDayCount(log, todayKey(d));
     done7 += c; total7 += 5;
     const wd = ["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"][d.getDay()];
     dots.push(`<div class="wd"><b>${num(c)}/${num(5)}</b>${Lb(wd, ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()])}</div>`);
   }
-  $("#week-dots").innerHTML = dots.join("");
-  $("#week-summary").textContent = Lb(`${bnNum(done7)}/${bnNum(total7)} নামাজ`, `${done7}/${total7} prayers`);
-  // this month
-  const now = locNow(); let dm=0, tm=0;
-  Object.keys(l).forEach(k=>{ if(k.startsWith(`${now.getFullYear()}-${pad2(now.getMonth()+1)}`)){
-    PRAYER_IDS.forEach(p=>{ tm++; if(l[k][p]) dm++; }); } });
-  $("#month-summary").textContent = Lb(`এই মাসে এখন পর্যন্ত: ${bnNum(dm)} / ${bnNum(tm)} নামাজ`, `This month so far: ${dm} / ${tm} prayers`);
+  const wdEl = $("#week-dots"); if (wdEl) wdEl.innerHTML = dots.join("");
+  set("#week-summary", Lb(`গত ৭ দিনে: ${bnNum(done7)}/${bnNum(total7)} নামাজ`, `Last 7 days: ${done7}/${total7} prayers`));
+  set("#month-summary", Lb(`এই মাসে ${bnNum(ms.prayedDays)} দিন নামাজ পড়া হয়েছে (${bnNum(ms.waqts)} ওয়াক্ত, পূর্ণ ৫/৫: ${bnNum(ms.fullDays)} দিন)`,
+                           `Prayed on ${ms.prayedDays} days this month (${ms.waqts} waqts, full 5/5: ${ms.fullDays} days)`));
+}
+/* Calendar/history: a month grid of x/5 per day from the same done log,
+   in the Calendar view (month/year pickers above it). Tapping a day
+   lists its waqts prayed / not prayed. Shown even without a location —
+   the history needs no prayer times. */
+let histSelKey = "";
+function renderSalahHistory(){
+  const box = $("#salah-history"); if (!box) return;
+  const log = salahLog(); const now = locNow();
+  const year = calYear, month = calMonth;
+  const prefix = `${year}-${pad2(month+1)}-`;
+  if (!histSelKey.startsWith(prefix))
+    histSelKey = (year === now.getFullYear() && month === now.getMonth()) ? todayKey() : `${prefix}01`;
+  const ms = salahMonthStats(year, month, log);
+  const firstDow = new Date(year, month, 1).getDay();
+  const todayK = todayKey();
+  let cells = "";
+  for (let i=0; i<firstDow; i++) cells += `<span class="hist-cell empty"></span>`;
+  for (let d=1; d<=ms.daysInMonth; d++){
+    const key = `${prefix}${pad2(d)}`;
+    const c = salahDayCount(log, key);
+    const cls = ["hist-cell", c===5?"full":c>0?"part":"", key===todayK?"today":"", key>todayK?"future":"", key===histSelKey?"sel":""].filter(Boolean).join(" ");
+    cells += `<button class="${cls}" data-hist="${key}" aria-label="${key} ${c}/5"><b>${num(d)}</b><small>${num(c)}/${num(5)}</small></button>`;
+  }
+  const selDay = log[histSelKey] || {};
+  const selDate = histSelKey.split("-").map(Number);
+  const selLabel = Lb(`${bnNum(selDate[2])} ${GREG_BN_MONTHS[month]} ${bnNum(year)}`,
+                      `${selDate[2]} ${GREG_EN_MONTHS[month]} ${year}`);
+  const detail = PRAYER_IDS.map(pid=>`<div class="cal-line"><span>${pname(pid)}</span><b>${selDay[pid] ? Lb("✓ পড়া হয়েছে","✓ Prayed") : Lb("○ পড়া হয়নি","○ Not prayed")}</b></div>`).join("");
+  box.innerHTML = `<div class="card" id="hist-card">
+    <div class="row between"><h3>${Lb("নামাজের ইতিহাস","Prayer history")}</h3><b>${num(ms.prayedDays)} ${Lb("দিন","days")} • ${num(ms.waqts)} ${Lb("ওয়াক্ত","waqts")}</b></div>
+    <p class="muted small">${Lb(`এই মাসে নামাজ পড়া দিন: ${bnNum(ms.prayedDays)} • পূর্ণ ৫/৫ দিন: ${bnNum(ms.fullDays)}`,
+                               `Days prayed this month: ${ms.prayedDays} • Full 5/5 days: ${ms.fullDays}`)}</p>
+    <div class="hist-grid">${cells}</div>
+    <p class="muted small mt"><b>${selLabel}</b> — ${num(salahDayCount(log, histSelKey))}/${num(5)}</p>
+    ${detail}</div>`;
+  $$("#salah-history [data-hist]").forEach(b=>b.onclick=()=>{ histSelKey = b.dataset.hist; renderSalahHistory(); });
 }
 
 /* ---------------- Quran reading tracker ---------------- */
@@ -3294,7 +3375,7 @@ function updateNotifBadge(){
   if (b){ b.textContent = num(1); b.classList.toggle("hidden", hide); }
 }
 
-/* ---------------- local profile (name + Gmail, phone-only) ---------------- */
+/* ---------------- local profile (photo + name, phone-only) ---------------- */
 function renderGreet(){
   const el = $("#greet-line"); if (!el) return;
   if (settings.profileName){
@@ -3302,36 +3383,24 @@ function renderGreet(){
     el.textContent = `${Lb("আসসালামু আলাইকুম", "Assalamu alaikum")}, ${settings.profileName} 🤍`;
     el.style.cursor = "pointer";
     el.title = Lb("নাম বদলাতে ট্যাপ করুন", "Tap to change your name");
-    el.onclick = ()=>{ editingProfile = true; renderLoginState(); showView("settings"); }; // Fix #27: tapping the salam re-opens the profile form for editing (wired here, not in init, so it survives every re-render)
+    el.onclick = ()=>{ editingProfile = true; renderProfileState(); showView("settings"); }; // Fix #27: tapping the salam re-opens the profile form for editing (wired here, not in init, so it survives every re-render)
   } else { el.classList.add("hidden"); el.style.cursor = ""; el.title = ""; el.onclick = null; }
 }
-/* Login (Fix #3 + Fix #5 + Fix #27 + Fix #34): the profile is NAME-ONLY
-   and local-only — no account, no server, NO Gmail login at all (the
-   Gmail field and its login button were removed, user 22:10). Once saved,
-   the form disappears AND the old saved line ("✓ …" + মুছুন) stays hidden
-   (Fix #27) — but the profile card is NOT empty any more: it shows the
-   saved name with a clear "✏️ নাম বদলান" button (Fix #34, user 22:10:
-   he could not see where to write/change his name), so the name
-   write/change option is always visible. Tapping that button — or the
-   salam greeting in the header — re-opens the form in edit mode, with
-   the current name already filled in; saving hides the form again and
-   the name row returns. There is NO profile-photo feature. */
+/* Profile (Part C): photo + name only, local-only — no account, no
+   email, no password, nothing to sign in or out of. Tapping the header
+   profile circle (or the salam greeting, or "নাম বদলান") opens the
+   form with the current photo/name; saving hides the form and the
+   saved-name row returns. */
 let editingProfile = false;
-/* Fix #95: local login + profile photo (phone-only, no server;
-   password stored only as SHA-256 hash, never plain text) */
-async function hashPass95(s){ try{ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }catch(e){ return "h"+s.length; } }
-function renderProfilePhoto95(){
-  const src=settings.profilePhoto||"";
+function renderProfilePhoto(){
+  const src = settings.profilePhoto || "";
   [["#profile-photo-img","#profile-photo-fallback"],["#header-avatar-img","#header-avatar-fallback"]].forEach(([i,f])=>{
-    const im=$(i),fb=$(f); if(im){im.src=src;im.classList.toggle("hidden",!src);} if(fb)fb.classList.toggle("hidden",!!src); });
-  const ls=$("#login-state");
-  if(ls) ls.textContent=settings.loggedIn?Lb("✅ লগইন করা আছে: ","✅ Logged in: ")+(settings.profileEmail||settings.profileName||"")
-    :Lb("লগইন ছাড়াও অ্যাপের সবকিছু ব্যবহার করা যাবে।","Everything works without login too.");
-  const lo=$("#btn-logout"); if(lo)lo.classList.toggle("hidden",!settings.loggedIn);
-  const em=$("#set-profile-email"); if(em&&settings.profileEmail&&!em.value)em.value=settings.profileEmail;
+    const im=$(i), fb=$(f);
+    if (im){ im.src = src; im.classList.toggle("hidden", !src); }
+    if (fb) fb.classList.toggle("hidden", !!src);
+  });
 }
-function renderLoginState(){
+function renderProfileState(){
   const saved = !!settings.profileName;
   const form = $("#profile-form"), sv = $("#profile-saved"), cur = $("#profile-current");
   if (form) form.classList.toggle("hidden", saved && !editingProfile);
@@ -3341,10 +3410,7 @@ function renderLoginState(){
   if (nm) nm.textContent = settings.profileName || "";
   const cn = $("#profile-current-name");
   if (cn) cn.textContent = settings.profileName || "";
-  /* Fix #34: when the form is shown for editing, the name box already
-     holds the current name — the user edits it, never retypes from a
-     blank box. */
-  renderProfilePhoto95();
+  renderProfilePhoto();
   const pn = $("#set-profile-name");
   if (pn && form && !form.classList.contains("hidden")) pn.value = settings.profileName || "";
 }
@@ -5110,6 +5176,7 @@ function renderCalendarPage(){
   }
   if (ms) ms.value = String(calMonth);
   if (ys) ys.value = String(calYear);
+  renderSalahHistory(); // Part C: prayer history needs no location/times
   const box = $("#cal-days"); if (!box) return;
   if (!hasLocation()){ box.innerHTML = `<div class="card"><p class="muted">${Lb("নামাজের সময় দেখতে আগে আপনার অবস্থান সেট করুন।", "Set your location first to see prayer times.")}</p></div>`; return; }
   const days = new Date(calYear, calMonth+1, 0).getDate();
@@ -5759,8 +5826,13 @@ function nativeAzanArmed(){
      by his own order, so the old gate was always false and the
      foreground tick spoke a SECOND announcement at every prayer time
      the app was open, in parallel with the native alarm. */
+  /* Fix #97: the exact-alarm grant is NOT part of this gate either —
+     prayer alarms are setAlarmClock alarms (Fix #65/#91), which need
+     no SCHEDULE_EXACT_ALARM grant (denied by default on Android 14+).
+     Requiring it made the foreground tick double-announce and the
+     Alarm page claim "not set" while the clock alarms were armed. */
   return (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins && window.Capacitor.Plugins.PrayerAlarm) &&
-    alarmStatus.checked && alarmStatus.exact && alarmStatus.skipped === 0;
+    alarmStatus.checked && alarmStatus.scheduled > 0 && alarmStatus.skipped === 0;
 }
 /* Fix #65: the foreground tick must announce a waqt ONCE — the in-memory
    rungToday guard dies when the WebView reloads, so a reload inside the
@@ -6018,7 +6090,12 @@ function buildPrayerAlarmList(){
            sentence itself is unchanged (Fix #8, verbatim). */
         speakText: preazanText(id, locNow(preAt)) });
     });
-    if (!settings.alarmOn[id]) return;
+    /* Fix #97: the master azan toggle (settings.azan) is honoured by
+       the native list too — before this, switching "all prayer alarms"
+       OFF still armed every azan natively (only the foreground tick
+       and the LN fallback obeyed it). Pre-azan reminders stay ALWAYS
+       on, exactly as before. */
+    if (!settings.azan || !settings.alarmOn[id]) return;
     /* Fix #38: "silent" must actually silence — before this every azan
        entry posted on the azan-v2 channel (azan sound) no matter what
        was selected, so "নিঃশব্দ" still rang the azan. A silent
@@ -6086,7 +6163,7 @@ function buildPrayerAlarmList(){
       title: "My Deen — " + Lb(w.bn, w.en),
       body: Lb("সালাতের নিষিদ্ধ সময় শুরু হয়েছে", "A forbidden prayer time has begun"), sound: "none", prayerId: w.id, clock: true });
   });
-  if (settings.alarmOn.Duha){
+  if (settings.azan && settings.alarmOn.Duha){ // Fix #97: master toggle also gates the Duha azan
     const sr = toMin(timings.Sunrise);
     /* Fix #60: Duha honours its sound choice too — azan rings the azan
        via the service (type azan-v2), an explicit notification choice
@@ -6123,8 +6200,20 @@ async function syncPrayerAlarms(){
   return syncAlarmsInFlight;
 }
 async function syncPrayerAlarmsOnce(){
+  /* Fix #97 (azan silent audit): a sync with NO timings must never
+     touch the native alarms. buildPrayerAlarmList() returns [] when
+     timings is null (no location yet, fetch failed, or a foreground
+     visibilitychange racing initPrayers), and scheduleAlarms([])
+     cancelled EVERY stored alarm and emptied the stored list — so
+     one transient timings-null open silenced the azan for the rest
+     of the day (and, with storage empty, BootReceiver had nothing
+     to re-arm). Keep the previously armed alarms; the next sync
+     with real timings replaces them. The native plugin now refuses
+     an empty list too (defence in depth). */
+  if (!timings) return;
   await cancelLegacyCheckReminders(); // Fix #8: remove the old daily check/hurry repeats once
   const list = buildPrayerAlarmList();
+  if (!list.length) return; // Fix #97: empty list = no information, never "cancel everything"
   const PA = (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins)
     ? window.Capacitor.Plugins.PrayerAlarm : null;
   /* Fix #82: cancel any legacy T-2 pre-azan alarms (ids 31-35) armed
@@ -6168,7 +6257,7 @@ async function syncPrayerAlarmsOnce(){
    and the Alarm page so the user can SEE before the prayer time
    whether the azan will ring — instead of discovering at the prayer
    time that it never rang. */
-let alarmStatus = { checked:false, notifications:false, exact:false, scheduled:0, skipped:0 };
+let alarmStatus = { checked:false, notifications:false, exact:false, scheduled:0, skipped:0, nextAt:0, lastFireAt:0, lastFireType:"", lastFireStale:false }; // Fix #97: native fire diagnostic
 async function refreshAlarmStatus(){
   const PA = (typeof window.Capacitor !== "undefined" && window.Capacitor.Plugins)
     ? window.Capacitor.Plugins.PrayerAlarm : null;
@@ -6178,6 +6267,10 @@ async function refreshAlarmStatus(){
       alarmStatus.checked = true;
       alarmStatus.notifications = !!s.notificationsGranted;
       alarmStatus.exact = !!s.exactAlarmGranted;
+      alarmStatus.nextAt = +s.nextAlarmAt || 0; // Fix #97
+      alarmStatus.lastFireAt = +s.lastFireAt || 0;
+      alarmStatus.lastFireType = s.lastFireType || "";
+      alarmStatus.lastFireStale = !!s.lastFireStale;
     } catch(e){}
   }
   renderAlarmStatus();
@@ -6202,7 +6295,12 @@ function nextAzanInfo(){
 function renderAlarmStatus(){
   const s = $("#alarm-status");
   if (!s) return;
-  if (alarmStatus.checked && alarmStatus.notifications && alarmStatus.exact && !(alarmStatus.skipped > 0)){
+  /* Fix #97: truthful status — clock alarms need neither the
+     notification permission (off by Boss's order) nor the exact-alarm
+     grant, so requiring both made this line ALWAYS claim "not set"
+     on his phone even with every azan armed. Armed = scheduled > 0
+     and nothing skipped. */
+  if (alarmStatus.checked && alarmStatus.scheduled > 0 && !(alarmStatus.skipped > 0)){
     const next = nextAzanInfo();
     s.innerHTML = `✓ ${Lb("আজানের অ্যালার্ম চালু আছে", "Azan alarms are on")} (${num(alarmStatus.scheduled)})${next ? " — " + next : ""}`;
   } else if (alarmStatus.checked){
@@ -6755,6 +6853,7 @@ function showView(v){
   if (v==="qibla"){ renderQibla(); startCompass(); }
   if (v==="fasting") renderFasting();
   if (v==="alarm") renderAlarmPage();
+  if (v==="namaz") renderTracker();
   if (v==="calendar") renderCalendarPage();
   if (v==="prayer-detail") renderDetailPage();
   if (v==="notif"){ renderNotifFeed(); store.set("notif_seen", todayKey()); updateNotifBadge(); }
@@ -6828,7 +6927,7 @@ function applyLang(){
    indistinguishable — the About screen had no version at all, and the
    user could not tell which build was installed). Bump on every
    build; renderAboutVersion runs in fillSettings (Settings shown). */
-const APP_BUILD_NUMBER = 54; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
+const APP_BUILD_NUMBER = 55; // Fix #96 Build54 exact Boss image UI light cream/gold; // Fix #95 Build53 Boss selected light-glass UI; // Fix #94 Build52 PDF NEXT SALAH countdown presentation, all options kept; // Fix #93 Build51 hyper-realistic gold nav icons; // Fix #92 Build50: future waqt cannot be marked done; // Fix #91 Build49: azan clock re-arm + USAGE_ALARM + wakelock; // Fix #87 Build48: elegant thin arch frame, title/tagline/date fit, countdown+pills visible before location;  // Fix #79: Boss screenshot order (hamburger gone, bell to bottom nav, Features/forbidden pills, tiles removed, green arc, one moon, glass rows); Fix #78: every unlock plays durood (60s debounce removed, dedup 1500ms + queue); Fix #77: adaptive icon foreground all densities (was Capacitor default below xxxhdpi) // Fix #76: quiet durood notification + legacy alarm never sounds azan // Fix #75: Boss-approved new home design (arc/pills/card/optrow/5-nav, all languages); Fix #74: bumped 39 → 41 for Build 41 (home fits one screen, no scroll/overlap; Build 40 carried Fix #73 unlock-durood-only; also carries Fixes #67–#73)
 function renderAboutVersion(){
   const el = document.getElementById("about-version");
   if (el) el.textContent = Lb("সংস্করণ: বিল্ড ", "Version: Build ") + bnNum(APP_BUILD_NUMBER);
@@ -6860,9 +6959,9 @@ function fillSettings(){
      runs whenever Settings is shown), like the app-settings button. */
   const dt = $("#btn-durood-test");
   if (dt) dt.onclick = ()=>{ playDuroodTest(); };
-  renderProfilePhoto95();
+  renderProfilePhoto();
   const pn = $("#set-profile-name"); if (pn) pn.value = settings.profileName || "";
-  renderGreet(); renderLoginState();
+  renderGreet(); renderProfileState();
   const sl0 = $("#set-lang");
   if (sl0) sl0.innerHTML = LANGS.map(l=>`<option value="${l.id}" ${settings.lang===l.id?"selected":""}>${l.native} (${l.name})</option>`).join("");
   $("#set-method").innerHTML = `<option value="0" ${settings.method===0?"selected":""}>${Lb("অটো — এলাকা অনুযায়ী (প্রস্তাবিত)", "Auto — by region (recommended)")}</option>`
@@ -6912,12 +7011,12 @@ async function initPrayers(){
 }
 
 /* ---------------- privacy ---------------- */
-const PRIVACY_BN = `My Deen কোনো অ্যাকাউন্ট চায় না, কোনো ব্যক্তিগত তথ্য সংগ্রহ করে না এবং কোনো বিজ্ঞাপন দেখায় না। প্রোফাইলে নাম বা Gmail ঠিকানা দিলে তা শুধু আপনার ফোনেই থাকে, কোনো সার্ভারে যায় না।
+const PRIVACY_BN = `My Deen কোনো অ্যাকাউন্ট চায় না, কোনো ব্যক্তিগত তথ্য সংগ্রহ করে না এবং কোনো বিজ্ঞাপন দেখায় না। প্রোফাইলে নাম বা ছবি দিলে তা শুধু আপনার ফোনেই থাকে, কোনো সার্ভারে যায় না।
 আপনার নামাজের হিসাব, কুরআন ট্র্যাকার, তাসবিহ, বুকমার্ক ও সেটিংস শুধু আপনার ফোনের ভেতরে (localStorage) থাকে — কোনো সার্ভারে পাঠানো হয় না।
 কুরআনের সম্পূর্ণ লেখা (আরবি ও বাংলা অনুবাদ, সূত্র: AlQuran Cloud) অ্যাপের ভেতরেই সংরক্ষিত — পড়তে কোনো সার্ভারে কিছু পাঠাতে হয় না। অ্যাপটি নামাজের সময়ের জন্য Aladhan API (api.aladhan.com) ব্যবহার করে; সেটি না পেলে সময় ফোনেই হিসাব করা হয়। তিলাওয়াতের অডিও cdn.islamic.network থেকে আসে। এই সেবাগুলোতে আপনার কোনো ব্যক্তিগত তথ্য পাঠানো হয় না; শুধু শহরের নাম/অবস্থান পাঠানো হয় সময় বের করার জন্য।
 অবস্থান (GPS) শুধু আপনি অনুমতি দিলে ব্যবহার হয় — নামাজের সময় ও কিবলার দিক বের করার জন্য। শহরের নাম জানতে OpenStreetMap Nominatim ব্যবহার হয়; আপনার অবস্থান কোথাও সংরক্ষণ বা পাঠানো হয় না।
 কোনো প্রশ্ন থাকলে অ্যাপের ভেতর থেকে যোগাযোগ করুন।`;
-const PRIVACY_EN = `My Deen needs no account, collects no personal data, and shows no ads. A profile name or Gmail address, if you enter one, stays only on your phone and is never sent to any server.
+const PRIVACY_EN = `My Deen needs no account, collects no personal data, and shows no ads. A profile name or photo, if you add one, stays only on your phone and is never sent to any server.
 Your prayer log, Quran tracker, tasbih counts, bookmarks and settings stay only on your phone (localStorage) — they are never sent to any server.
 The complete Quran text (Arabic and Bengali translation, source: AlQuran Cloud) is stored inside the app — reading it sends nothing to any server. The app calls the free Aladhan API (api.aladhan.com) for prayer times; if it cannot be reached, times are calculated on the device. Recitation audio streams from cdn.islamic.network. No personal information is sent to these services; only the city name / location is sent to compute prayer times.
 GPS location is used only when you grant permission, to compute prayer times and the Qibla direction. The city name is resolved with OpenStreetMap Nominatim; your location is not stored or sent anywhere.`;
@@ -6938,34 +7037,21 @@ function bindEvents(){
   $("#btn-go-learn").onclick=()=>showView("learn");
   $("#btn-back-learn").onclick=()=>showView("home");
   $("#btn-mark-read").onclick=()=>toggleSurahRead(currentSurah);
-  /* Fix #34: the profile is name-only — saving needs just the name, no
-     Gmail login. The "নাম বদলান" button re-opens the form in edit mode
-     (the name box is prefilled by renderLoginState). */
-  $("#btn-save-profile").onclick=()=>{ settings.profileName = $("#set-profile-name").value.trim(); saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(t("saved")); };
-  const _hp=$("#btn-header-profile"); if(_hp)_hp.onclick=()=>{ editingProfile=true; renderLoginState(); showView("settings"); };
+  /* Part C: profile is photo + name only. The header profile circle
+     opens this form; there is no email/password/sign-in anywhere. */
+  $("#btn-save-profile").onclick=()=>{ settings.profileName = $("#set-profile-name").value.trim(); saveSettings(); editingProfile = false; renderGreet(); renderProfileState(); toast(t("saved")); };
+  const _hp=$("#btn-header-profile"); if(_hp)_hp.onclick=()=>{ editingProfile=true; renderProfileState(); showView("settings"); };
   const _pp=$("#set-profile-photo"); if(_pp)_pp.onchange=()=>{ const f=_pp.files&&_pp.files[0]; if(!f)return;
     const rd=new FileReader(); rd.onload=()=>{ const img=new Image(); img.onload=()=>{
       const c=document.createElement("canvas"); const s=Math.min(img.width,img.height);
       c.width=c.height=256; c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
-      settings.profilePhoto=c.toDataURL("image/jpeg",0.82); saveSettings(); renderProfilePhoto95();
+      settings.profilePhoto=c.toDataURL("image/jpeg",0.82); saveSettings(); renderProfilePhoto();
       toast(Lb("প্রোফাইল ছবি যোগ হয়েছে ✓","Profile photo added ✓")); }; img.src=rd.result; };
     rd.readAsDataURL(f); };
-  const _lg=$("#btn-login"); if(_lg)_lg.onclick=async()=>{
-    const em=($("#set-profile-email").value||"").trim(), pw=$("#set-profile-pass").value||"";
-    const nm=($("#set-profile-name").value||"").trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast(Lb("সঠিক ইমেইল দিন","Enter a valid email")); return; }
-    if(pw.length<4){ toast(Lb("পাসওয়ার্ড কমপক্ষে ৪ অক্ষর","Password at least 4 characters")); return; }
-    const hash=await hashPass95(em.toLowerCase()+"|"+pw);
-    if(settings.profileEmail===em && settings.passHash && settings.passHash!==hash){
-      toast(Lb("পাসওয়ার্ড মেলেনি","Password does not match")); return; }
-    settings.profileEmail=em; settings.passHash=hash; settings.loggedIn=true;
-    if(nm)settings.profileName=nm;
-    $("#set-profile-pass").value=""; saveSettings(); editingProfile=false;
-    renderGreet(); renderLoginState(); toast(Lb("লগইন হয়েছে ✓","Logged in ✓")); };
-  const _lo=$("#btn-logout"); if(_lo)_lo.onclick=()=>{ settings.loggedIn=false; saveSettings(); renderLoginState();
-    toast(Lb("লগআউট হয়েছে","Logged out")); };
-  const be = $("#btn-edit-profile"); if (be) be.onclick=()=>{ editingProfile = true; renderLoginState(); const pn = $("#set-profile-name"); if (pn) pn.focus(); };
-  $("#btn-clear-profile").onclick=()=>{ settings.profileName = ""; settings.gmail = ""; $("#set-profile-name").value = ""; saveSettings(); editingProfile = false; renderGreet(); renderLoginState(); toast(Lb("মুছে ফেলা হয়েছে", "Removed")); };
+  const _th=$("#btn-tracker-history"); if(_th)_th.onclick=()=>showView("calendar");
+  const _mt=$("#btn-menu-tracker"); if(_mt)_mt.onclick=()=>{ showView("namaz"); const ts=$("#tracker-section"); if(ts && ts.scrollIntoView) setTimeout(()=>ts.scrollIntoView({behavior:"smooth",block:"start"}),60); };
+  const be = $("#btn-edit-profile"); if (be) be.onclick=()=>{ editingProfile = true; renderProfileState(); const pn = $("#set-profile-name"); if (pn) pn.focus(); };
+  $("#btn-clear-profile").onclick=()=>{ settings.profileName = ""; delete settings.profilePhoto; $("#set-profile-name").value = ""; saveSettings(); editingProfile = false; renderGreet(); renderProfileState(); toast(Lb("মুছে ফেলা হয়েছে", "Removed")); };
   $("#set-durood").onchange=e=>{ settings.duroodOnUnlock = e.target.checked; saveSettings(); syncDuroodToggleNative(); };
   const sdEl = $("#set-daily");
   if (sdEl) sdEl.onchange=e=>{ settings.dailyNotif = e.target.checked; saveSettings(); scheduleNativeDaily(); maybeFireDailyWebNotif(); };

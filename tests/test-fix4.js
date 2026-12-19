@@ -66,7 +66,7 @@ globalThis.validSurahMeta=validSurahMeta;
 globalThis.SEHRI_ID=SEHRI_ID; globalThis.IFTAR_ID=IFTAR_ID; globalThis.TAHAJJUD_ID=TAHAJJUD_ID; globalThis.DUHA_ID=DUHA_ID;
 globalThis.renderCalendarPage=renderCalendarPage; globalThis.openPrayerDetail=openPrayerDetail;
 globalThis.updateDetailTime=updateDetailTime; globalThis.renderAlarmPage=renderAlarmPage;
-globalThis.renderLoginState=renderLoginState; globalThis.renderGreet=renderGreet; globalThis.renderReminderSettings=renderReminderSettings; globalThis.clampDhikrMin=clampDhikrMin; globalThis.remPanel=remPanel; globalThis.remStepLabel=remStepLabel; globalThis.renderTracker=renderTracker; globalThis.renderFastHadith=renderFastHadith;
+globalThis.renderProfileState=renderProfileState; globalThis.renderProfilePhoto=renderProfilePhoto; globalThis.salahMonthStats=salahMonthStats; globalThis.salahDayCount=salahDayCount; globalThis.renderSalahHistory=renderSalahHistory; globalThis.__setCal=(y,m)=>{calYear=y;calMonth=m;}; globalThis.renderGreet=renderGreet; globalThis.renderReminderSettings=renderReminderSettings; globalThis.clampDhikrMin=clampDhikrMin; globalThis.remPanel=remPanel; globalThis.remStepLabel=remStepLabel; globalThis.renderTracker=renderTracker; globalThis.renderFastHadith=renderFastHadith;
 globalThis.renderFastSchedule=renderFastSchedule; globalThis.renderFasting=renderFasting;
 globalThis.FASTING_HADITHS=FASTING_HADITHS; globalThis.PREAZAN_TEXTS=PREAZAN_TEXTS;
 globalThis.TAHAJJUD_TEXT=TAHAJJUD_TEXT; globalThis.ALARM_SOUNDS=ALARM_SOUNDS;
@@ -155,7 +155,7 @@ settings.lang = "bn";
 // ---- Fix #3 corrections: profile photo + durood test button gone ----
 check("no profilePhoto in defaults/settings", settings.profilePhoto === undefined && !("profilePhoto" in settings));
 check("renderGmailStatus/renderProfilePhoto/handleProfilePhotoFile removed from source",
-  !src.includes("function renderGmailStatus") && src.includes("function renderProfilePhoto95") && !src.includes("function handleProfilePhotoFile"));
+  !src.includes("function renderGmailStatus") && src.includes("function renderProfilePhoto()") && !src.includes("function handleProfilePhotoFile"));
 /* Fix #56 (28 Nov 2026): the OLD test button id stays gone — but the
    phrase "দরুদ পরীক্ষা" is back as the new diagnostic button's label
    ("দরুদ পরীক্ষা করুন", id btn-durood-test), so the old blanket
@@ -164,15 +164,14 @@ check("old durood test button id removed (source + HTML)",
   !src.includes("btn-test-durood") && !html.includes("btn-test-durood"));
 check("no profile photo markup in HTML",
   !html.includes("hdr-avatar") && !html.includes("profile-photo-input") && !html.includes("btn-change-photo") && !html.includes("gmail-status"));
-check("renderLoginState is a function", typeof renderLoginState === "function");
-settings.profileName = "Abu huryra"; settings.gmail = "tonmyboss@gmail.com"; renderLoginState();
+check("renderProfileState is a function", typeof renderProfileState === "function");
+settings.profileName = "Abu huryra"; renderProfileState();
 check("Fix #34 (keeps Fix #27): after save the form + saved row are hidden, but the name row with the 'নাম বদলান' button IS visible",
   els["#profile-form"].classList.contains("hidden") && els["#profile-saved"].classList.contains("hidden") &&
   !els["#profile-current"].classList.contains("hidden") && els["#profile-current-name"].textContent === "Abu huryra");
-settings.profileName = ""; settings.gmail = "tonmyboss@gmail.com"; renderLoginState();
-check("Fix #34: a saved Gmail alone no longer counts as a profile — the name form stays visible",
+settings.profileName = ""; renderProfileState();
+check("Part C: no name saved — the photo+name form stays visible",
   !els["#profile-form"].classList.contains("hidden") && els["#profile-current"].classList.contains("hidden"));
-settings.profileName = ""; settings.gmail = ""; renderLoginState();
 check("profile form returns after profile is cleared (name row hidden again)",
   !els["#profile-form"].classList.contains("hidden") && els["#profile-saved"].classList.contains("hidden") && els["#profile-current"].classList.contains("hidden"));
 
@@ -563,8 +562,8 @@ check("Fix #64: the new home styles exist (quote, location pill, prayer pills, A
 check("no ad code anywhere in the app",
   !src.includes("adsbygoogle") && !src.includes("AdMob") && !html.includes("adsbygoogle") && !html.includes("AdMob"));
 renderTracker();
-check("feat tracker ring shows today's prayer %",
-  els["#feat-tracker-ring"].textContent === "০%");
+check("Part C: tracker shows today x/5",
+  els["#tracker-today-count"].textContent === "০/৫", els["#tracker-today-count"].textContent);
 
 // ---- Fix #7 (rewritten Fix #64, 7 Dec 2026): the selected home order ----
 // Fix #36 updated the grid anchor + tile list: the Tilawat/Tafsir tiles
@@ -592,8 +591,8 @@ check("Fix #63: prayer rows use 12-hour ranges + done circles, no old azan lines
   src.includes("fmtTimeNoSuffix(timings[pid])") && !src.includes("num(timings[pid])"));
 check("Build #19 Fix #1: header is ALWAYS visible now (never hidden on Home — its date is the one date)",
   !src.includes("hdr.style.display") && !src.includes('v === "home" ? "none"'));
-check("renderTracker guards the removed tracker card",
-  src.includes("if (!box) return;"));
+check("renderTracker guards a missing tracker list",
+  src.includes('const box = $("#tracker-today");') && src.includes("if (box){"));
 
 // ---- Fix #8: pre-azan twice (5 + 2 min before), exact texts, no hurry ----
 check("pre-azan texts are the user's exact words",
@@ -887,11 +886,11 @@ Object.assign(settings, _savedTz);
     // ---- Fix #20: two-step verification — EVERY feature/option checked ----
     // Salah tracker: mark one prayer, the ring shows 20%; unmark, back to 0%.
     togglePrayer("Fajr");
-    check("Fix #20: salah tracker marks Fajr prayed and the ring shows 20%",
-      isDone("Fajr") && els["#feat-tracker-ring"].textContent === "২০%", els["#feat-tracker-ring"].textContent);
+    check("Fix #20: salah tracker marks Fajr prayed and today shows 1/5",
+      isDone("Fajr") && els["#tracker-today-count"].textContent === "১/৫", els["#tracker-today-count"].textContent);
     togglePrayer("Fajr");
-    check("Fix #20: salah tracker unmarks Fajr and the ring shows 0%",
-      !isDone("Fajr") && els["#feat-tracker-ring"].textContent === "০%", els["#feat-tracker-ring"].textContent);
+    check("Fix #20: salah tracker unmarks Fajr and today shows 0/5",
+      !isDone("Fajr") && els["#tracker-today-count"].textContent === "০/৫", els["#tracker-today-count"].textContent);
     // Tasbih: 3 taps → count 3, bar ~9% of the 33 target.
     tapTasbih(); tapTasbih(); tapTasbih(); renderTasbih();
     check("Fix #20: tasbih counts 3 taps and the bar fills ~9% of target 33",
@@ -1206,9 +1205,9 @@ Object.assign(settings, _savedTz);
     // empty. So now the card shows the saved name with a clear
     // "✏️ নাম বদলান" button instead; the name write/change option is
     // always visible, and there is NO Gmail login anywhere.
-    const _saved27 = { profileName: settings.profileName, gmail: settings.gmail };
-    settings.profileName = "Abu huryra"; settings.gmail = "tonmyboss@gmail.com";
-    renderGreet(); renderLoginState();
+    const _saved27 = { profileName: settings.profileName };
+    settings.profileName = "Abu huryra";
+    renderGreet(); renderProfileState();
     check("Fix #27: after login the salam shows the name, and the profile form + saved row are both hidden",
       els["#greet-line"].textContent === "আসসালামু আলাইকুম, Abu huryra 🤍" &&
       els["#profile-form"].classList.contains("hidden") &&
@@ -1233,26 +1232,31 @@ Object.assign(settings, _savedTz);
       els["#set-profile-name"].value === "Abu huryra", "prefilled");
     // The save button's handler lives in init (past the harness cut), so
     // drive the same state change the handler makes via the hook.
-    __setEditingProfile(false); renderLoginState();
+    __setEditingProfile(false); renderProfileState();
     check("Fix #27: saving again hides the form and the saved row once more",
       els["#profile-form"].classList.contains("hidden") &&
       els["#profile-saved"].classList.contains("hidden") &&
       !els["#profile-current"].classList.contains("hidden") &&
       settings.profileName === "Abu huryra", "hidden again");
-    check("Fix #34: no Gmail login anywhere — no Gmail button, field or login text in the HTML or JS",
-      !html.includes('btn-gmail-login') && !html.includes('set-profile-gmail') &&
-      !html.includes('Gmail দিয়ে লগইন') &&
-      !src.includes('btn-gmail-login') && !src.includes('set-profile-gmail'),
-      "no Gmail login");
+    check("Part C: no login anywhere — no email/password/login/logout UI or logic",
+      !html.includes('btn-login') && !html.includes('btn-logout') &&
+      !html.includes('set-profile-email') && !html.includes('set-profile-pass') &&
+      !html.includes('type="password"') && !html.includes('type="email"') &&
+      !html.includes("লগইন") && !html.includes("লগআউট") &&
+      !src.includes('$("#btn-login")') && !src.includes('$("#btn-logout")') &&
+      !src.includes("hashPass") && !src.includes("settings.loggedIn =") &&
+      !src.includes("settings.profileEmail =") && !src.includes("settings.passHash ="),
+      "no login");
     check("Fix #34: the 'নাম বদলান' button is wired to re-open the form in edit mode",
-      src.includes('$("#btn-edit-profile")') && src.includes('editingProfile = true; renderLoginState()') &&
+      src.includes('$("#btn-edit-profile")') && src.includes('editingProfile = true; renderProfileState()') &&
       src.includes('pn.focus()'), "edit button wired");
-    check("Fix #34: saving the profile needs just the name (no Gmail read in the save handler)",
+    check("Part C: saving the profile needs just photo + name",
       src.includes('settings.profileName = $("#set-profile-name").value.trim(); saveSettings();') &&
-      !src.includes('settings.gmail = $("#set-profile-gmail")'),
-      "name-only save");
-    settings.profileName = _saved27.profileName; settings.gmail = _saved27.gmail;
-    renderGreet(); renderLoginState();
+      html.includes('id="set-profile-photo"') && html.includes('id="set-profile-name"') &&
+      src.includes('$("#btn-header-profile")') && src.includes('editingProfile=true; renderProfileState(); showView("settings")'),
+      "photo+name only, circle opens form");
+    settings.profileName = _saved27.profileName;
+    renderGreet(); renderProfileState();
 
     // ---- Fix #28 rewritten by Fix #31: Astaghfirullah has the SAME stepper as durood ----
     // The user (21:26) first asked for the same slider as durood; then
@@ -2239,7 +2243,7 @@ Object.assign(settings, _savedTz);
         _javaAzan42.includes("AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK") && _javaAzan42.includes("setWillPauseWhenDucked(false)"), "no duck");
       // Receiver routing pins.
       check("Fix #42 (UPDATED Fix #80): AlarmReceiver posts the azan visual silently when the service started, on sounding azan-v3 only when it could not start and the delivery is not stale",
-        _javaRecv42.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') && !_javaRecv42.includes(': "azan-v2"'), "silent unless FGS failed");
+        _javaRecv42.includes('visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";') && !_javaRecv42.includes(': "azan-v2"'), "silent unless FGS failed");
       check("Fix #42: AlarmReceiver shows the full text (BigTextStyle) so the waqt name is always visible",
         _javaRecv42.includes("BigTextStyle"), "big text");
       check("Fix #42: AlarmReceiver still speaks the body with Bengali TTS (announcement unchanged)",
@@ -2342,7 +2346,7 @@ Object.assign(settings, _savedTz);
         _javaAzan43.includes('String channel = start.isAzan() ? "azan-v3"'), "azan-v3 fallback only");
       check("Fix #43 (UPDATED Fix #80): the receiver posts the azan visual silently when the service started; sounding azan-v3 only on FGS-start failure, never when stale",
         _javaRecv43.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
-        _javaRecv43.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
+        _javaRecv43.includes('visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";') &&
         !_javaRecv43.includes(': "azan-v2"'), "silent unless FGS failed");
       // Service hardening pins.
       check("Fix #43: the service retries audio focus (FOCUS_ATTEMPTS) and then plays without focus instead of staying silent",
@@ -3178,7 +3182,7 @@ Object.assign(settings, _savedTz);
       const _sched58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
       const _recv58 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/DuroodUnlockReceiver.java", "utf8");
       check("Fix #58 (UPDATED Fix #80): CHANNEL_VERSION is recorded in one place (11 — Fix #91 azan-v3 USAGE_ALARM) with the bump rule in the comment",
-        _sched58.includes("public static final int CHANNEL_VERSION = 11;") &&
+        _sched58.includes("public static final int CHANNEL_VERSION = 12;") &&
         _sched58.includes("bump CHANNEL_VERSION whenever a channel's sound or importance") &&
         _sched58.includes('private static final String KEY_CHANNEL_VERSION = "channel_version";'), "v11 marker");
       const _arr58 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
@@ -3238,7 +3242,7 @@ Object.assign(settings, _savedTz);
       const _md559 = f => _crypto59.createHash("md5").update(fs.readFileSync(f)).digest("hex");
       check("Fix #59 (UPDATED Fix #80): the Fix #59 note stays in the comment (bumped 5 → 6); the version itself is now 10 after the Fix #80 bump",
         _sched58.includes("Fix #59 (28 Nov 2026): bumped 5 → 6") &&
-        _sched58.includes("public static final int CHANNEL_VERSION = 11;"), "v11 marker");
+        _sched58.includes("public static final int CHANNEL_VERSION = 12;"), "v11 marker");
       const _arr59 = _sched58.slice(_sched58.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched58.indexOf("};", _sched58.indexOf("SOUNDING_CHANNEL_IDS = {")));
       check("Fix #59 (UPDATED Fix #71): the migration list holds the six per-waqt channels, the dhikr v5 pair and the retired v4 deletions",
         ["preazan-fajr", "preazan-dhuhr", "preazan-asr", "preazan-maghrib", "preazan-isha", "preazan-jumuah",
@@ -3476,7 +3480,7 @@ Object.assign(settings, _savedTz);
       const _snd = _sched.slice(_sched.indexOf("SOUNDING_CHANNEL_IDS"), _sched.indexOf("};", _sched.indexOf("SOUNDING_CHANNEL_IDS")));
       check("Fix #62 (UPDATED Fix #80): AlarmScheduler RETIRES prayer-reminder — never created, kept in the delete list only so the migration removes it; CHANNEL_VERSION 11",
         !_sched.includes('createChannel(nm, ctx, "prayer-reminder"') && _sched.includes('"duha-silent"') &&
-        _sched.includes("CHANNEL_VERSION = 11") && _snd.includes('"prayer-reminder"') && _snd.includes('"azan-v3"') && !_snd.includes('"duha-silent"'), "native channels");
+        _sched.includes("CHANNEL_VERSION = 12") && _snd.includes('"prayer-reminder"') && _snd.includes('"azan-v3"') && !_snd.includes('"duha-silent"'), "native channels");
     }
     check("Fix #62: the LN fallback no longer creates a prayer-reminder channel (duha-silent stays)",
       !src.includes('id: "prayer-reminder"') && src.includes('id: "duha-silent"'), "LN channels");
@@ -3748,10 +3752,10 @@ Object.assign(settings, _savedTz);
       renderAboutVersion();
       // Fix #68: no English word inside the Bengali line — বিল্ড, not Build.
       // Fix #72: Build 39 (glass home + Fixes #67–#71).
-      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৪)",
-        _av62.textContent === "সংস্করণ: বিল্ড ৫৪", _av62.textContent);
+      check("Fix #62 (UPDATED Fix #78): Settings → About shows the installed build (বিল্ড ৫৫)",
+        _av62.textContent === "সংস্করণ: বিল্ড ৫৫", _av62.textContent);
       check("Fix #62 (UPDATED Fix #73): the build number is one constant (APP_BUILD_NUMBER = 48)",
-        APP_BUILD_NUMBER === 54, "build 54");
+        APP_BUILD_NUMBER === 55, "build 55");
     }
     // (6) Ringer mode + play counts in the Settings diagnostic.
     {
@@ -3882,7 +3886,7 @@ Object.assign(settings, _savedTz);
       const _az63 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
       const _snd63 = _sched63.slice(_sched63.indexOf("SOUNDING_CHANNEL_IDS"), _sched63.indexOf("};", _sched63.indexOf("SOUNDING_CHANNEL_IDS")));
       check("Fix #63 (UPDATED Fix #80): CHANNEL_VERSION is 10 (v10 re-creates every sounding channel incl. the new azan-v3 fallback once more on next open)",
-        _sched63.includes("public static final int CHANNEL_VERSION = 11;"), "v10");
+        _sched63.includes("public static final int CHANNEL_VERSION = 12;"), "v10");
       check("Fix #63: the dhikr alarms are native exact alarms now (arm/disarm/rearm + their own storage, not the prayer list)",
         _sched63.includes("armDhikr") && _sched63.includes("disarmDhikr") && _sched63.includes("rearmDhikrAfterFire") &&
         _sched63.includes("rearmDhikrOnBoot") && _sched63.includes('KEY_DHIKR_ALARMS'), "native dhikr");
@@ -3972,7 +3976,7 @@ Object.assign(settings, _savedTz);
            clock to AFTER the load time (real now + 11/21 min), never to a
            fixed wall-clock hour that may already be past. */
         const _realNow65 = Date.now();
-        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===54, `build ${APP_BUILD_NUMBER}`);
+        check("Fix #72 (UPDATED Fix #78): APP_BUILD_NUMBER is 47", APP_BUILD_NUMBER===55, `build ${APP_BUILD_NUMBER}`);
 
         // -- Ring countdown + Tahajjud pill (18:36, Asr current) --
         _mock65(_at65(18, 36)); renderPrayers();
@@ -4083,7 +4087,7 @@ Object.assign(settings, _savedTz);
         check("Fix #65 (UPDATED Fix #70/#80): the native receiver drops stale alarm deliveries (older than the 2-minute sounding grace) instead of playing the pre-azan/azan late on unlock — azan-v3 fallback is stale-gated too",
           javaReceiver.includes("AZAN_SOUNDING_GRACE_MS = 2 * 60 * 1000L") && !javaReceiver.includes("private static final long STALE_ALARM_WINDOW_MS") &&
           javaReceiver.includes("isStaleDelivery") && javaReceiver.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
-          javaReceiver.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";'),
+          javaReceiver.includes('visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";'),
           "stale guard");
 
         // -- Once-per-waqt announcement (checkAzan) --
@@ -4162,7 +4166,7 @@ Object.assign(settings, _savedTz);
           javaDurood.includes("USAGE_MEDIA") && !/setUsage\(AudioAttributes\.USAGE_NOTIFICATION\)/.test(javaDurood),
           "media stream");
         check("Fix #65: AzanPlaybackService plays the voice clips (durood, istighfar, reminders) on USAGE_MEDIA and azan on USAGE_ALARM (Fix #91)",
-          javaService.includes("start.resId == R.raw.azan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA"),
+          javaService.includes("alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA"),
           "clips media, azan alarm");
         check("Fix #65: AzanPlaybackService queues a short clip arriving while another plays instead of cutting it dead (the istighfar is no longer killed by the durood)",
           javaService.includes("clipQueue.offer(start)") && javaService.includes("finishPlayback(int gen)") && javaService.includes("clipQueue.poll()"),
@@ -4316,14 +4320,14 @@ Object.assign(settings, _savedTz);
         javaReceiver.includes('"tahajjud".equals(type)') && javaReceiver.includes('"forbidden".equals(type)') &&
         javaReceiver.includes("if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());") &&
         javaReceiver.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') &&
-        javaReceiver.includes('visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
+        javaReceiver.includes('visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";') &&
         javaReceiver.includes("if (stale) toSpeak = null;") &&
         javaReceiver.includes("NotificationManagerCompat.from(context).notify(id, builder.build())") &&
         javaReceiver.includes("AlarmScheduler.rescheduleNextDay(context, alarm)"), "stale = no notification, re-arm only");
       // -- Fix #71: fresh v5 dhikr channels + CHANNEL_VERSION (10 since Fix #80) --
       const _ensure71 = javaSched.slice(javaSched.indexOf("public static void ensureChannels"));
       check("Fix #71 (UPDATED Fix #80): CHANNEL_VERSION is 11 and ensureChannels deletes the v4 dhikr pair + silent twins BEFORE creating v5 with the raw sounds (no v4 channel is ever created again)",
-        javaSched.includes("public static final int CHANNEL_VERSION = 11;") &&
+        javaSched.includes("public static final int CHANNEL_VERSION = 12;") &&
         ["dhikr-durood-v4","dhikr-istighfar-v4","dhikr-durood-v4-silent","dhikr-istighfar-v4-silent"].every(id=>
           _ensure71.includes(`deleteNotificationChannel("${id}")`) &&
           _ensure71.indexOf(`deleteNotificationChannel("${id}")`) < _ensure71.indexOf('createChannel(nm, ctx, "dhikr-durood-v5"')) &&
@@ -4348,11 +4352,11 @@ Object.assign(settings, _savedTz);
         javaService.includes("fallbackPosted.compareAndSet(false, true)") &&
         javaService.includes("NotificationManagerCompat.from(this).notify(start.id,"), "dhikr fallback");
       check("Fix #71 (UPDATED Fix #80): the fallback fires only for dhikr/azan (never pre-azan), never for a superseded start (generation guard) or after an audible azan start; queue/focus/streams unchanged",
-        javaService.includes("if (start == null || (!start.isDhikr() && !start.isAzan())) return;") &&
+        javaService.includes("if (start == null || (!start.isDhikr() && !start.isAzan() && !start.clip.startsWith(\"reminder\"))) return;") &&
         javaService.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
         javaService.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
         javaService.includes("clipQueue.offer(start)") && javaService.includes("clipQueue.poll()") &&
-        javaService.includes("start.resId == R.raw.azan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA") &&
+        javaService.includes("alarmClip ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA") &&
         !javaService.includes('"azan-v2"'), "fallback gates");
       // -- Fix #71: soundOn wiring, settings → JS arm → native extra → receiver --
       check("Fix #71: soundOn wiring end to end — settings duroodRemSound/astaghRemSound → JS duroodSound/astaghSound → plugin armDhikr → stored soundOn → PendingIntent extra → receiver dhikr branch",
@@ -4365,7 +4369,7 @@ Object.assign(settings, _savedTz);
         javaSched.includes('a.put("soundOn", soundOn)') &&
         javaSched.includes('i.putExtra("soundOn", alarm.optBoolean("soundOn", true))') &&
         javaReceiver.includes('boolean soundOn = intent.getBooleanExtra("soundOn", true);') &&
-        javaReceiver.includes('if (soundOn) fgsOk = startClipService(context, id, title, body, "dhikr-istighfar".equals(type) ? "istighfar" : "durood");'),
+        javaReceiver.includes('if (soundOn) fgsOk = startClipService(context, id, title, body, clip97);'),
         "soundOn end to end");
       {
         const _saved71 = { duroodRemOn: settings.duroodRemOn, duroodRemMin: settings.duroodRemMin, duroodRemSound: settings.duroodRemSound,
@@ -4389,7 +4393,7 @@ Object.assign(settings, _savedTz);
         }
       }
       check("Fix #78: APP_BUILD_NUMBER is 47 (every unlock plays durood)",
-        APP_BUILD_NUMBER === 54, `build ${APP_BUILD_NUMBER}`);
+        APP_BUILD_NUMBER === 55, `build ${APP_BUILD_NUMBER}`);
       check("Fix #78: no 60-second unlock debounce remains; dedup is 1.5 s same-unlock only and a busy lock queues instead of dropping",
         !javaUnlock.includes("60_000L") &&
         javaDurood.includes("SAME_UNLOCK_WINDOW_MS = 1500L") &&
@@ -4606,13 +4610,86 @@ check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one l
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&
   src.includes("hijriInfo || hijriFromGregorian(now)") && src.includes('$("#ring-remain").textContent = "--:--:--"') &&
-  APP_BUILD_NUMBER===54, "fix87");
+  APP_BUILD_NUMBER===55, "fix87");
 check("Fix #88 Build48: no overlap spacing, countdown over dome, pills minmax, clear glass rows no blur",
   css.includes("Fix #88") && css.includes("width:min(46vw,23dvh,196px)") &&
   css.includes("grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)") &&
   css.lastIndexOf("Fix #88")>css.lastIndexOf("backdrop-filter:blur(2px)") &&
   css.slice(css.lastIndexOf("Fix #88")).includes("-webkit-backdrop-filter:none;backdrop-filter:none") &&
-  APP_BUILD_NUMBER===54, "fix88");
+  APP_BUILD_NUMBER===55, "fix88");
+
+// ---- Fix #97 (19 Dec 2026, Boss: azan did not sound today — full audit) ----
+{
+  const _sched97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmScheduler.java", "utf8");
+  const _plugin97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/PrayerAlarmPlugin.java", "utf8");
+  const _recv97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AlarmReceiver.java", "utf8");
+  const _svc97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
+  const _boot97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/BootReceiver.java", "utf8");
+  const _mf97 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/AndroidManifest.xml", "utf8");
+  check("Fix #97: JS sync with timings=null never touches native alarms (empty list used to cancel every azan + empty storage)",
+    src.includes("if (!timings) return;") && src.includes("if (!list.length) return;"), "timings guard");
+  check("Fix #97: native scheduleAlarms refuses an empty list and keeps stored alarms; zombie family ids cancelled even when not stored; cancelAlarms cancels every requested id",
+    _plugin97.includes("if (alarms.length() == 0)") && _plugin97.includes('kept.put("kept", true)') &&
+    _plugin97.includes("int[] familyIds = {1,2,3,4,5,31,32,33,34,35,36,37,38,41,42,43,44,51,52,53,54,55};") &&
+    _plugin97.includes("AlarmScheduler.cancel(getContext(), ids.getInt(j))"), "empty+zombie");
+  check("Fix #97: schedule() fallback chain setAlarmClock -> exact -> inexact allow-while-idle (never silently unarmed)",
+    _sched97.includes("am.setAlarmClock") && _sched97.includes("am.setExactAndAllowWhileIdle") &&
+    _sched97.includes("am.setAndAllowWhileIdle"), "fallback chain");
+  check("Fix #97: USE_EXACT_ALARM declared (Android 14+ denies SCHEDULE_EXACT_ALARM by default; alarm-clock app auto-grant)",
+    _mf97.includes("android.permission.USE_EXACT_ALARM") && _mf97.includes("android.permission.SCHEDULE_EXACT_ALARM"), "exact perm");
+  check("Fix #97: BootReceiver re-arms on update/clock/timezone/quickboot, not only BOOT_COMPLETED; manifest filters match",
+    _boot97.includes("ACTION_MY_PACKAGE_REPLACED") && _boot97.includes("ACTION_TIME_CHANGED") &&
+    _boot97.includes("ACTION_TIMEZONE_CHANGED") && _boot97.includes("QUICKBOOT_POWERON") &&
+    _mf97.includes("android.intent.action.MY_PACKAGE_REPLACED") && _mf97.includes("android.intent.action.TIMEZONE_CHANGED"), "rearm actions");
+  check("Fix #97: FGS-refused azan/pre-azan/dhikr play directly from receiver (no notification permission needed); channel only if direct play also fails",
+    _recv97.includes('playFallbackClip(context, "azan", true)') && _recv97.includes("playFallbackClip(context, clip97, true)") &&
+    _recv97.includes("playFallbackClip(context, clip97, false)") && _recv97.includes("private static synchronized boolean playFallbackClip"), "direct play");
+  check("Fix #97: alarm-stream volume floor + TTS announcement on USAGE_ALARM (alarm/media volume 0 cannot silence azan or waqt name)",
+    _recv97.includes("static void ensureAlarmVolume") && _recv97.includes("STREAM_ALARM") &&
+    _recv97.includes("tts.setAudioAttributes") && _svc97.includes("AlarmReceiver.ensureAlarmVolume(this)"), "volume floor");
+  check("Fix #97: pre-azan clips + channels on USAGE_ALARM, dhikr stays USAGE_MEDIA; CHANNEL_VERSION 12 recreates pre-azan channels; muted azan-v3 healed",
+    _svc97.includes('boolean alarmClip = start.isAzan() || start.clip.startsWith("reminder");') &&
+    _sched97.includes("CHANNEL_VERSION = 12") && _sched97.includes("R.raw.reminder_fajr, AudioAttributes.USAGE_ALARM") &&
+    _sched97.includes("_az3.getSound() == null"), "alarm stream preazan");
+  check("Fix #97: typed startForeground (mediaPlayback), playback watchdog, pre-azan service fallback channel",
+    _svc97.includes("FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK") && _svc97.includes("postDelayed(() -> finishPlayback(gen), dur + 30000L)") &&
+    _svc97.includes('"preazan-" + start.clip.substring("reminder_".length())'), "service hardening");
+  check("Fix #97: fire diagnostic recorded by receiver and exposed by getStatus (nextAlarmAt/lastFire/alarmVolume/dnd)",
+    _recv97.includes('putLong("last_fire_at"') && _recv97.includes('putBoolean("last_fire_stale", stale)') &&
+    _plugin97.includes('ret.put("nextAlarmAt", nextAt)') && _plugin97.includes('ret.put("alarmVolume"') &&
+    _plugin97.includes('ret.put("dndFilter"'), "diagnostic");
+  // Behavioural: timings-null sync calls nothing; master-off list; armed without exact/notif grants.
+  const _tim97 = __getTimings(), _azan97 = settings.azan;
+  const _calls97 = [];
+  globalThis.Capacitor = { Plugins: {
+    PrayerAlarm: {
+      scheduleAlarms: async (a)=>{ _calls97.push(["schedule", a.alarms.length]); return { scheduled: a.alarms.length, skipped: 0 }; },
+      cancelAlarms: async (a)=>{ _calls97.push(["cancel", a.ids.length]); return { cancelled: 0 }; },
+      getStatus: async ()=>({ notificationsGranted:false, exactAlarmGranted:false, alarmsScheduled:10, nextAlarmAt: Date.now()+3600000, lastFireAt: 0, lastFireType:"", lastFireStale:false })
+    },
+    LocalNotifications: { cancel: async()=>{ _calls97.push(["lncancel"]); return {}; } }
+  } };
+  try {
+    __setTimings(null);
+    await syncPrayerAlarms();
+    check("Fix #97: syncPrayerAlarms with timings=null makes NO plugin/LN calls (armed azans survive a transient open)",
+      _calls97.length === 0, JSON.stringify(_calls97));
+    __setTimings({Fajr:"06:03", Sunrise:"07:14", Dhuhr:"13:15", Asr:"16:24", Maghrib:"19:10", Isha:"20:25", Imsak:"05:53", Lastthird:"02:30"});
+    settings.azan = false;
+    const _off97 = buildPrayerAlarmList();
+    check("Fix #97: master azan OFF removes azan entries natively but pre-azan reminders stay always-on",
+      _off97.filter(a=>a.type==="azan-v2").length === 0 && _off97.filter(a=>a.type.startsWith("preazan")).length === 5,
+      "master off: " + _off97.map(a=>a.type).join(","));
+    settings.azan = true;
+    await syncPrayerAlarms(); await refreshAlarmStatus();
+    check("Fix #97: native azan reported armed with notifications OFF and exact grant missing (setAlarmClock needs neither)",
+      nativeAzanArmed() === true && __getAlarmStatus().scheduled > 0 && __getAlarmStatus().nextAt > 0,
+      JSON.stringify(__getAlarmStatus()));
+  } finally {
+    __setTimings(_tim97); settings.azan = _azan97; delete globalThis.Capacitor;
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
     process.exit(fail ? 1 : 0);
   }
@@ -4715,7 +4792,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   css.includes(".arcbox{height:min(16.5dvh,132px)") &&
   css.includes("white-space:nowrap;font-size:10.5px") && css.includes("blur(2.5px)") &&
   css.includes("nav button .ic-gold") && html.includes('class="ic ic-gold"') &&
-  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===54, "fix79 rev13");
+  !html.includes('id="lan-glow"') && APP_BUILD_NUMBER===55, "fix79 rev13");
 
 // ---- Fix #80 (18 Dec 2026, Boss: azan not playing — fix #1 of one-by-one) ----
 // Scope ONLY: azan-v3 sounding fallback + receiver FGS-fail fallback +
@@ -4728,7 +4805,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   const _svc80 = fs.readFileSync("/home/hatch/workspace/deen-day/android/app/src/main/java/com/deenday/app/AzanPlaybackService.java", "utf8");
   const _snd80 = _sched80.slice(_sched80.indexOf("SOUNDING_CHANNEL_IDS = {"), _sched80.indexOf("};", _sched80.indexOf("SOUNDING_CHANNEL_IDS = {")));
   check("Fix #80: CHANNEL_VERSION 11 and azan-v3 is in SOUNDING_CHANNEL_IDS (migration delete+recreates it); azan-v2-silent stays out",
-    _sched80.includes("public static final int CHANNEL_VERSION = 11;") &&
+    _sched80.includes("public static final int CHANNEL_VERSION = 12;") &&
     _snd80.includes('"azan-v3"') && !_snd80.includes("azan-v2-silent") && !_snd80.includes('"azan-v2"'), "v11 + azan-v3 sounding");
   check("Fix #80: ensureChannels creates azan-v3 HIGH with R.raw.azan; azan-v2/azan stay deleted and are never created",
     _sched80.includes('createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",\n                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM)') &&
@@ -4737,7 +4814,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     !_sched80.includes('createChannel(nm, ctx, "azan-v2"') &&
     !_sched80.includes('createChannel(nm, ctx, "azan",'), "azan-v3 created");
   check("Fix #80: AlarmReceiver checks the azan FGS start result — visual on sounding azan-v3 only when start failed AND not stale, silent otherwise (never twice, never stale)",
-    _recv80.includes('boolean fgsOk = false;\n                if (!stale) fgsOk = startClipService(context, id, title, body, "azan");\n                visualChannel = (!stale && !fgsOk) ? "azan-v3" : "azan-v2-silent";') &&
+    _recv80.includes('if (!stale) fgsOk = startClipService(context, id, title, body, "azan");') && _recv80.includes('playFallbackClip(context, "azan", true)') && _recv80.includes('visualChannel = (!stale && !fgsOk && !directOk) ? "azan-v3" : "azan-v2-silent";') &&
     _recv80.includes("if (!stale) NotificationManagerCompat.from(context).notify(id, builder.build());"), "receiver fallback");
   check("Fix #80: clipResId maps explicit \"azan\" to R.raw.azan (was: Fix #76 default reminder tone — azan clip never played); unknown clip still never resolves to the azan",
     _svc80.includes('case "azan": return R.raw.azan;') &&
@@ -4748,14 +4825,14 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     ( _svc80.match(/postSoundingFallback\(start,/g) || []).length >= 5 &&
     _svc80.includes("postSoundingFallback(start, -1);") &&
     _svc80.includes('String channel = start.isAzan() ? "azan-v3"') &&
-    _svc80.includes("if (start == null || (!start.isDhikr() && !start.isAzan())) return;") &&
+    _svc80.includes("if (start == null || (!start.isDhikr() && !start.isAzan() && !start.clip.startsWith(\"reminder\"))) return;") &&
     _svc80.includes("if (gen >= 0 && gen != playbackGeneration) return;") &&
     _svc80.includes("if (!start.fallbackPosted.compareAndSet(false, true)) return;") &&
     _svc80.includes("if (!start.started || (!start.isAzan() && playbackPositionMs(m) <= 100))") &&
     _svc80.includes("if (!start.started) postSoundingFallback(start, gen);") &&
     !_svc80.includes("postDhikrFallback"), "service azan fallback");
   check("Fix #80: JS LN path still never creates/schedules a sounding azan (no azan-v3 in shipped JS) and Build 49",
-    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===54, "LN unchanged, Build 49");
+    !src.includes("azan-v3") && !src.includes('id: "azan-v2"') && APP_BUILD_NUMBER===55, "LN unchanged, Build 49");
 }
 
 // ---- Fix #91 (19 Dec 2026, Boss: azan silent at waqt, Build 49) ----
@@ -4772,10 +4849,10 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
     _r91.includes('alarm.put("clock", intent.getBooleanExtra("clock", false))'), "clock carried");
   check("Fix #91: azan media + azan-v3 channel on USAGE_ALARM, CHANNEL_VERSION 11 recreates channel",
     _v91.includes("USAGE_ALARM") && _s91.includes("R.raw.azan, AudioAttributes.USAGE_ALARM") &&
-    _s91.includes("CHANNEL_VERSION = 11"), "alarm stream");
+    _s91.includes("CHANNEL_VERSION = 12"), "alarm stream");
   check("Fix #91: playback wakelock + WAKE_LOCK permission; Build 49",
     _v91.includes("PARTIAL_WAKE_LOCK") && _m91.includes("android.permission.WAKE_LOCK") &&
-    APP_BUILD_NUMBER===54, "wakelock, Build 49");
+    APP_BUILD_NUMBER===55, "wakelock, Build 49");
 }
 
 // ---- Fix #92 (19 Dec 2026, Boss: Isha marked done before waqt, Build 50) ----
@@ -4800,7 +4877,7 @@ check("Fix #79 rev12 (UPDATED rev13: daytime Madinah, dark overlay removed): dom
   check("Fix #92: unmarking always allowed even before waqt (wrong mark can be undone)", !isDone("Isha"), "isha off");
   check("Fix #92: Tahajjud started in last third, future before it",
     waqtStarted("Tahajjud", new _RealDate92(2026,11,19,3,0)) && !waqtStarted("Tahajjud", new _RealDate92(2026,11,19,1,0)), "tahajjud window");
-  check("Fix #92: Build 50", APP_BUILD_NUMBER===54, "build 50");
+  check("Fix #92: Build 50", APP_BUILD_NUMBER===55, "build 50");
   globalThis.Date = _RealDate92; settings.tzName = _tz92; settings.lang = _lang92; __setTimings(_tim92);
 }
 
@@ -4814,14 +4891,81 @@ check("Fix #95: selected UI labels, dome card, tahajjud green, centre Quran, tag
   ["হোম","নোটিফিকেশন","কুরআন","দোয়া","মেনু"].every(x=>html.includes('class="nav-lbl">'+x)) &&
   html.includes("nav-quran-centre") && html.includes('id="ring-next-en"') && css.includes("Fix #95") &&
   css.includes(".arcbox{") && src.includes("date-pill") && src.includes("now-badge") &&
-  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===54, "build54 ui");
+  src.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && !html.includes("ঢাকা") && APP_BUILD_NUMBER===55, "build55 ui");
 
-check("Fix #95b: 10 backgrounds + login + profile photo",
+check("Fix #95b/Part C: 10 backgrounds + profile photo, no login",
   ["morning","noon","golden","deepnight","tahajjud"].every(v=>css.includes('data-home-bg="'+v+'"') &&
     fs.existsSync("/home/hatch/workspace/deen-day/img/home-bg-madinah-"+v+".webp")) &&
-  html.includes('id="btn-login"') && html.includes('id="set-profile-photo"') &&
-  html.includes('id="btn-header-profile"') && src.includes("hashPass95") && src.includes("settings.loggedIn"), "bg10 login");
+  !html.includes('id="btn-login"') && html.includes('id="set-profile-photo"') &&
+  html.includes('id="btn-header-profile"') && !src.includes("hashPass"), "bg10 profile");
 
 check("Fix #96: exact reference UI subtitle, header loc pin, light glass, no status icons",
   html.includes("আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়") && html.includes('id="btn-header-loc"') &&
   css.includes("Fix #96") && src.includes("পরবর্তী:") && !html.includes("9:41"), "exact ui");
+
+
+// ---- Part C: no login; photo+name profile; visible prayer tracking ----
+{
+  const _RealDateC = Date, _tzC = settings.tzName, _langC = settings.lang, _timC = __getTimings();
+  const _logC = store.get("salah", {});
+  settings.tzName = ""; settings.lang = "bn";
+  __setTimings({Fajr:"06:03", Sunrise:"07:14", Dhuhr:"13:15", Asr:"16:38", Maghrib:"19:10", Isha:"20:25", Lastthird:"02:30"});
+  const _atC = (y,mo,d,h,mi) => { const t = new _RealDateC(y,mo,d,h,mi,0);
+    globalThis.Date = class extends _RealDateC { constructor(...a){ super(...(a.length?a:[t.getTime()])); } static now(){ return t.getTime(); } }; };
+  // Seed the existing done log: Dec 1 full 5/5, Dec 2 two waqts, today (19th) Fajr+Dhuhr.
+  store.set("salah", {
+    "2026-12-01":{Fajr:true,Dhuhr:true,Asr:true,Maghrib:true,Isha:true},
+    "2026-12-02":{Fajr:true,Isha:true},
+    "2026-12-19":{Fajr:true,Dhuhr:true},
+    "2026-12-25":{Fajr:true} // future day must not count toward the month
+  });
+  _atC(2026,11,19,19,40); // Maghrib running, Isha (20:25) not started
+  renderTracker();
+  check("Part C: today x/5 + month days/full/waqts from done log (future day excluded)",
+    els["#tracker-today-count"].textContent === "২/৫" &&
+    els["#tracker-month-days"].textContent === "৩" &&
+    els["#tracker-month-full"].textContent === "১" &&
+    els["#tracker-month-waqts"].textContent === "৯" &&
+    els["#home-tracker-sub"].textContent.includes("২/৫"),
+    els["#month-summary"].textContent);
+  check("Part C: waqts prayed / not / not-started listed; future Isha locked in tracker",
+    els["#tracker-today"].innerHTML.includes("✓ পড়া হয়েছে") &&
+    els["#tracker-today"].innerHTML.includes("○ পড়া হয়নি") &&
+    els["#tracker-today"].innerHTML.includes("ওয়াক্ত শুরু হয়নি") &&
+    els["#tracker-today"].innerHTML.includes('data-tr="Isha"'),
+    "waqt states");
+  togglePrayer("Isha");
+  check("Part C: future waqt still cannot be marked done (tracker path)",
+    !isDone("Isha") && els["#toast"].textContent.includes("ওয়াক্ত এখনো শুরু হয়নি"), els["#toast"].textContent);
+  togglePrayer("Maghrib");
+  check("Part C: current waqt marks done and today count updates to 3/5",
+    isDone("Maghrib") && els["#tracker-today-count"].textContent === "৩/৫",
+    els["#tracker-today-count"].textContent);
+  togglePrayer("Maghrib"); // restore seed
+  const _msC = salahMonthStats(2026, 11);
+  check("Part C: salahMonthStats Dec = 3 prayed days, 1 full, 9 waqts, 31 days",
+    _msC.prayedDays===3 && _msC.fullDays===1 && _msC.waqts===9 && _msC.daysInMonth===31,
+    JSON.stringify(_msC));
+  __setCal(2026, 11); renderSalahHistory();
+  const _histC = els["#salah-history"].innerHTML;
+  check("Part C: calendar/history grid shows per-day x/5 + month summary + today detail waqts",
+    _histC.includes('data-hist="2026-12-01"') && _histC.includes('data-hist="2026-12-19"') &&
+    _histC.includes("hist-cell full") && _histC.includes("নামাজের ইতিহাস") &&
+    _histC.includes("✓ পড়া হয়েছে") && _histC.includes("○ পড়া হয়নি"),
+    "history grid");
+  check("Part C: tracker + history UI present and wired (Features card, menu, calendar)",
+    html.includes('id="tracker-section"') && html.includes('id="tracker-today-count"') &&
+    html.includes('id="btn-tracker-history"') && html.includes('id="btn-menu-tracker"') &&
+    html.includes('id="salah-history"') && html.includes('id="home-tracker-sub"') &&
+    src.includes('if (v==="namaz") renderTracker();') &&
+    src.includes("renderSalahHistory(); // Part C") &&
+    css.includes(".hist-grid") && css.includes(".tracker-stats"), "tracking visible");
+  check("Part C: profile circle = photo + name only; legacy login fields purged on load",
+    html.includes('id="btn-header-profile"') && html.includes('aria-label="প্রোফাইল"') &&
+    !html.includes("লগইন") && !("gmail" in settings) &&
+    src.includes('delete settings.profileEmail; delete settings.passHash; delete settings.loggedIn; delete settings.gmail;'),
+    "profile only");
+  store.set("salah", _logC);
+  globalThis.Date = _RealDateC; settings.tzName = _tzC; settings.lang = _langC; __setTimings(_timC);
+  renderTracker();
+}

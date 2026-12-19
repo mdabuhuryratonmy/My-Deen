@@ -40,7 +40,7 @@
 <div id="app">
   <header>
     <div class="head-row">
-      <button id="btn-header-profile" class="header-avatar" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><span id="header-avatar-fallback">👤</span><img id="header-avatar-img" alt="" class="hidden"></button>
+      <button id="btn-header-profile" class="header-avatar" aria-label="প্রোফাইল" title="প্রোফাইল"><span id="header-avatar-fallback">👤</span><img id="header-avatar-img" alt="" class="hidden"></button>
       <div class="brand">
         <span class="home-logo" id="home-logo" aria-hidden="true">🌙</span>
         <div><small class="greet-top">আসসালামু আলাইকুম</small><h1>My Deen</h1><small class="brand-sub">আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়</small></div>
@@ -98,7 +98,7 @@
       <div id="prayer-list"><p class="muted" data-i18n="loadingTimes">সময় লোড হচ্ছে…</p></div>
 
       <div class="optrow">
-        <button class="opt" id="btn-home-calendar"><span>📅 ক্যালেন্ডার<small>আজকের তারিখ দেখুন</small></span></button>
+        <button class="opt" id="btn-home-calendar"><span>📅 ক্যালেন্ডার<small id="home-tracker-sub">আজকের তারিখ দেখুন</small></span></button>
         <button class="opt opt-forbidden" id="btn-home-forbidden"><span>🚫 নিষিদ্ধ সময়<small id="forbidden-sub">সকাল ৫:৪২ – ৬:০০</small></span></button>
       </div>
 
@@ -121,6 +121,24 @@
          sunrise/sunset line lives here too now. -->
     <section class="view" id="view-namaz">
       <div class="sun-line" id="sun-line">🌅 — • 🌇 —</div>
+
+      <!-- Part C: visible prayer tracking from the existing salah done
+           log (localStorage "salah"): today x/5, this month's days
+           prayed / full 5/5 days / total waqts, each waqt prayed or
+           not, last 7 days, and a button to the calendar/history. -->
+      <div class="card" id="tracker-section">
+        <div class="row between"><h2 data-i18n="tracker">নামাজের হিসাব (আজ)</h2><b id="tracker-today-count" class="tracker-count">০/৫</b></div>
+        <div class="tracker-stats">
+          <div><b id="tracker-month-days">০</b><span id="tracker-month-days-lbl">এই মাসে নামাজ পড়া দিন</span></div>
+          <div><b id="tracker-month-full">০</b><span id="tracker-month-full-lbl">পূর্ণ ৫/৫ দিন</span></div>
+          <div><b id="tracker-month-waqts">০</b><span id="tracker-month-waqts-lbl">এই মাসে মোট ওয়াক্ত</span></div>
+        </div>
+        <div id="tracker-today"></div>
+        <div class="week-dots" id="week-dots"></div>
+        <p class="muted small" id="week-summary"></p>
+        <p class="muted small" id="month-summary"></p>
+        <div class="row mt"><button class="btn gold block" id="btn-tracker-history">📅 ক্যালেন্ডার / ইতিহাস দেখুন</button></div>
+      </div>
 
       <div class="home-section" id="forbid-section">
         <div class="row between"><h2 class="sec-title forbid-title" data-i18n="forbiddenTitle">সালাতের নিষিদ্ধ সময়</h2><button class="link-btn" id="btn-forbidden-ref" data-i18n="refSee">রেফারেন্স দেখুন</button></div>
@@ -397,6 +415,7 @@
           <select id="cal-year" style="flex:1"></select>
         </div>
       </div>
+      <div id="salah-history"></div>
       <div id="cal-days"></div>
     </section>
 
@@ -405,29 +424,20 @@
       <div class="card">
         <h2 data-i18n="profileTitle">প্রোফাইল</h2>
         <div id="profile-form">
-          <p class="muted small" data-i18n="profileDescFull">আপনার নাম শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না, কোনো লগইন লাগে না।</p>
+          <p class="muted small" data-i18n="profileDescFull">আপনার নাম ও ছবি শুধু আপনার ফোনেই থাকে — কোনো সার্ভারে যায় না।</p>
           <div class="profile-photo-row"><img id="profile-photo-img" class="profile-photo hidden" alt=""><span id="profile-photo-fallback" class="profile-photo">👤</span>
           <label class="btn ghost" for="set-profile-photo">📷 প্রোফাইল ছবি যোগ করুন</label>
           <input type="file" id="set-profile-photo" accept="image/*" class="hidden"></div>
           <label data-i18n="yourName">আপনার নাম</label>
           <input type="text" id="set-profile-name" placeholder="নাম" data-i18n-ph="namePlaceholder">
-          <label>ইমেইল (লগইন)</label>
-          <input type="email" id="set-profile-email" placeholder="you@example.com" autocomplete="email">
-          <label>পাসওয়ার্ড</label>
-          <input type="password" id="set-profile-pass" placeholder="••••••••" autocomplete="current-password">
           <div class="row mt">
-            <button class="btn gold block" id="btn-login">🔐 লগইন করুন</button>
-          </div>
-          <p class="muted small" id="login-state"></p>
-          <div class="row mt">
-            <button class="btn block" id="btn-save-profile" data-i18n="saveBtn">সংরক্ষণ করুন</button>
-            <button class="btn ghost hidden" id="btn-logout">লগআউট</button>
+            <button class="btn gold block" id="btn-save-profile" data-i18n="saveBtn">সংরক্ষণ করুন</button>
           </div>
         </div>
         <!-- Fix #34: after saving, the form hides but the profile card is
              NOT empty — it shows the saved name with a clear "নাম বদলান"
              button, so the user can always see where to write/change it.
-             No Gmail login anywhere: the profile is name-only. -->
+             The profile is photo + name only, stored on this phone. -->
         <div id="profile-current" class="hidden">
           <p>👤 <span id="profile-current-name"></span></p>
           <div class="row mt">
@@ -528,6 +538,7 @@
     <div class="more-head"><b data-i18n="moreTitle">আরও</b><button class="icon-btn" id="btn-more-close" title="বন্ধ করুন" data-i18n-title="closeTitle">✕</button></div>
     <div class="more-grid">
       <button data-more-view="namaz" data-i18n="nav_features">✨ ফিচার্স</button>
+      <button id="btn-menu-tracker">✅ নামাজের হিসাব</button>
       <button data-more-view="quran" data-i18n="menuLearn">📚 শিক্ষা</button>
       <button data-more-view="qibla" data-i18n="menuQibla">🕋 কিবলা</button>
       <button data-more-view="tasbih" data-i18n="menuTasbih">📿 তাসবিহ</button>

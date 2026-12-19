@@ -1525,3 +1525,22 @@ body.home-bg .optrow{margin-top:7px}.body.home-bg .optrow .opt{padding:6px 11px}
 body.home-bg .optrow .opt{padding:6px 11px}
 body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name{display:block}
 body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small{display:block}
+
+/* Part C: visible prayer tracker + calendar/history */
+.tracker-count{font-size:24px;color:var(--emerald)}
+[data-theme="dark"] .tracker-count{color:var(--gold-l)}
+.tracker-stats{display:flex;gap:8px;margin:10px 0}
+.tracker-stats>div{flex:1;text-align:center;background:rgba(212,175,55,.10);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
+.tracker-stats b{display:block;font-size:22px}
+.tracker-stats span{display:block;font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.tracker-row.future{opacity:.55}
+.hist-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.hist-cell{border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);padding:7px 2px;text-align:center;cursor:pointer}
+.hist-cell b{display:block;font-size:15px}
+.hist-cell small{display:block;font-size:11px;color:var(--muted)}
+.hist-cell.part{background:rgba(212,175,55,.18)}
+.hist-cell.full{background:rgba(22,163,74,.22);border-color:#16a34a}
+.hist-cell.today{outline:2px solid var(--gold);outline-offset:-2px}
+.hist-cell.future{opacity:.45}
+.hist-cell.sel{box-shadow:0 0 0 2px var(--emerald) inset}
+.hist-cell.empty{border:none;cursor:default}
