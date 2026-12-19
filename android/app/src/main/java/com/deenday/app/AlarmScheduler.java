@@ -122,7 +122,7 @@ public final class AlarmScheduler {
        the service cannot start or fails before the azan audibly
        starts. The bump deletes + recreates every sounding channel
        (azan-v3 included) once on next open. */
-    public static final int CHANNEL_VERSION = 10;
+    public static final int CHANNEL_VERSION = 11; // Fix #91: 10->11 azan-v3 recreated with USAGE_ALARM
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -230,6 +230,21 @@ public final class AlarmScheduler {
             if (at <= 0) return false;
             AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
             if (am == null) return false;
+            // Fix #91 (19 Dec 2026, Boss: azan silent at waqt): the
+            // re-arm path dropped "clock" (AlarmReceiver rebuilt the
+            // alarm JSON without it and rescheduleNextDay replaced the
+            // stored entry), so from the second day every prayer alarm
+            // fell back to setExactAndAllowWhileIdle, ColorOS froze it
+            // until unlock, and the 2-minute stale guard then silenced
+            // it. Prayer-family types are therefore clock alarms by
+            // TYPE, whatever flag a stored alarm carries — this also
+            // heals alarms already stored on the phone.
+            String _type = alarm.optString("type", "");
+            boolean _prayerFamily = _type.startsWith("azan") || _type.startsWith("preazan")
+                || "tahajjud".equals(_type) || "sehri".equals(_type)
+                || "iftar".equals(_type) || "forbidden".equals(_type)
+                || _type.startsWith("duha");
+            if (_prayerFamily) { try { alarm.put("clock", true); } catch (Exception ignored) {} }
             if (alarm.optBoolean("clock", false)) {
                 Intent show = new Intent(ctx, MainActivity.class);
                 show.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -355,6 +370,7 @@ public final class AlarmScheduler {
         // the defaults are inert there).
         i.putExtra("min", alarm.optInt("min", 0));
         i.putExtra("soundOn", alarm.optBoolean("soundOn", true));
+        i.putExtra("clock", alarm.optBoolean("clock", false)); // Fix #91: carry through re-arm
         return PendingIntent.getBroadcast(ctx, alarm.optInt("id", 0), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -528,7 +544,7 @@ public final class AlarmScheduler {
             // path already failed, so the azan never plays twice.
             nm.deleteNotificationChannel("azan-v2");
             createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM); // Fix #91
             // Fix #38: silent azan channel — a "নিঃশব্দ" alarm posts here,
             // so no sound plays (before this it still rang on azan-v2).
             createChannel(nm, ctx, "azan-v2-silent", "Azan (silent)", "Prayer time alerts without sound",
@@ -672,6 +688,11 @@ public final class AlarmScheduler {
 
     private static void createChannel(NotificationManager nm, Context ctx,
             String id, String name, String description, int importance, int rawRes) {
+        createChannel(nm, ctx, id, name, description, importance, rawRes, AudioAttributes.USAGE_NOTIFICATION);
+    }
+
+    private static void createChannel(NotificationManager nm, Context ctx,
+            String id, String name, String description, int importance, int rawRes, int usage) {
         if (nm.getNotificationChannel(id) != null) return;
         NotificationChannel ch = new NotificationChannel(id, name, importance);
         ch.setDescription(description);
@@ -679,7 +700,7 @@ public final class AlarmScheduler {
         if (rawRes > 0) {
             Uri soundUri = Uri.parse("android.resource://" + ctx.getPackageName() + "/" + rawRes);
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setUsage(usage) // Fix #91: azan-v3 = USAGE_ALARM
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             ch.setSound(soundUri, attrs);

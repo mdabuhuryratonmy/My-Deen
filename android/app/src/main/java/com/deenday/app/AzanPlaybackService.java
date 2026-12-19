@@ -13,6 +13,7 @@ import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
@@ -135,6 +136,7 @@ public class AzanPlaybackService extends Service {
     private static final int FOCUS_ATTEMPTS = 2;
     private static final long FOCUS_RETRY_WAIT_MS = 500;
     private volatile int playbackGeneration = 0;
+    private PowerManager.WakeLock wakeLock; // Fix #91: CPU must not sleep between alarm fire and playback start
     /* Fix #71: one start of this service, carrying its own identity
        through the queue — which clip, and the notification id/title/
        body it arrived with — so a dhikr clip that fails before
@@ -198,6 +200,14 @@ public class AzanPlaybackService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null) {
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyDeen:azan");
+                wakeLock.setReferenceCounted(false);
+                wakeLock.acquire(10 * 60 * 1000L);
+            }
+        } catch (Exception ignored) {}
         int id = intent.getIntExtra("id", 0);
         String title = intent.getStringExtra("title");
         String body = intent.getStringExtra("body");
@@ -311,7 +321,7 @@ public class AzanPlaybackService extends Service {
             // media volume is 0). The focus request below uses the same
             // attributes, so focus follows the same stream.
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(start.resId == R.raw.azan ? AudioAttributes.USAGE_NOTIFICATION : AudioAttributes.USAGE_MEDIA)
+                    .setUsage(start.resId == R.raw.azan ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA) // Fix #91: azan on alarm stream (notification volume/DND silenced it)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             // Fix #43: retry focus (a transient holder may release it);
@@ -481,6 +491,7 @@ public class AzanPlaybackService extends Service {
             return;
         }
         clipPlaying = false;
+        try { if (wakeLock != null && wakeLock.isHeld()) wakeLock.release(); } catch (Exception ignored) {}
         try { stopForeground(false); } catch (Exception ignored) {}
         stopSelf();
     }

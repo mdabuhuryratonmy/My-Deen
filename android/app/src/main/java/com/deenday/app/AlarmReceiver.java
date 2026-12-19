@@ -283,6 +283,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             // PendingIntent by AlarmScheduler.pendingIntent).
             alarm.put("min", intent.getIntExtra("min", 0));
             alarm.put("soundOn", intent.getBooleanExtra("soundOn", true));
+            alarm.put("clock", intent.getBooleanExtra("clock", false)); // Fix #91: was dropped -> next-day azan frozen+stale-silent
             long at = intent.getLongExtra("at", 0);
             if (at > 0) {
                 alarm.put("at", at);
