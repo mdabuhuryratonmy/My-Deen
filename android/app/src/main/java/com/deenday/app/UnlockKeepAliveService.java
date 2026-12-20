@@ -59,16 +59,42 @@ public class UnlockKeepAliveService extends Service {
     public static final int NOTIF_ID = 900;
     public static final String CHANNEL_ID = "keepalive";
     private static final String PREFS = "mydeen";
+    /* Fix #119 (Boss 20 Dec 2026: unlock-durood OFF did not work, ON
+       played): the toggle now lives in its OWN prefs file, written ONLY
+       by DuroodUnlockPlugin (main process). The old shared "mydeen" file
+       is also written by this ":keepalive" process (counts, timestamps
+       via apply()) — Android SharedPreferences is cached per process and
+       NOT multi-process safe, so a keepalive write rewrote the whole
+       file from its stale cache and resurrected durood_on_unlock=true
+       after Boss switched OFF. A dedicated file nobody else writes can
+       never be clobbered that way. */
+    public static final String TOGGLE_PREFS = "mydeen_toggle";
     private static final String KEY_DUROOD_ON = "durood_on_unlock";
 
-    /** True when the unlock-durood toggle is on (default ON). */
+    /** True when the unlock-durood toggle is on (default ON).
+        Fix #119: delegates to isDuroodOn (dedicated toggle file first). */
     public static boolean isEnabled(Context ctx) {
+        return isDuroodOn(ctx);
+    }
+
+    /* Fix #119: read the toggle straight from one prefs XML file.
+       Returns null when the file/key is absent (not yet written). */
+    private static Boolean readToggleFile(Context ctx, String prefsName) {
         try {
-            SharedPreferences prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            return prefs.getBoolean(KEY_DUROOD_ON, true);
-        } catch (Exception e) {
-            return true;
-        }
+            java.io.File f = new java.io.File(ctx.getApplicationInfo().dataDir,
+                    "shared_prefs/" + prefsName + ".xml");
+            if (!f.exists()) return null;
+            java.io.FileInputStream in = new java.io.FileInputStream(f);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096]; int n;
+            while ((n = in.read(buf)) >= 0) out.write(buf, 0, n);
+            try { in.close(); } catch (Exception ignored) {}
+            String xml = new String(out.toByteArray(), "UTF-8");
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile(
+                    "<boolean[^>]*name=\"" + KEY_DUROOD_ON + "\"[^>]*value=\"(true|false)\"").matcher(xml);
+            if (m.find()) return "true".equals(m.group(1));
+        } catch (Exception ignored) {}
+        return null;
     }
 
     /* Fix #63: the toggle as seen from THIS process. The service runs
@@ -95,23 +121,18 @@ public class UnlockKeepAliveService extends Service {
         The plugin now commit()s the toggle, so the file is current
         on the very next unlock, in every process. */
     public static boolean isDuroodOn(Context ctx) {
-        try {
-            java.io.File f = new java.io.File(ctx.getApplicationInfo().dataDir, "shared_prefs/mydeen.xml");
-            if (f.exists()) {
-                java.io.FileInputStream in = new java.io.FileInputStream(f);
-                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
-                byte[] buf = new byte[4096]; int n;
-                while ((n = in.read(buf)) >= 0) out.write(buf, 0, n);
-                try { in.close(); } catch (Exception ignored) {}
-                String xml = new String(out.toByteArray(), "UTF-8");
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile(
-                        "<boolean[^>]*name=\"" + KEY_DUROOD_ON + "\"[^>]*value=\"(true|false)\"").matcher(xml);
-                if (m.find()) return "true".equals(m.group(1));
-            }
-        } catch (Exception ignored) {}
-        Boolean v = sDuroodOn;
+        // Fix #119: the dedicated toggle file is the authority — only
+        // the plugin writes it, so no other process can resurrect a
+        // stale "on" over Boss's OFF. Legacy shared file is only a
+        // migration fallback until the plugin writes the new file
+        // (syncDuroodToggleNative runs at every app start + toggle).
+        Boolean v = readToggleFile(ctx, TOGGLE_PREFS);
         if (v != null) return v;
-        return isEnabled(ctx);
+        v = readToggleFile(ctx, PREFS);
+        if (v != null) return v;
+        Boolean st = sDuroodOn;
+        if (st != null) return st;
+        return true; // default ON
     }
 
     /** Start the keep-alive service (no-op if the toggle is off). */
@@ -177,7 +198,7 @@ public class UnlockKeepAliveService extends Service {
         super.onCreate();
         // First read in this (fresh) process — the file is read from
         // disk, so this value is current (see isDuroodOn).
-        sDuroodOn = isEnabled(this);
+        sDuroodOn = isDuroodOn(this); // Fix #119: dedicated toggle file, never a stale cache
         registerDynamicReceiver();
     }
 

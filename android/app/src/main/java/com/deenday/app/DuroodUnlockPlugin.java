@@ -84,6 +84,12 @@ public class DuroodUnlockPlugin extends Plugin {
     @PluginMethod
     public void setEnabled(PluginCall call) {
         boolean enabled = call.getBoolean("enabled", true);
+        /* Fix #119 (Boss: OFF did not work): persist to the DEDICATED
+           toggle prefs file first — only this plugin writes it, so the
+           ":keepalive" process (counts/timestamps in "mydeen") can never
+           rewrite it from a stale cache and turn OFF back ON. */
+        getContext().getSharedPreferences(UnlockKeepAliveService.TOGGLE_PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean("durood_on_unlock", enabled).commit();
         getContext().getSharedPreferences("mydeen", Context.MODE_PRIVATE)
                 /* Fix #83: commit(), not apply() — the toggle must be on
                    disk immediately so the ":keepalive" process reads the
@@ -144,7 +150,7 @@ public class DuroodUnlockPlugin extends Plugin {
         // — they are written by the ":keepalive" process (see
         // prefFileRaw); the plain getters would read this process's
         // stale cache.
-        r.put("toggleOn", prefFileBoolean(ctx, "durood_on_unlock", UnlockKeepAliveService.isEnabled(ctx)));
+        r.put("toggleOn", UnlockKeepAliveService.isDuroodOn(ctx)); // Fix #119: dedicated toggle file is the authority
         r.put("receiverEnabled", isReceiverEnabled(ctx));
         r.put("keepAliveRunning", isKeepAliveRunning(ctx));
         r.put("lastUnlockPlay", prefFileLong(ctx, DuroodUnlockReceiver.KEY_LAST_UNLOCK_PLAY, DuroodUnlockReceiver.getLastUnlockPlay(ctx)));

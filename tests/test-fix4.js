@@ -4203,7 +4203,7 @@ Object.assign(settings, _savedTz);
         t("featNamaz")==="Prayer Guide" && t("featCalendar")==="Islamic Calendar", "feature bar en");
       settings.lang = "bn";
       check("Fix #68: header tagline translates (was hardcoded English)",
-        _html68.includes("আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়") &&
+        _html68.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") &&
         t("headerTagline")==="নামাজে শান্তি, শরীয়া শাসনে মুক্তি", t("headerTagline"));
       settings.lang = "en";
       check("Fix #68: header tagline in English UI",
@@ -4550,7 +4550,7 @@ check("Fix #79 rev5: countdown/pills/timetable/optrow shifted slightly lower, ba
   css.includes(".optrow{margin-top:10px;margin-bottom:6px}") &&
   css.includes("nav{bottom:0;width:100%"), "fix79 rev5");
 check("Fix #79 rev6: My Deen above tagline banner; sunrise|loc|sunset below countdown; glass rows/opt; green/gold nav",
-  html.indexOf("<h1>My Deen</h1>") < html.indexOf("আপনার প্রতিদিনের ইবাদত") &&
+  html.indexOf("<h1>My Deen</h1>") < html.indexOf("নামাজে শান্তি") &&
   html.indexOf('id="home-ring"') < html.indexOf('id="pill-sunrise"') &&
   html.indexOf('id="pill-sunrise"') < html.indexOf('id="pill-loc"') &&
   html.indexOf('id="pill-loc"') < html.indexOf('id="pill-sunset"') &&
@@ -4603,9 +4603,16 @@ check("Fix #83: unlock durood Settings on/off truly works — plugin commit()s t
   javaDuroodPlugin.includes('.putBoolean("durood_on_unlock", enabled).commit()') &&
   javaDuroodPlugin.includes("UnlockKeepAliveService.start(getContext())") &&
   javaDuroodPlugin.includes("UnlockKeepAliveService.stop(getContext())") &&
-  _javaKeep83.includes('shared_prefs/mydeen.xml') && _javaKeep83.includes("sDuroodOn = false;") &&
+  _javaKeep83.includes('readToggleFile(ctx, PREFS)') && _javaKeep83.includes("sDuroodOn = false;") &&
   javaUnlock.includes("if (!UnlockKeepAliveService.isDuroodOn(context)) return;") &&
   src.includes('$("#set-durood").onchange') && src.includes("syncDuroodToggleNative()"), "fix83");
+check("Fix #119: unlock-durood OFF persists — dedicated mydeen_toggle prefs file written only by plugin commit(), isDuroodOn reads it first, status reports it, receiver gated (keepalive stale-cache writes to mydeen can no longer resurrect ON)",
+  _javaKeep83.includes('TOGGLE_PREFS = "mydeen_toggle"') &&
+  _javaKeep83.indexOf("readToggleFile(ctx, TOGGLE_PREFS)") < _javaKeep83.indexOf("readToggleFile(ctx, PREFS)") &&
+  javaDuroodPlugin.includes("getSharedPreferences(UnlockKeepAliveService.TOGGLE_PREFS") &&
+  javaDuroodPlugin.includes('.putBoolean("durood_on_unlock", enabled).commit()') &&
+  javaDuroodPlugin.includes('r.put("toggleOn", UnlockKeepAliveService.isDuroodOn(ctx))') &&
+  javaUnlock.includes("if (!UnlockKeepAliveService.isDuroodOn(context)) return;"), "fix119");
 check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one line, hijri fallback, countdown/pills before location",
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&
@@ -4900,7 +4907,7 @@ check("Fix #95b/Part C: 10 backgrounds + profile photo, no login",
   html.includes('id="btn-header-profile"') && !src.includes("hashPass"), "bg10 profile");
 
 check("Fix #96: exact reference UI subtitle, header loc pin, light glass, no status icons",
-  html.includes("আপনার প্রতিদিনের ইবাদত, এখন এক জায়গায়") && html.includes('id="btn-header-loc"') &&
+  html.includes("নামাজে শান্তি, শরীয়া শাসনে মুক্তি") && html.includes('id="btn-header-loc"') &&
   css.includes("Fix #96") && src.includes("পরবর্তী:") && !html.includes("9:41"), "exact ui");
 
 
