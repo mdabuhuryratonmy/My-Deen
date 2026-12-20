@@ -188,6 +188,7 @@ public class UnlockKeepAliveService extends Service {
         // the service stops (toggle OFF) — the file read above is the
         // authority, and a later start intent sets the static afresh.
         sDuroodOn = false;
+        if (isDuroodOn(this)) AlarmScheduler.armHealSoon(this); // Fix #116 lifetime restart
         super.onDestroy();
     }
 
@@ -262,7 +263,7 @@ public class UnlockKeepAliveService extends Service {
        restarts the service from MainActivity as before. */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        try { start(this); } catch (Exception ignored) {}
+        try { start(this); AlarmScheduler.armHealSoon(this); } catch (Exception ignored) {} // Fix #116
         super.onTaskRemoved(rootIntent);
     }
 

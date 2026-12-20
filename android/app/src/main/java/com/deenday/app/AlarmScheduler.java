@@ -37,6 +37,8 @@ public final class AlarmScheduler {
     public static final String KEY_DHIKR_ALARMS = "dhikr_alarms";
     public static final int DHIKR_DUROOD_ID = 401;
     public static final int DHIKR_ISTIGHFAR_ID = 501;
+    public static final int WATCHDOG_ID = 901; // Fix #116 lifetime daily heal
+    public static final String KEY_CALC = "calc_config";
 
     /* Fix #58 (28 Nov 2026): notification-channel schema version.
        THE ONE PLACE that records which channel generation is current —
@@ -311,7 +313,7 @@ public final class AlarmScheduler {
                 return;
             }
             long now = System.currentTimeMillis();
-            while (at <= now) at += 86400000L;
+            at = nextFireTime(ctx, alarm, now); // Fix #116 solar recompute, no drift
             alarm.put("at", at);
             // Fix #49: recompute the Dhuhr Friday sentences for the NEW
             // day — only swap when the stored text is one of the two
@@ -388,6 +390,8 @@ public final class AlarmScheduler {
         i.putExtra("min", alarm.optInt("min", 0));
         i.putExtra("soundOn", alarm.optBoolean("soundOn", true));
         i.putExtra("clock", alarm.optBoolean("clock", false)); // Fix #91: carry through re-arm
+        i.putExtra("baseKey", alarm.optString("baseKey", "")); // Fix #116
+        i.putExtra("deltaMin", alarm.optInt("deltaMin", 0));
         return PendingIntent.getBroadcast(ctx, alarm.optInt("id", 0), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -429,6 +433,7 @@ public final class AlarmScheduler {
             a.put("min", min);
             a.put("soundOn", soundOn);
             a.put("speak", false);
+            a.put("clock", true); // Fix #116: setAlarmClock so ColorOS freeze cannot silence dhikr
             a.put("at", System.currentTimeMillis() + min * 60000L);
             cancel(ctx, id);
             if (!schedule(ctx, a)) return false;
@@ -523,6 +528,95 @@ public final class AlarmScheduler {
             }
             writeDhikrStored(ctx, updated);
         } catch (Exception ignored) {}
+    }
+
+
+    /* Fix #116 LIFETIME (Boss: set once, works forever even if app
+       never opened again): JS stores calc config (lat/lon/method/
+       school/tz) + each alarm carries baseKey+deltaMin. Re-arm then
+       RECOMPUTES the true solar time for the target day natively
+       (PrayCalc) instead of +24h same clock time, which drifted
+       minutes within weeks. A daily watchdog alarm heals every chain
+       (prayer, dhikr, unlock keep-alive) if any single alarm was
+       dropped/killed by the OEM. */
+    public static void writeCalcConfig(Context ctx, JSONObject cfg) {
+        try { if (cfg != null && cfg.has("lat"))
+            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_CALC, cfg.toString()).commit();
+        } catch (Exception ignored) {}
+    }
+    public static JSONObject readCalcConfig(Context ctx) {
+        try { String r = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_CALC, "");
+            return r.isEmpty() ? null : new JSONObject(r); } catch (Exception e) { return null; }
+    }
+    /** Next absolute fire time for an alarm, recomputed from solar
+        calc when baseKey+config exist; else +24h advance. */
+    public static long nextFireTime(Context ctx, JSONObject alarm, long afterMs) {
+        try {
+            String base = alarm.optString("baseKey", "");
+            JSONObject cfg = readCalcConfig(ctx);
+            if (!base.isEmpty() && cfg != null) {
+                double lat = cfg.optDouble("lat", 999), lon = cfg.optDouble("lon", 999);
+                if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+                    java.util.TimeZone tz = java.util.TimeZone.getTimeZone(cfg.optString("tz", ""));
+                    if (cfg.optString("tz", "").isEmpty()) tz = java.util.TimeZone.getDefault();
+                    int delta = alarm.optInt("deltaMin", 0);
+                    for (int add = 0; add < 4; add++) {
+                        java.util.Calendar c = java.util.Calendar.getInstance(tz);
+                        c.setTimeInMillis(afterMs); c.add(java.util.Calendar.DAY_OF_YEAR, add);
+                        java.util.Map<String,Integer> mins = PrayCalc.minutes(
+                            c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH)+1,
+                            c.get(java.util.Calendar.DAY_OF_MONTH), lat, lon,
+                            cfg.optInt("method", 17), cfg.optInt("school", 0), tz);
+                        Integer m = mins.get(base);
+                        if (m == null) continue;
+                        java.util.Calendar f = java.util.Calendar.getInstance(tz);
+                        f.clear(); f.set(c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH),
+                            c.get(java.util.Calendar.DAY_OF_MONTH), 0, 0, 0);
+                        long at = f.getTimeInMillis() + (m + delta) * 60000L;
+                        if (at > afterMs) return at;
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        long at = alarm.optLong("at", 0);
+        if (at <= 0) at = afterMs;
+        while (at <= afterMs) at += 86400000L;
+        return at;
+    }
+    public static void armWatchdog(Context ctx) {
+        try {
+            JSONObject a = new JSONObject();
+            a.put("id", WATCHDOG_ID); a.put("type", "watchdog"); a.put("clock", true);
+            a.put("title", "My Deen"); a.put("body", ""); a.put("sound", "none");
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            c.add(java.util.Calendar.DAY_OF_YEAR, 1); c.set(java.util.Calendar.HOUR_OF_DAY, 0);
+            c.set(java.util.Calendar.MINUTE, 5); c.set(java.util.Calendar.SECOND, 0);
+            a.put("at", c.getTimeInMillis());
+            schedule(ctx, a);
+        } catch (Exception ignored) {}
+    }
+    /** Heal everything: recompute+rearm prayer alarms, dhikr, keep-alive, watchdog. */
+    public static void armHealSoon(Context ctx) { // Fix #116 keepalive died -> heal in 1 min via clock alarm
+        try { JSONObject a=new JSONObject(); a.put("id",902); a.put("type","watchdog"); a.put("clock",true);
+          a.put("title","My Deen"); a.put("body",""); a.put("sound","none");
+          a.put("at",System.currentTimeMillis()+60000L); schedule(ctx,a); } catch(Exception ignored){} }
+    public static void healAll(Context ctx) {
+        try { ensureChannels(ctx); } catch (Exception ignored) {}
+        try {
+            JSONArray stored = readStored(ctx); JSONArray updated = new JSONArray();
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < stored.length(); i++) {
+                JSONObject a = stored.getJSONObject(i);
+                // only move past/today alarms; future ones keep exact time but recompute if stale >1 day
+                a.put("at", nextFireTime(ctx, a, Math.min(now, a.optLong("at", now) - 1)));
+                if (a.optLong("at", 0) <= now) a.put("at", nextFireTime(ctx, a, now));
+                updated.put(a); schedule(ctx, a);
+            }
+            if (updated.length() > 0) writeStored(ctx, updated);
+        } catch (Exception ignored) {}
+        try { rearmDhikrOnBoot(ctx); } catch (Exception ignored) {}
+        try { UnlockKeepAliveService.start(ctx); } catch (Exception ignored) {}
+        armWatchdog(ctx);
     }
 
     /** Create every notification channel the alarms use (idempotent —

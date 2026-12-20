@@ -129,6 +129,8 @@ public class PrayerAlarmPlugin extends Plugin {
             return;
         }
         AlarmScheduler.writeStored(getContext(), next);
+        try { org.json.JSONObject cfg = call.getObject("calc"); if (cfg != null) AlarmScheduler.writeCalcConfig(getContext(), cfg); } catch (Exception ignored) {}
+        AlarmScheduler.armWatchdog(getContext()); UnlockKeepAliveService.start(getContext()); // Fix #116
         JSObject ret = new JSObject();
         ret.put("scheduled", scheduled);
         ret.put("skipped", skipped);

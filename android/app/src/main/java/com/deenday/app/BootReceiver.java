@@ -38,7 +38,7 @@ public class BootReceiver extends BroadcastReceiver {
                 JSONObject a = stored.getJSONObject(i);
                 long at = a.optLong("at", 0);
                 if (at <= 0) continue;
-                while (at <= now) at += 86400000L;
+                at = AlarmScheduler.nextFireTime(context, a, now); // Fix #116
                 a.put("at", at);
                 updated.put(a);
                 AlarmScheduler.schedule(context, a);
@@ -54,6 +54,6 @@ public class BootReceiver extends BroadcastReceiver {
         // Fix #63: re-arm the dhikr reminders after a reboot too (they
         // are native alarms now, not LN schedules — LN re-arms its own
         // after a reboot, but these live in AlarmScheduler storage).
-        AlarmScheduler.rearmDhikrOnBoot(context);
+        AlarmScheduler.healAll(context); // Fix #116 recompute+dhikr+keepalive+watchdog
     }
 }

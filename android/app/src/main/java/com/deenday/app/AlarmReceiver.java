@@ -161,6 +161,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 dp.edit().putLong(dkey, nowMs).apply();
             }
             String type = intent.getStringExtra("type");
+            if ("watchdog".equals(type)) { AlarmScheduler.healAll(context); return; } // Fix #116
             if (type == null || type.isEmpty()) type = "prayer-visual"; // Fix #76: unknown alarm never defaults to azan
             // Fix #24: stale stored alarms from the old build carry
             // type "azan" — post them on the new channel too.
@@ -311,7 +312,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             // PendingIntent by AlarmScheduler.pendingIntent).
             alarm.put("min", intent.getIntExtra("min", 0));
             alarm.put("soundOn", intent.getBooleanExtra("soundOn", true));
-            alarm.put("clock", intent.getBooleanExtra("clock", false)); // Fix #91: was dropped -> next-day azan frozen+stale-silent
+            alarm.put("clock", intent.getBooleanExtra("clock", false)); // Fix #91
+            alarm.put("baseKey", intent.getStringExtra("baseKey") == null ? "" : intent.getStringExtra("baseKey")); // Fix #116
+            alarm.put("deltaMin", intent.getIntExtra("deltaMin", 0));
             long at = intent.getLongExtra("at", 0);
             if (at > 0) {
                 alarm.put("at", at);
@@ -319,6 +322,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 // by a day — and never through rescheduleNextDay (a
                 // dhikr id is not in the prayer stored list, so the
                 // Fix #39 zombie rule there would cancel it).
+                AlarmScheduler.armWatchdog(context); UnlockKeepAliveService.start(context); // Fix #116 heal on every fire
                 if (type.startsWith("dhikr-")) AlarmScheduler.rearmDhikrAfterFire(context, alarm);
                 else AlarmScheduler.rescheduleNextDay(context, alarm);
             }

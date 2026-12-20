@@ -22,5 +22,6 @@ public class MainActivity extends BridgeActivity {
         // to a dead app. Started only when the durood toggle is on
         // (default ON).
         UnlockKeepAliveService.start(this);
+        AlarmScheduler.armWatchdog(this); // Fix #116
     }
 }

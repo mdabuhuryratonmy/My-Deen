@@ -6112,7 +6112,7 @@ function buildPrayerAlarmList(){
            but with speak:false (Fix #59) the native receiver does
            not speak it; the channel clip is the announcement. The
            sentence itself is unchanged (Fix #8, verbatim). */
-        speakText: preazanText(id, locNow(preAt)) });
+        speakText: preazanText(id, locNow(preAt)), baseKey:id, deltaMin:(settings.offsets[id]||0)-mins }); // Fix #116
     });
     /* Fix #97: the master azan toggle (settings.azan) is honoured by
        the native list too — before this, switching "all prayer alarms"
@@ -6154,7 +6154,7 @@ function buildPrayerAlarmList(){
        speaks a third time, at the prayer time itself, as he asked. */
     const azanEntry = { id: AZAN_IDS[i], at, type: snd==="azan" ? "azan-v2" : snd==="reminder" ? preazanType(id, locNow(at)) : "azan-v2-silent", title: "My Deen — " + name,
       body: Lb("মিসওয়াক ও অজু করে নামাজের জন্য প্রস্তুত হোন", "Use miswak and perform wudu to prepare for prayer"),
-      sound: snd, prayerId: id, speak: snd==="azan", clock: true };
+      sound: snd, prayerId: id, speak: snd==="azan", clock: true, baseKey:id, deltaMin:(settings.offsets[id]||0) };
     /* Fix #49: Friday Dhuhr speaks the Jumu'ah sentence — azanSpeakText
        judges the prayer's own day (locNow(at)), like preazanText does
        for the reminders. Other days and prayers use AZAN_SPEAK_TEXTS. */
@@ -6168,22 +6168,23 @@ function buildPrayerAlarmList(){
     if (lt != null){
       const at = nextOcc(atMin(lt + (settings.offsets.Tahajjud||0)));
       list.push({ id: TAHAJJUD_ID, at, type: "tahajjud", title: "My Deen — " + Lb("তাহাজ্জুদ", "Tahajjud"),
-        body: Lb(TAHAJJUD_TEXT, "It is time for Tahajjud — rise and prepare for prayer"), sound: "none", prayerId: "Tahajjud", clock: true });
+        body: Lb(TAHAJJUD_TEXT, "It is time for Tahajjud — rise and prepare for prayer"), sound: "none", prayerId: "Tahajjud", clock: true, baseKey:"Lastthird", deltaMin:(settings.offsets.Tahajjud||0) });
     }
   }
   if (settings.alarmOn.Sehri){
     const im = toMin(timings.Imsak);
     if (im != null) list.push({ id: SEHRI_ID, at: nextOcc(atMin(im + (settings.offsets.Sehri||0))), type: "sehri",
-      title: "My Deen — " + Lb("সেহরি", "Sehri"), body: Lb("সেহরির সময় হয়েছে", "It is time for Sehri"), sound: "reminder", prayerId: "Sehri", clock: true });
+      title: "My Deen — " + Lb("সেহরি", "Sehri"), body: Lb("সেহরির সময় হয়েছে", "It is time for Sehri"), sound: "reminder", prayerId: "Sehri", clock: true, baseKey:"Imsak", deltaMin:(settings.offsets.Sehri||0) });
   }
   if (settings.alarmOn.Iftar){
     const mg = toMin(timings.Maghrib);
     if (mg != null) list.push({ id: IFTAR_ID, at: nextOcc(atMin(mg + (settings.offsets.Iftar||0))), type: "iftar",
-      title: "My Deen — " + Lb("ইফতার", "Iftar"), body: Lb("ইফতারের সময় হয়েছে", "It is time for Iftar"), sound: "reminder", prayerId: "Iftar", clock: true });
+      title: "My Deen — " + Lb("ইফতার", "Iftar"), body: Lb("ইফতারের সময় হয়েছে", "It is time for Iftar"), sound: "reminder", prayerId: "Iftar", clock: true, baseKey:"Maghrib", deltaMin:(settings.offsets.Iftar||0) });
   }
   forbiddenWindows().forEach((w, i)=>{
     if (!settings.alarmOn[w.id]) return;
-    list.push({ id: FORB_IDS[i], at: nextOcc(atMin(w.start + (settings.offsets[w.id]||0))), type: "forbidden",
+    const fb = w.id==="ForbMorning" ? ["Sunrise",0] : w.id==="ForbNoon" ? ["Dhuhr",-4] : ["Maghrib",-15];
+    list.push({ id: FORB_IDS[i], at: nextOcc(atMin(w.start + (settings.offsets[w.id]||0))), type: "forbidden", baseKey:fb[0], deltaMin:fb[1]+(settings.offsets[w.id]||0),
       title: "My Deen — " + Lb(w.bn, w.en),
       body: Lb("সালাতের নিষিদ্ধ সময় শুরু হয়েছে", "A forbidden prayer time has begun"), sound: "none", prayerId: w.id, clock: true });
   });
@@ -6199,7 +6200,7 @@ function buildPrayerAlarmList(){
       const dSnd = soundFor("Duha");
       list.push({ id: DUHA_ID, at: nextOcc(atMin(sr + 15 + (settings.offsets.Duha||0))),
         type: dSnd==="azan" ? "azan-v2" : dSnd==="none" ? "duha-silent" : "duha",
-        title: "My Deen — " + nt("duha"), body: Lb("দুহার নামাজের সময় হয়েছে", "It is time for Duha prayer"), sound: dSnd, prayerId: "Duha", speak: false, clock: true });
+        title: "My Deen — " + nt("duha"), body: Lb("দুহার নামাজের সময় হয়েছে", "It is time for Duha prayer"), sound: dSnd, prayerId: "Duha", speak: false, clock: true, baseKey:"Sunrise", deltaMin:15+(settings.offsets.Duha||0) });
     }
   }
   return list;
@@ -6254,7 +6255,7 @@ async function syncPrayerAlarmsOnce(){
         // install, with the exact-alarm permission still missing, EVERY
         // alarm was silently skipped and the user only found out when the
         // azan never rang. Now the skipped count is recorded and shown.
-        const r = await PA.scheduleAlarms({ alarms: list.map(a=>({ id:a.id, at:a.at.getTime(), type:a.type, title:a.title, body:a.body, sound:a.sound, prayerId:a.prayerId, speak: !!a.speak, speakText: a.speakText || "", clock: !!a.clock })) });
+        const r = await PA.scheduleAlarms({ calc:{ lat:+settings.lat, lon:+settings.lon, method:effMethod(), school:effSchool(), tz:(settings.tzLoc===settings.locId?settings.tzName:"")||"" }, alarms: list.map(a=>({ id:a.id, at:a.at.getTime(), type:a.type, title:a.title, body:a.body, sound:a.sound, prayerId:a.prayerId, speak: !!a.speak, speakText: a.speakText || "", clock: !!a.clock, baseKey:a.baseKey||"", deltaMin:a.deltaMin||0 })) }); // Fix #116 lifetime native recompute
         alarmStatus.checked = true;
         alarmStatus.scheduled = (r && typeof r.scheduled === "number") ? r.scheduled : list.length;
         alarmStatus.skipped = (r && typeof r.skipped === "number") ? r.skipped : 0;
