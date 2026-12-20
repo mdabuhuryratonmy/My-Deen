@@ -4981,3 +4981,28 @@ check("Fix #96: exact reference UI subtitle, header loc pin, light glass, no sta
   globalThis.Date = _RealDateC; settings.tzName = _tzC; settings.lang = _langC; __setTimings(_timC);
   renderTracker();
 }
+
+// ---- Fix #121 (20 Dec 2026, Boss 17:27-17:28): forbidden/nafl readable,
+// V chevrons expand, Tahajjud tick guarded in daytime ----
+{
+  const _RealDate121 = Date, _tz121 = settings.tzName, _tim121 = __getTimings();
+  settings.tzName = "";
+  __setTimings({Fajr:"06:08", Sunrise:"07:15", Dhuhr:"13:15", Asr:"16:38", Maghrib:"19:11", Isha:"20:26", Lastthird:"03:13"});
+  const _d121 = (h,mi)=>new _RealDate121(2026,11,20,h,mi,0);
+  check("Fix #121: Tahajjud NOT started in daytime/evening, started only Lastthird->Fajr",
+    !waqtStarted("Tahajjud", _d121(17,28)) && !waqtStarted("Tahajjud", _d121(21,0)) &&
+    !waqtStarted("Tahajjud", _d121(1,0)) && waqtStarted("Tahajjud", _d121(3,30)) &&
+    !waqtStarted("Tahajjud", _d121(6,30)), "tahajjud window");
+  check("Fix #121: past/current waqts started, future guarded (17:28 Asr current)",
+    waqtStarted("Fajr", _d121(17,28)) && waqtStarted("Dhuhr", _d121(17,28)) &&
+    waqtStarted("Asr", _d121(17,28)) && !waqtStarted("Maghrib", _d121(17,28)) &&
+    !waqtStarted("Isha", _d121(17,28)), "waqt guard");
+  check("Fix #121: forbidden+nafl dark glass readable, Tahajjud circle no stray chevron",
+    css.includes("#forbid-section,#nafl-section") && css.includes("rgba(4,38,30,.74)") &&
+    css.includes('#nafl-section .nafl-name') &&
+    css.includes('.done-circle:not(.done)::after{content:none}'), "readable sections");
+  check("Fix #121: date/Hijri V chevrons are buttons opening calendar",
+    src.includes('data-open-calendar="1"') && src.includes('showView("calendar")') &&
+    html.includes('id="btn-home-calendar"') && html.includes('id="btn-home-forbidden"'), "chevrons expand");
+  settings.tzName = _tz121; __setTimings(_tim121);
+}

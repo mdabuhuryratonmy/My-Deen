@@ -2614,3 +2614,31 @@ body.home-bg .opt-forbidden .opt-txt small,body.home-bg .opt-forbidden .pill-che
 #forbid-section .forbid-cell b,#forbid-section .forbid-cell span{
   text-shadow:0 1px 2px rgba(255,255,255,.92),0 0 9px rgba(255,255,255,.70)}
 #forbid-section .forbid-cell{background:rgba(255,255,255,.28)}
+
+/* Fix #121 version 00 (Boss 20 Dec 17:27-17:28): forbidden + nafl
+   sections were white text on the bright Madinah picture — unreadable
+   (সকাল/দুপুর/সন্ধ্যা boxes, দুহা/জাওয়াল/আওয়াবিন/তাহাজ্জুদ rows).
+   Both sections now sit on dark emerald glass like the other cards,
+   cream/gold text, so every word reads. Tahajjud done-circle loses
+   its stray ⌄ (looked like a V, not a tick circle) — empty circle
+   like every other waqt, green ✓ only when actually done. */
+#forbid-section,#nafl-section{
+  background:rgba(4,38,30,.74);border:1px solid rgba(212,175,55,.55);
+  border-radius:18px;padding:14px 16px;color:#fff;
+  -webkit-backdrop-filter:blur(5px) saturate(1.05);backdrop-filter:blur(5px) saturate(1.05);
+  box-shadow:0 4px 18px rgba(0,40,28,.30)}
+#forbid-section .sec-title,#nafl-section .sec-title{color:#ffe9a8;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#forbid-section .forbid-title{color:#ffb3ab!important}
+#forbid-section p,#nafl-section p,#forbid-section .muted,#nafl-section .muted{color:#f2f7f2!important;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#forbid-section .link-btn,#nafl-section .link-btn{color:#f0cb60!important;font-weight:700}
+#forbid-section .forbid-cell{background:rgba(120,18,14,.42);border:1px solid rgba(255,150,140,.55)}
+#forbid-section .forbid-cell b{color:#ffb3ab;text-shadow:none}
+#forbid-section .forbid-cell span{color:#fff;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#nafl-section .nafl-row{border-bottom:1px solid rgba(240,203,96,.35);color:#fff}
+#nafl-section .nafl-name,#nafl-section .nafl-val{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+#nafl-section .nafl-sub{color:#d9ecdf}
+#nafl-section .nafl-ic{color:#f0cb60}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle:not(.done)::after{content:none}
+button.date-pill{font:inherit;cursor:pointer;color:inherit}
+header .dates{display:flex;gap:8px}
+button.date-pill{min-width:0;text-align:left}

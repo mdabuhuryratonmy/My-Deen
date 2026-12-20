@@ -3140,7 +3140,10 @@ function renderDates(){
   const _wd=["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"][now.getDay()];
   const _en=now.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   const _hjEn=_hj?`${_hj.day} ${_hj.month.en} ${_hj.year}H`:"";
-  $("#date-line").innerHTML = `<span class="date-pill"><span class="date-ic">${GOLD_SVG.calendar}</span><span><b>${_wd} | ${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}</b><small>${_en}</small></span></span><span class="date-pill"><span class="date-ic">${GOLD_SVG.moon}</span><span><b>${h.replace(" হিজরি","")}</b><small>${_hjEn}</small></span><span class="pill-chev">⌄</span></span>`; // Fix #96 exact reference date/hijri pills
+  /* Fix #121: both date pills are real buttons — the ⌄ chevron
+     expands/opens the calendar (Boss: V চিহ্ন চাপ দিলে কিছু দেখাচ্ছে না). */
+  $("#date-line").innerHTML = `<button type="button" class="date-pill" data-open-calendar="1" aria-label="${Lb("ক্যালেন্ডার খুলুন","Open calendar")}"><span class="date-ic">${GOLD_SVG.calendar}</span><span><b>${_wd} | ${bnNum(now.getDate())} ${["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"][now.getMonth()]} ${bnNum(now.getFullYear())}</b><small>${_en}</small></span><span class="pill-chev">⌄</span></button><button type="button" class="date-pill" data-open-calendar="1" aria-label="${Lb("হিজরি ক্যালেন্ডার খুলুন","Open Hijri calendar")}"><span class="date-ic">${GOLD_SVG.moon}</span><span><b>${h.replace(" হিজরি","")}</b><small>${_hjEn}</small></span><span class="pill-chev">⌄</span></button>`; // Fix #96 exact reference date/hijri pills
+  $$("#date-line [data-open-calendar]").forEach(b=>b.onclick=()=>showView("calendar"));
   /* Build #19, Fix #1: the home date row is gone — the header date
      line above is the only date on Home. */
 }
@@ -3154,18 +3157,23 @@ function isDone(pid, dateKey=todayKey()){ const l = salahLog(); return !!(l[date
    a wrongly-marked future prayer can still be unmarked. Tahajjud's
    waqt is the last third of the night: before Lastthird, and in the
    evening after Isha (tonight's last third is still ahead), it is
-   future; from Lastthird through the following day it has started.
+   future; only from Lastthird until Fajr has it started (Fix #121).
    Without timings there is no waqt to check against, so marking stays
    as before (home rows show no done button until location is set). */
 function waqtStarted(pid, now=locNow()){
   if (!timings) return true;
   const m = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
   if (pid === "Tahajjud"){
-    const lt = toMin(timings.Lastthird), maghrib = toMin(timings.Maghrib);
+    /* Fix #121 (20 Dec 2026, Boss 17:28): daytime (after Lastthird,
+       before Maghrib) wrongly counted as started, so Tahajjud could
+       be ticked at 17:28 while Fajr/Dhuhr ticks seemed not to work.
+       Tahajjud is tickable ONLY in its window: Lastthird -> Fajr.
+       Every other future waqt stays guarded by start time below;
+       past/current waqts tick normally. */
+    const lt = toMin(timings.Lastthird), fajr = toMin(timings.Fajr);
     if (lt == null) return true;
-    if (m < lt) return false;
-    if (maghrib != null && m >= maghrib) return false;
-    return true;
+    if (fajr != null && lt < fajr) return m >= lt && m < fajr;
+    return m >= lt || (fajr != null && m < fajr);
   }
   const start = toMin(timings[pid]);
   if (start == null) return true;
