@@ -2642,3 +2642,7 @@ body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-c
 button.date-pill{font:inherit;cursor:pointer;color:inherit}
 header .dates{display:flex;gap:8px}
 button.date-pill{min-width:0;text-align:left}
+/* Fix #122 version 00 (Boss 20 Dec 17:31): calendar/forbidden pills
+   overlapped the bottom nav (raised Quran centre touched them) —
+   move the row up slightly, clear gap above the nav. */
+body.home-bg .optrow{transform:translateY(-1.4dvh);margin-bottom:1.2dvh;position:relative;z-index:1}

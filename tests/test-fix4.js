@@ -5006,3 +5006,5 @@ check("Fix #96: exact reference UI subtitle, header loc pin, light glass, no sta
     html.includes('id="btn-home-calendar"') && html.includes('id="btn-home-forbidden"'), "chevrons expand");
   settings.tzName = _tz121; __setTimings(_tim121);
 }
+check("Fix #122: calendar/forbidden pills moved up clear of bottom nav",
+  css.includes("Fix #122") && css.includes("translateY(-1.4dvh)"), "optrow up");
