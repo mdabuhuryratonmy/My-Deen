@@ -2124,3 +2124,462 @@ nav#bottom-nav{background:rgba(255,255,255,.50)}
 /* Fix #104g date pill year fully visible */
 .date-pill{flex:1.16}.date-pill:last-child{flex:1}
 .date-pill small{font-size:2.32vw}
+
+/* Fix #105 version 00 (Boss 20 Dec: "AR aktu same koro") — closer to
+   approved original 03-dhuhr: lighter transparent glass everywhere,
+   lighter font weights, thin transparent gold hourglass ring (no
+   solid disc), current row white-glass + gold border, smaller done
+   circles, cream-glass Quran centre, no clipped/ellipsis text. */
+body.home-bg header .brand h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.2px}
+body.home-bg .greet-top{font-weight:500}
+body.home-bg header .brand small.brand-sub{font-weight:500}
+.header-avatar{background:rgba(255,255,255,.22)}
+.header-loc{background:rgba(255,255,255,.28)}
+.date-pill{background:rgba(235,246,255,.42);border:1px solid rgba(255,255,255,.85);padding:.55dvh 2vw;gap:1.8vw}
+.date-pill b{font-weight:600;font-size:3.25vw}
+.date-pill small{font-weight:500;font-size:2.42vw;letter-spacing:-.2px}
+.date-ic{width:7.2vw;height:7.2vw;background:rgba(255,255,255,.75)}
+body.home-bg .arcbox .ring-next-name{font-weight:600}
+body.home-bg .arcbox .ring-remain{font-weight:600}
+.ring-hourglass{border:2.5px solid rgba(201,162,39,.95);
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.38),rgba(255,248,220,.14) 55%,rgba(212,175,55,.08));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 0 0 4px rgba(201,162,39,.55),0 4px 14px rgba(184,134,11,.28)}
+body.home-bg .arcbox .ring-next-at{display:flex;align-items:center;justify-content:space-between;
+  font-size:3vw;font-weight:500;padding:.7dvh 3.2vw 0;gap:1.5vw}
+.next-who{display:inline-flex;align-items:center;gap:1.6vw;text-align:left}
+.next-who .next-ic svg{width:4.6vw;height:4.6vw}
+.next-who-txt{line-height:1.15;color:#14573e}
+.next-who-txt b{font-size:3.6vw;font-weight:700}
+.next-who-txt small{display:block;font-size:2.7vw;color:#2c4a3e;margin-left:5.2vw}
+.next-time-pill{background:rgba(255,255,255,.5);font-size:3vw;font-weight:600;padding:.25dvh 2.6vw}
+.next-left{font-size:3vw;font-weight:500;color:#14573e}
+.next-left .next-ic svg{width:3.8vw;height:3.8vw;vertical-align:-.6vw}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.85);
+  backdrop-filter:blur(6px) saturate(1.1)}
+body.home-bg .pillrow .pill b{font-weight:600;font-size:3.4vw}
+body.home-bg .pillrow .pill small{font-weight:500;font-size:3vw;color:#24384f}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.40);
+  border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(6px) saturate(1.1);
+  box-shadow:0 2px 8px rgba(0,60,40,.08)}
+body.home-bg #view-home #prayer-list .p-ic{background:rgba(255,255,255,.38)}
+body.home-bg #view-home #prayer-list .p-name b{font-weight:600;font-size:4vw}
+body.home-bg #view-home #prayer-list .p-name small{font-weight:500;font-size:3.2vw}
+body.home-bg #view-home #prayer-list .p-range{font-weight:500;font-size:3.6vw;color:#24384f}
+body.home-bg #view-home #prayer-list .done-circle{width:6.3vw;height:6.3vw;
+  border:1.5px solid rgba(201,162,39,.85);background:rgba(255,255,255,.22);font-size:3.4vw}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:rgba(255,252,238,.58);border:1.5px solid rgba(212,175,55,.95)}
+body.home-bg #view-home #prayer-list .prayer-row.current .done-circle{
+  background:radial-gradient(circle at 35% 30%,#ffe9a8,#d4af37);border-color:#c9a227;color:#fff}
+body.home-bg #view-home #prayer-list .prayer-row.done .done-circle{background:#159a5c;border-color:#159a5c;color:#fff}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:linear-gradient(100deg,rgba(4,74,52,.94),rgba(8,110,76,.90) 55%,rgba(6,84,60,.94));
+  border:1px solid rgba(212,175,55,.55)}
+body.home-bg .optrow .opt{background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.85);
+  backdrop-filter:blur(6px);padding:.6dvh 2.4vw;gap:2vw;min-width:0}
+.opt-txt{min-width:0}
+.opt-txt b{font-weight:600;font-size:3.5vw;white-space:nowrap}
+body.home-bg .optrow .opt small{font-weight:500;font-size:2.62vw;white-space:nowrap;overflow:visible;text-overflow:clip}
+nav#bottom-nav{background:rgba(240,248,252,.46);border:1px solid rgba(255,255,255,.85);
+  backdrop-filter:blur(8px) saturate(1.1);box-shadow:0 6px 20px rgba(0,60,40,.14)}
+#bottom-nav .nav-lbl{font-weight:600}
+#bottom-nav button.nav-quran-centre .ic-gold{
+  background:radial-gradient(circle at 38% 30%,rgba(255,253,240,.96),rgba(253,240,196,.92) 60%,rgba(240,214,140,.95));
+  border:2px solid rgba(201,162,39,.9);border-radius:50%;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 6px 18px rgba(184,134,11,.35);
+  display:flex;align-items:center;justify-content:center}
+#bottom-nav .badge{background:#d4af37;color:#fff;min-width:4.6vw;height:4.6vw;font-size:2.7vw;
+  border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+/* Fix #105b: no clipped text — date year, next-line right side,
+   calendar sub + chevron all fully inside like original */
+.date-pill{padding:.55dvh 1.8vw;gap:1.4vw}
+.date-pill b{font-size:3.05vw}
+.date-pill small{font-size:2.24vw}
+.date-ic{width:6.6vw;height:6.6vw}
+body.home-bg .arcbox .ring-next-at{font-size:2.78vw;padding:.7dvh 2.6vw 0;gap:1vw}
+.next-who{gap:1.2vw}
+.next-who .next-ic svg{width:4.2vw;height:4.2vw}
+.next-who-txt b{font-size:3.3vw}
+.next-who-txt small{font-size:2.5vw;margin-left:4.6vw}
+.next-time-pill{font-size:2.78vw;padding:.25dvh 2vw}
+.next-left{font-size:2.78vw;white-space:nowrap}
+.ring-hourglass{background:rgba(255,255,255,.10);border-width:3px}
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.36)}
+body.home-bg .optrow .opt{gap:1.6vw}
+.opt-txt{flex:1 1 auto}
+body.home-bg .optrow .opt small{font-size:2.5vw}
+.opt .pill-chev{flex:0 0 auto;margin-left:auto;font-size:3.4vw}
+/* Fix #105c: date pill wider share, opt chevron at far right */
+.date-pill{flex:1.38}.date-pill:last-child{flex:1}
+.date-pill b{font-size:2.98vw}
+.date-pill small{font-size:2.18vw}
+body.home-bg .arcbox .ring-next-at{padding-right:3.4vw}
+.next-left{font-size:2.68vw}
+body.home-bg .optrow .opt{justify-content:flex-start}
+.opt-txt{flex:1 1 0;min-width:0;text-align:left}
+body.home-bg .optrow .opt small{display:block}
+/* Fix #105d: long month names fit — wider date row, smaller date text */
+body.home-bg header .dates{margin-left:12.5vw;width:82.4vw}
+.date-pill b{font-size:2.82vw}
+.date-pill small{font-size:2.08vw}
+.date-ic{width:6.2vw;height:6.2vw}
+body.home-bg .arcbox .ring-next-at{gap:.8vw;padding-left:2.4vw;padding-right:2.8vw}
+.next-left{font-size:2.56vw}
+.next-time-pill{padding:.25dvh 1.7vw}
+
+/* Fix #106 version 00 (Boss 20 Dec): Tahajjud deep emerald glossy like
+   original + beautiful hyper-realistic hourglass in double gold ring */
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:
+    radial-gradient(120% 180% at 18% 0%,rgba(120,255,205,.38),transparent 46%),
+    radial-gradient(90% 160% at 82% 110%,rgba(0,40,28,.55),transparent 55%),
+    linear-gradient(100deg,#043d2c 0%,#07694c 38%,#0a8560 58%,#054a36 100%);
+  border:1.5px solid rgba(212,175,55,.75);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(0,30,20,.45),0 4px 14px rgba(4,61,44,.35)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-ic{
+  background:radial-gradient(circle at 35% 30%,rgba(255,240,190,.35),rgba(255,255,255,.08));
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.5),0 0 12px rgba(255,210,90,.35)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name b{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small{color:rgba(255,255,255,.88)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-range{color:#fff;font-weight:600}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle{
+  border:1.5px solid rgba(232,197,90,.95);background:rgba(255,255,255,.10);color:#ffe9a8;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.ring-hourglass{width:17.5vw;height:17.5vw;margin-top:-8.75vw;right:2.2vw;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.42),rgba(255,248,220,.10) 58%,rgba(212,175,55,.05));
+  border:3px solid #c9a227;
+  box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.75),inset 0 0 0 5px rgba(201,162,39,.65),0 6px 18px rgba(184,134,11,.35)}
+.ring-hourglass .hg-img{inset:6% 14%;width:72%;height:88%;
+  filter:drop-shadow(0 3px 5px rgba(120,80,0,.45)) saturate(1.08)}
+.ring-hourglass .hg-sand-svg{inset:6% 14%;width:72%;height:88%}
+.ring-hourglass .hg-sand{fill:rgba(245,197,66,.45)}
+/* Fix #106b: hourglass ring transparent like original, bigger image */
+.ring-hourglass{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.20),rgba(255,248,220,.04) 60%,transparent)}
+.ring-hourglass .hg-img{inset:4% 11%;width:78%;height:92%}
+.ring-hourglass .hg-sand-svg{inset:4% 11%;width:78%;height:92%}
+
+/* Fix #107 version 00 (Boss 20 Dec voice): countdown mosque/mihrab
+   banner card slightly bigger + countdown slightly bigger, all fits
+   fully inside frame, no overlap, one screen preserved */
+body.home-bg .arcbox{width:78.6vw;height:28.7dvh;margin:1dvh 0 0 10.7vw}
+body.home-bg .arcbox .ring-center{padding-top:4.9dvh}
+body.home-bg .ring-kicker{font-size:3.55vw;padding:.45dvh 3.8vw}
+body.home-bg .arcbox .ring-next-name{font-size:10.7vw}
+.ring-next-en{font-size:4.75vw}
+body.home-bg .arcbox .ring-remain{font-size:10.35vw;padding-right:20vw;line-height:1.12}
+.ring-units{padding-right:20vw;font-size:3.15vw}
+.ring-hourglass{width:18vw;height:18vw;margin-top:-9vw;right:2.4vw!important;top:60.5%!important}
+body.home-bg .arcbox .ring-next-at{padding-left:3vw;padding-right:3.2vw}
+body.home-bg .pillrow{margin-top:.95dvh}
+body.home-bg #view-home #prayer-list{gap:.42dvh}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.28dvh}
+body.home-bg .optrow{margin-top:.8dvh}
+/* Fix #107b (Boss 20 Dec): glass rows more transparent, background visible */
+body.home-bg #view-home #prayer-list .prayer-row{background:rgba(255,255,255,.24);backdrop-filter:blur(4px) saturate(1.15)}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:rgba(255,250,225,.38)}
+body.home-bg .pillrow .pill{background:rgba(255,255,255,.28)}
+body.home-bg .optrow .opt{background:rgba(255,255,255,.28)}
+.date-pill{background:rgba(235,246,255,.30)}
+nav#bottom-nav{background:rgba(240,248,252,.34)}
+
+/* Fix #108 version 00 (Boss 20 Dec 14:49): countdown banner NOTICEABLY
+   bigger (78.6vw/28.7dvh -> 88vw/31.5dvh, bigger digits/name/hourglass)
+   and EVERY glass area INVISIBLE — prayer rows, sunrise/location/sunset
+   pills, date/Hijri pills, calendar/forbidden, bottom nav, countdown
+   card fill, icon circles: fully transparent, no blur, no shadow, only
+   a faint gold/white outline, so the Madinah background scene shows
+   through clearly everywhere. Tahajjud deep-emerald theme kept (it is
+   a solid theme, not glass). One screen preserved by compacting rows. */
+body.home-bg #app{padding-top:2dvh}
+body.home-bg .arcbox{width:88vw;height:31.5dvh;margin:1dvh 0 0 6vw;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1 L71 16 Q76 19.5 77 24.5 L85 24.5 Q97 24.5 97 37 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 37 Q3 24.5 15 24.5 L23 24.5 Q24 19.5 29 16 Z' fill='%23ffffff' fill-opacity='.03' stroke='%23c9a227' stroke-opacity='.75' stroke-width='.7'/%3E%3Cpath d='M50 2.8 L70 17.4 Q74.6 20.6 75.6 25.9 L84.6 25.9 Q95.6 25.9 95.6 37 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 37 Q4.4 25.9 15.4 25.9 L24.4 25.9 Q25.4 20.6 30 17.4 Z' fill='none' stroke='%23ffffff' stroke-opacity='.45' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.home-bg .arcbox .ring-center{padding-top:5.2dvh}
+body.home-bg .ring-kicker{font-size:3.9vw;padding:.5dvh 4.4vw;background:transparent;
+  border:1px solid rgba(201,162,39,.65);backdrop-filter:none;box-shadow:none}
+body.home-bg .arcbox .ring-next-name{font-size:12vw}
+.ring-next-en{font-size:5.2vw}
+body.home-bg .arcbox .ring-remain{font-size:11.6vw;padding-right:21vw}
+.ring-units{padding-right:21vw;font-size:3.4vw;gap:10vw}
+.ring-hourglass{width:20vw;height:20vw;margin-top:-10vw;right:2.6vw!important;top:60%!important;
+  background:transparent}
+body.home-bg .arcbox .ring-next-at{font-size:3vw;padding:.8dvh 3.4vw 0}
+.next-time-pill{background:transparent;border:1px solid rgba(201,162,39,.55);box-shadow:none}
+body.home-bg header .dates{margin-top:.8dvh}
+.date-pill{background:transparent;border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.date-ic{background:transparent}
+.header-avatar,.header-loc{background:transparent;box-shadow:none}
+body.home-bg .pillrow{margin-top:.85dvh;margin-bottom:.55dvh}
+body.home-bg .pillrow .pill{background:transparent;border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:.5dvh 2.2vw}
+body.home-bg #view-home #prayer-list{gap:.32dvh;background:transparent}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:3.95dvh;
+  background:transparent;border:1px solid rgba(255,255,255,.50);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.home-bg #view-home #prayer-list .prayer-row.current{background:transparent;
+  border:1.5px solid rgba(212,175,55,.95);box-shadow:none}
+body.home-bg #view-home #prayer-list .p-ic{background:transparent;box-shadow:none}
+body.home-bg #view-home #prayer-list .done-circle{background:transparent}
+body.home-bg .optrow{margin-top:.65dvh}
+body.home-bg .optrow .opt{background:transparent;border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;padding:.5dvh 2.4vw}
+nav#bottom-nav{background:transparent;border:1px solid rgba(255,255,255,.50);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+#bottom-nav button.nav-quran-centre .ic-gold{background:transparent;
+  border:2px solid rgba(201,162,39,.9);box-shadow:none}
+/* readable text over the now-visible scene */
+body.home-bg .date-pill b,body.home-bg .date-pill small,
+body.home-bg .pillrow .pill b,body.home-bg .pillrow .pill small,
+body.home-bg #view-home #prayer-list .p-name b,
+body.home-bg #view-home #prayer-list .p-name small,
+body.home-bg #view-home #prayer-list .p-range,
+body.home-bg .optrow .opt b,body.home-bg .optrow .opt small,
+body.home-bg .arcbox .ring-next-name,.ring-next-en,
+body.home-bg .arcbox .ring-remain,.ring-units,
+body.home-bg .arcbox .ring-next-at,#bottom-nav .nav-lbl{
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 9px rgba(255,255,255,.85),0 0 3px rgba(255,255,255,.9)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name b,
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small,
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-range{
+  text-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* Fix #108b: date/Hijri pills fully invisible too (specificity) */
+body.home-bg .date-pill{background:transparent;border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+body.home-bg .home-quote{background:transparent;backdrop-filter:none;box-shadow:none}
+
+/* Fix #109 version 00 (Boss 20 Dec 14:54): glass LIGHT — slight
+   background show-through only (not fully invisible, not equal-heavy);
+   hourglass SMALLER (20vw -> 14.5vw); countdown BOTH ways: sand falls
+   inside AND gold progress ring around the circle empties (JS #109).
+   Professional glassmorphism: low-opacity white fill + soft blur +
+   1px light border + gentle shadow, text contrast kept. */
+body.home-bg .arcbox{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1 L71 16 Q76 19.5 77 24.5 L85 24.5 Q97 24.5 97 37 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 37 Q3 24.5 15 24.5 L23 24.5 Q24 19.5 29 16 Z' fill='%23ffffff' fill-opacity='.16' stroke='%23c9a227' stroke-opacity='.8' stroke-width='.7'/%3E%3Cpath d='M50 2.8 L70 17.4 Q74.6 20.6 75.6 25.9 L84.6 25.9 Q95.6 25.9 95.6 37 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 37 Q4.4 25.9 15.4 25.9 L24.4 25.9 Q25.4 20.6 30 17.4 Z' fill='none' stroke='%23ffffff' stroke-opacity='.5' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body.home-bg .date-pill,body.home-bg .pillrow .pill,body.home-bg .optrow .opt{
+  background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(5px) saturate(1.12);
+  backdrop-filter:blur(5px) saturate(1.12);border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 2px 10px rgba(90,70,20,.10)}
+body.home-bg #view-home #prayer-list .prayer-row{
+  background:rgba(255,255,255,.20);-webkit-backdrop-filter:blur(5px) saturate(1.12);
+  backdrop-filter:blur(5px) saturate(1.12);border:1px solid rgba(255,255,255,.60);
+  box-shadow:0 2px 10px rgba(90,70,20,.08)}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:rgba(255,250,225,.30);border:1.5px solid rgba(212,175,55,.95)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:linear-gradient(135deg,#043d2c,#0a8560 55%,#054a36)}
+nav#bottom-nav{background:rgba(240,248,252,.24);-webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.60);
+  box-shadow:0 4px 16px rgba(90,70,20,.12)}
+body.home-bg .ring-kicker{background:rgba(255,255,255,.22);backdrop-filter:blur(4px)}
+.next-time-pill{background:rgba(255,255,255,.25)}
+/* hourglass smaller + ring countdown around it */
+.ring-hourglass{width:16vw;height:16vw;margin-top:-8vw;right:3vw!important;top:60%!important;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(255,248,220,.08) 60%,transparent);
+  border:none;box-shadow:none}
+.ring-hourglass .hg-ring-svg{position:absolute;inset:0;width:100%;height:100%;
+  transform:rotate(-90deg);overflow:visible}
+.ring-hourglass .hg-ring-track{fill:none;stroke:rgba(212,175,55,.35);stroke-width:4.5}
+.ring-hourglass .hg-ring-prog{fill:none;stroke:#b8860b;stroke-width:4.5;stroke-linecap:round;
+  filter:drop-shadow(0 0 3px rgba(212,175,55,.75));transition:stroke-dashoffset .9s linear}
+.ring-hourglass .hg-img{inset:10% 18%;width:64%;height:80%}
+.ring-hourglass .hg-sand-svg{inset:10% 18%;width:64%;height:80%}
+body.home-bg .arcbox .ring-remain{padding-right:19vw}
+.ring-units{padding-right:19vw}
+
+/* Fix #110 version 00 (Boss 20 Dec: find mistakes yourself vs original).
+   Mistakes found in Build69: header text centred (original left beside
+   profile), content column too wide covering lantern/dome, countdown
+   digits too big + hourglass tiny inside empty ring, date year clipped,
+   current row dark olive, Quran centre empty outline, badge extra,
+   fonts too bold, forbidden icon black, glass uneven. */
+body.home-bg .head-row{grid-template-columns:15vw 1fr 11vw;margin-left:9vw;width:82vw}
+.header-avatar{width:12.5vw;height:12.5vw;margin-left:0;background:rgba(255,255,255,.45);
+  border:2px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(0,60,40,.22)}
+.header-loc{width:9.5vw;height:9.5vw;background:rgba(255,255,255,.5);color:#b8860b;
+  border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,60,40,.18)}
+body.home-bg .brand{text-align:left!important;padding-left:1vw;align-items:flex-start;justify-content:flex-start}
+body.home-bg .brand>div{text-align:left}
+body.home-bg .greet-top{display:block;text-align:left!important;font-size:3.6vw;font-weight:500;color:#14573e}
+body.home-bg header .brand h1{font-size:8.6vw;text-align:left;line-height:1.05}
+body.home-bg header .brand small.brand-sub{display:block;text-align:left;font-size:3.1vw;font-weight:500}
+body.home-bg header .dates{margin-left:12vw;width:76vw;margin-top:.7dvh}
+.date-pill b{font-size:2.95vw;font-weight:600}
+.date-pill small{font-size:2.35vw;font-weight:500}
+body.home-bg .arcbox{width:80vw;height:29.5dvh;margin:1dvh 0 0 10vw}
+body.home-bg .arcbox .ring-center{padding-top:4.6dvh}
+body.home-bg .ring-kicker{font-size:3.5vw;padding:.4dvh 3.6vw;font-weight:600}
+body.home-bg .arcbox .ring-next-name{font-size:10.8vw;font-weight:600}
+.ring-next-en{font-size:4.6vw;font-weight:500}
+body.home-bg .arcbox .ring-remain{font-size:10.2vw;font-weight:600;padding-right:18.5vw}
+.ring-units{padding-right:18.5vw;font-size:3.1vw;font-weight:500;gap:8.5vw}
+.ring-hourglass{width:16.5vw;height:16.5vw;margin-top:-8.25vw;right:2.6vw!important;top:60%!important}
+.ring-hourglass .hg-img{inset:-6% -14%;width:128%;height:112%;object-fit:contain}
+.ring-hourglass .hg-sand-svg{inset:8% 16%;width:68%;height:84%}
+body.home-bg .pillrow,body.home-bg #view-home #prayer-list,body.home-bg .optrow{
+  margin-left:12vw;width:76vw}
+body.home-bg .pillrow .pill b{font-weight:600;font-size:3.3vw}
+body.home-bg .pillrow .pill small{font-weight:500;font-size:3vw}
+body.home-bg #view-home #prayer-list .prayer-row{min-height:4.15dvh}
+body.home-bg #view-home #prayer-list .p-name b{font-weight:600;font-size:3.9vw}
+body.home-bg #view-home #prayer-list .p-name small{font-weight:500;font-size:3.1vw}
+body.home-bg #view-home #prayer-list .p-range{font-weight:500;font-size:3.5vw}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,251,230,.72),rgba(255,243,200,.55));
+  border:1.5px solid rgba(212,175,55,.95)}
+body.home-bg #view-home #prayer-list .done-circle{width:6vw;height:6vw}
+.opt-ic-red{color:#c0392b!important}
+nav#bottom-nav{left:6vw;right:6vw;width:auto}
+#bottom-nav .badge{display:none!important}
+#bottom-nav button.nav-quran-centre .ic-gold{width:15.5vw;height:15.5vw;margin-top:-4dvh;
+  background:radial-gradient(circle at 38% 30%,#fffdf0,#fbeec0 60%,#eed488);
+  border:2px solid rgba(201,162,39,.95);border-radius:50%;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 6px 18px rgba(184,134,11,.4);
+  display:flex;align-items:center;justify-content:center}
+#bottom-nav .nav-lbl{font-weight:600;font-size:2.95vw}
+/* Fix #110b: no clipped date/nav labels, brand truly left, ring visible */
+body.home-bg .brand{justify-content:flex-start!important}
+body.home-bg .brand>div{margin:0!important;text-align:left}
+body.home-bg header .dates{margin-left:9vw;width:82vw}
+.date-pill b{font-size:2.8vw}
+.date-pill small{font-size:2.2vw}
+nav#bottom-nav{left:3vw;right:3vw}
+#bottom-nav .nav-lbl{font-size:2.8vw;white-space:nowrap;overflow:visible}
+.ring-hourglass .hg-ring-track{stroke:rgba(184,134,11,.55);stroke-width:5}
+.ring-hourglass .hg-ring-prog{stroke:#b8860b;stroke-width:5}
+/* Fix #110c: date year + forbidden red + nav labels fully visible */
+.date-pill{flex:1.55}.date-pill:last-child{flex:1}
+.date-pill b{font-size:2.62vw;letter-spacing:-.3px}
+.date-pill small{font-size:2.02vw;letter-spacing:-.3px}
+.date-ic{width:5.8vw;height:5.8vw}
+body.home-bg .opt-forbidden .opt-ic,body.home-bg .opt-ic-red{color:#c0392b!important}
+#bottom-nav button{min-width:0}
+#bottom-nav .nav-lbl{display:block;width:100%;text-align:center}
+
+/* Fix #111 version 00 (Boss 20 Dec 15:06, ONLY change): remove the
+   extra countdown progress circle around the hourglass; hourglass
+   sits inside the sample's own static double gold ring, exactly like
+   the approved original. Sand animation unchanged. */
+.ring-hourglass .hg-ring-svg{display:none!important}
+.ring-hourglass{border:3px solid #c9a227;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),rgba(255,248,220,.12) 60%,transparent);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),inset 0 0 0 5px rgba(201,162,39,.55),0 4px 14px rgba(184,134,11,.30)}
+.ring-hourglass .hg-img{inset:9% 21%;width:58%;height:82%;object-fit:contain}
+.ring-hourglass .hg-sand-svg{inset:9% 21%;width:58%;height:82%}
+
+/* Fix #112 version 00 (Boss 20 Dec 15:10, ONLY change): hourglass was
+   touching the countdown card boundary; move it slightly inward
+   (right 2.6vw -> 4.4vw) and a touch smaller so clear space remains
+   between the gold ring and the card edge, digits still clear. */
+.ring-hourglass{width:15.8vw;height:15.8vw;margin-top:-7.9vw;right:4.4vw!important}
+
+/* Fix #113 version 00 (Boss 20 Dec): slogan replaces the old tagline
+   under My Deen — deep emerald, gold ornament line, readable on all
+   10 time backgrounds (light halo for night scenes). */
+body.home-bg header .brand small.brand-slogan{
+  font-family:"Noto Serif Bengali",Georgia,serif;
+  font-size:3.55vw;font-weight:700;letter-spacing:.2px;
+  color:#064e3b;-webkit-text-fill-color:#064e3b;white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.9),0 0 3px rgba(255,255,255,.95);
+  position:relative;padding-bottom:.55dvh}
+body.home-bg header .brand small.brand-slogan::after{
+  content:"";position:absolute;left:2%;right:2%;bottom:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#b8860b 18%,#f3d27a 50%,#b8860b 82%,transparent)}
+body.home-bg[data-home-bg="isha"] header .brand small.brand-slogan,
+body.home-bg[data-home-bg="deepnight"] header .brand small.brand-slogan,
+body.home-bg[data-home-bg="tahajjud"] header .brand small.brand-slogan,
+body.home-bg[data-home-bg="maghrib"] header .brand small.brand-slogan{
+  color:#ffe9a8;-webkit-text-fill-color:#ffe9a8;
+  text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.55)}
+
+/* Fix #114 version 00 (Boss 20 Dec 15:28): glass rows a little
+   LIGHTER — prayer rows .20 -> .13 fill, softer blur/shadow, current
+   row gradient lightened, pills/date/calendar .22 -> .15, nav .24 ->
+   .17; background scene shows a bit more, text still readable.
+   Tahajjud deep-emerald theme unchanged. */
+body.home-bg #view-home #prayer-list .prayer-row{
+  background:rgba(255,255,255,.13);
+  -webkit-backdrop-filter:blur(3.5px) saturate(1.1);
+  backdrop-filter:blur(3.5px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.50);
+  box-shadow:0 1px 6px rgba(90,70,20,.05)}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,251,230,.52),rgba(255,243,200,.38));
+  border:1.5px solid rgba(212,175,55,.95)}
+body.home-bg .date-pill,body.home-bg .pillrow .pill,body.home-bg .optrow .opt{
+  background:rgba(255,255,255,.15);
+  -webkit-backdrop-filter:blur(3.5px) saturate(1.1);
+  backdrop-filter:blur(3.5px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 1px 6px rgba(90,70,20,.06)}
+nav#bottom-nav{background:rgba(240,248,252,.17);
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.52);
+  box-shadow:0 2px 10px rgba(90,70,20,.08)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:linear-gradient(135deg,#043d2c,#0a8560 55%,#054a36)}
+
+/* Fix #115 version 00 (Boss 20 Dec 15:30): ALL glass lighter still —
+   countdown card, five waqt rows, Tahajjud, calendar/forbidden,
+   date/Hijri, sunrise/Chemor/sunset, home/menu bottom nav, Quran
+   centre, profile/location circles, icon/done circles, and the
+   hourglass + its gold circle. Background scene shows through more
+   everywhere; text keeps halo so it stays readable. */
+body.home-bg .arcbox{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1 L71 16 Q76 19.5 77 24.5 L85 24.5 Q97 24.5 97 37 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 37 Q3 24.5 15 24.5 L23 24.5 Q24 19.5 29 16 Z' fill='%23ffffff' fill-opacity='.07' stroke='%23c9a227' stroke-opacity='.62' stroke-width='.7'/%3E%3Cpath d='M50 2.8 L70 17.4 Q74.6 20.6 75.6 25.9 L84.6 25.9 Q95.6 25.9 95.6 37 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 37 Q4.4 25.9 15.4 25.9 L24.4 25.9 Q25.4 20.6 30 17.4 Z' fill='none' stroke='%23ffffff' stroke-opacity='.38' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important;
+  -webkit-backdrop-filter:blur(1.8px);backdrop-filter:blur(1.8px);
+  filter:drop-shadow(0 4px 10px rgba(0,60,40,.10))}
+body.home-bg .ring-kicker{background:rgba(255,255,255,.10);border-color:rgba(201,162,39,.62);
+  -webkit-backdrop-filter:blur(1.8px);backdrop-filter:blur(1.8px);box-shadow:none}
+.next-time-pill{background:rgba(255,255,255,.12);border-color:rgba(201,162,39,.50)}
+.header-avatar{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.75);
+  box-shadow:0 2px 8px rgba(0,60,40,.12)}
+.header-loc{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.72);
+  box-shadow:0 2px 8px rgba(0,60,40,.10)}
+body.home-bg .date-pill,body.home-bg .pillrow .pill,body.home-bg .optrow .opt{
+  background:rgba(255,255,255,.085);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.08);
+  backdrop-filter:blur(2.5px) saturate(1.08);
+  border:1px solid rgba(255,255,255,.46);
+  box-shadow:0 1px 5px rgba(90,70,20,.04)}
+.date-ic{background:rgba(255,255,255,.42)}
+body.home-bg #view-home #prayer-list .prayer-row{
+  background:rgba(255,255,255,.075);
+  -webkit-backdrop-filter:blur(2.5px) saturate(1.08);
+  backdrop-filter:blur(2.5px) saturate(1.08);
+  border:1px solid rgba(255,255,255,.44);
+  box-shadow:0 1px 5px rgba(90,70,20,.035)}
+body.home-bg #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,251,230,.34),rgba(255,243,200,.23));
+  border:1.5px solid rgba(212,175,55,.82)}
+body.home-bg #view-home #prayer-list .p-ic{background:rgba(255,255,255,.20)}
+body.home-bg #view-home #prayer-list .done-circle{background:rgba(255,255,255,.12);
+  border-color:rgba(201,162,39,.70)}
+/* Tahajjud: emerald theme kept, but as lighter translucent glass */
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:
+    radial-gradient(120% 180% at 18% 0%,rgba(140,255,215,.26),transparent 48%),
+    linear-gradient(100deg,rgba(4,61,44,.80),rgba(7,105,76,.76) 42%,rgba(10,133,96,.74) 62%,rgba(5,74,54,.80));
+  -webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);
+  border:1.5px solid rgba(212,175,55,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 2px 9px rgba(4,61,44,.22)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-ic{
+  background:radial-gradient(circle at 35% 30%,rgba(255,240,190,.24),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 1px rgba(212,175,55,.38)}
+body.home-bg #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .done-circle{
+  background:rgba(255,255,255,.07);border-color:rgba(232,197,90,.78)}
+nav#bottom-nav{background:rgba(240,248,252,.10);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  border:1px solid rgba(255,255,255,.44);
+  box-shadow:0 2px 8px rgba(90,70,20,.06)}
+#bottom-nav button.nav-quran-centre .ic-gold{
+  background:radial-gradient(circle at 38% 30%,rgba(255,253,240,.72),rgba(251,238,192,.58) 60%,rgba(238,212,136,.62));
+  border:2px solid rgba(201,162,39,.72);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.48),0 3px 11px rgba(184,134,11,.24)}
+/* hourglass + circle lighter */
+.ring-hourglass{border:2.5px solid rgba(201,162,39,.66);
+  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.17),rgba(255,248,220,.05) 60%,transparent);
+  box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.42),inset 0 0 0 4.5px rgba(201,162,39,.34),0 3px 9px rgba(184,134,11,.18)}
+.ring-hourglass .hg-img{opacity:.88;filter:drop-shadow(0 2px 4px rgba(120,80,0,.30)) saturate(.96) brightness(1.06)}
+.ring-hourglass .hg-sand{fill:rgba(245,197,66,.32)}
+.ring-hourglass .hg-stream{stroke:rgba(217,165,20,.72)}

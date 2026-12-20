@@ -2886,7 +2886,7 @@ function renderHomeRing(now=locNow()){
   const _re95=$("#ring-next-en"); if(_re95)_re95.textContent=(PRAYER_NAMES.en[_cur95]||_cur95);
   $("#ring-next-label").textContent = "";
   $("#ring-remain").textContent = `${pad2(h)}:${pad2(m)}:${pad2(ss)}`;
-  $("#ring-next-at").innerHTML = `<span class="next-ic">${GOLD_SVG.moon}</span> ${Lb("পরবর্তী:","Next:")} <b>${pname(st.nextId)}</b> <small>${PRAYER_NAMES.en[st.nextId]||st.nextId}</small> <span class="next-time-pill">${fmtTimeNoSuffix(timings[st.nextId])} ${+timings[st.nextId].split(":")[0]<12?"AM":"PM"}</span> <span class="next-left">${Lb("আর মাত্র","Only")} ${bnNum(Math.max(0,Math.round(st.remainSec/60)))} ${Lb("মিনিট বাকি","min left")} <span class="next-ic">${GOLD_SVG.clock}</span></span>`;
+  $("#ring-next-at").innerHTML = `<span class="next-who"><span class="next-ic">${GOLD_SVG.moon}</span><span class="next-who-txt">${Lb("পরবর্তী:","Next:")} <b>${pname(st.nextId)}</b><small>${PRAYER_NAMES.en[st.nextId]||st.nextId}</small></span></span> <span class="next-time-pill">${fmtTimeNoSuffix(timings[st.nextId])} ${+timings[st.nextId].split(":")[0]<12?"AM":"PM"}</span> <span class="next-left">${Lb("আর মাত্র","Only")} ${bnNum(Math.max(0,Math.round(st.remainSec/60)))} ${Lb("মিনিট বাকি","min left")} <span class="next-ic">${GOLD_SVG.clock}</span></span>`;
   /* Fix #94 (Boss PDF): NEXT SALAH kicker + adhan time/alert line,
      PDF presentation inside existing circle; nothing removed. */
   const _rk=$("#ring-kicker"); if(_rk)_rk.innerHTML=Lb("পরবর্তী নামাজ","NEXT SALAH")+` <span class="kicker-ic">${GOLD_SVG.mosque}</span>`;
@@ -2915,6 +2915,12 @@ function renderHomeRing(now=locNow()){
     hgBottom.setAttribute("y", (28 - botH).toFixed(2));
     hgBottom.setAttribute("height", botH.toFixed(2));
     if (hgStream) hgStream.style.opacity = (st.frac > 0 && st.remainFrac > 0) ? "1" : "0";
+    /* Fix #109 (Boss 20 Dec): BOTH countdowns — sand falls AND the
+       circle ring around the hourglass empties with remainFrac. */
+    const hgRing = $("#hg-ring-prog");
+    if (hgRing){ const C = 2*Math.PI*46;
+      hgRing.style.strokeDasharray = String(C);
+      hgRing.style.strokeDashoffset = String(C * st.frac); }
   }
   /* Fix #79: crescent removed — one moon (background) only */
 }
@@ -3209,8 +3215,8 @@ function renderTracker(){
   /* Home calendar button subtext: today x/5, visible on Home itself. */
   set("#btn-tracker-history", Lb("📅 ক্যালেন্ডার / ইতিহাস দেখুন", "📅 View calendar / history"));
   set("#btn-menu-tracker", Lb("✅ নামাজের হিসাব", "✅ Prayer tracker"));
-  set("#home-tracker-sub", Lb(`আজ ${bnNum(doneToday)}/${bnNum(5)} নামাজ • ইতিহাস দেখুন`,
-                              `Today ${doneToday}/5 prayers • view history`));
+  set("#home-tracker-sub", Lb(`আজ ${bnNum(doneToday)}/${bnNum(5)} নামাজ`,
+                              `Today ${doneToday}/5 prayers`));
   const box = $("#tracker-today");
   if (box){
     box.innerHTML = PRAYER_IDS.map(pid=>{
