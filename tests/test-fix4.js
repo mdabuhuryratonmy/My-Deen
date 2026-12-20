@@ -5030,3 +5030,8 @@ check("Fix #126: night themes cream/gold text on dark glass + stack lifted evenl
   css.includes('[data-home-bg="deepnight"]') && css.includes("color:#8ff0c0") &&
   css.includes("rgba(6,28,38,.44)") && css.includes("body.home-bg #app{padding-top:1.12dvh}") &&
   css.includes("body.home-bg .optrow{margin-top:.52dvh}"), "night readable + lift");
+check("Fix #127: all-10-theme readability - light scenes frosted cream glass + dark bold text, night unchanged",
+  css.includes("Fix #127") && css.includes('[data-home-bg="golden"]') &&
+  css.includes('[data-home-bg="fajr"]') && css.includes("rgba(255,252,240,.44)") &&
+  css.includes("rgba(255,252,240,.42)") && css.includes("color:#04382a") &&
+  css.includes('prayer-row[data-detail="Tahajjud"] .p-name b'), "light readable all themes");

@@ -2813,3 +2813,99 @@ body.home-bg:is([data-home-bg="maghrib"],[data-home-bg="isha"],[data-home-bg="de
   color:#fff8e1;-webkit-text-fill-color:#fff8e1;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 body.home-bg:is([data-home-bg="maghrib"],[data-home-bg="isha"],[data-home-bg="deepnight"],[data-home-bg="tahajjud"]) #view-home #prayer-list .prayer-row.current .p-name small{
   color:#ffe9a8;-webkit-text-fill-color:#ffe9a8}
+
+/* Fix #127 version 00 (Boss 20 Dec 22:51: text must read clearly at ALL
+   times; night preview looked fine but on the phone it felt off).
+   Checked all 10 themes rendered from the real app: the 4 dark scenes
+   (Maghrib/Isha/deepnight/Tahajjud, Fix #126) read well, but the 6 light
+   scenes (Fajr/morning/Dhuhr/noon/Asr/golden) had near-transparent glass
+   (.07-.13) over bright busy sky/reflections, so small text (greeting,
+   date/Hijri, countdown units + next line, sunrise pills, Bengali waqt
+   names, nav labels) washed out on a real phone, worst on golden.
+   Light scenes now: frosted cream glass (still translucent, background
+   visible) + darker bold text with a soft white halo. Dark scenes and
+   the emerald Tahajjud row are unchanged. */
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .greet-top{
+  color:#043d2c;-webkit-text-fill-color:#043d2c;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 10px rgba(255,255,255,.9),0 0 4px rgba(255,255,255,.95)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) header .brand h1{
+  color:#04402e;-webkit-text-fill-color:#04402e;
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.75)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) header .brand small.brand-slogan{
+  background:linear-gradient(180deg,rgba(255,253,244,.62),rgba(255,248,220,.48))}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .header-avatar,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .header-loc{
+  background:rgba(255,252,240,.52)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .date-pill,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .pillrow .pill,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .optrow .opt{
+  background:rgba(255,252,240,.44);
+  -webkit-backdrop-filter:blur(7px) saturate(1.08);backdrop-filter:blur(7px) saturate(1.08);
+  border:1px solid rgba(201,162,39,.55);
+  box-shadow:0 2px 10px rgba(90,70,20,.14),inset 0 1px 0 rgba(255,255,255,.65)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .date-pill b,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .pillrow .pill b,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .optrow .opt .opt-txt b{
+  color:#04382a;-webkit-text-fill-color:#04382a;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .date-pill small,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .pillrow .pill small,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .optrow .opt small{
+  color:#0a4531;-webkit-text-fill-color:#0a4531;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .arcbox{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M50 1 L71 16 Q76 19.5 77 24.5 L85 24.5 Q97 24.5 97 37 L97 93 Q97 98.5 91 98.5 L9 98.5 Q3 98.5 3 93 L3 37 Q3 24.5 15 24.5 L23 24.5 Q24 19.5 29 16 Z' fill='%23fffdf4' fill-opacity='.32' stroke='%23c9a227' stroke-opacity='.85' stroke-width='.7'/%3E%3Cpath d='M50 2.8 L70 17.4 Q74.6 20.6 75.6 25.9 L84.6 25.9 Q95.6 25.9 95.6 37 L95.6 92.6 Q95.6 97.1 90.8 97.1 L9.2 97.1 Q4.4 97.1 4.4 92.6 L4.4 37 Q4.4 25.9 15.4 25.9 L24.4 25.9 Q25.4 20.6 30 17.4 Z' fill='none' stroke='%23ffffff' stroke-opacity='.55' stroke-width='.35'/%3E%3C/svg%3E") center/100% 100% no-repeat!important}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .ring-kicker{
+  background:rgba(255,252,240,.42);color:#04382a;-webkit-text-fill-color:#04382a;font-weight:700;
+  border-color:rgba(201,162,39,.65)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .arcbox .ring-next-name{
+  color:#045c3c;-webkit-text-fill-color:#045c3c;
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.8)!important}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .arcbox .ring-remain{
+  color:#0b2a4a;-webkit-text-fill-color:#0b2a4a;
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 12px rgba(255,255,255,.8)!important}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .ring-next-en,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .ring-units,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .arcbox .ring-next-at,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .next-who-txt,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .next-left{
+  color:#06382a;-webkit-text-fill-color:#06382a;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.95),0 0 8px rgba(255,255,255,.9)!important}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) .next-time-pill{
+  background:rgba(255,252,240,.46);color:#04382a;-webkit-text-fill-color:#04382a;font-weight:700;
+  border-color:rgba(201,162,39,.65)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row{
+  background:rgba(255,252,240,.42);
+  -webkit-backdrop-filter:blur(7px) saturate(1.08);backdrop-filter:blur(7px) saturate(1.08);
+  border:1px solid rgba(201,162,39,.5);
+  box-shadow:0 2px 10px rgba(90,70,20,.13),inset 0 1px 0 rgba(255,255,255,.6)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row.current{
+  background:linear-gradient(180deg,rgba(255,251,230,.68),rgba(255,240,190,.54));
+  border:1.5px solid rgba(212,175,55,.95)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .p-name b{
+  color:#04382a;-webkit-text-fill-color:#04382a;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .p-name small{
+  color:#0a4531;-webkit-text-fill-color:#0a4531;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .p-range{
+  color:#0b2a4a;-webkit-text-fill-color:#0b2a4a;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.85)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row[data-detail="Tahajjud"]{
+  background:
+    radial-gradient(120% 180% at 18% 0%,rgba(140,255,215,.26),transparent 48%),
+    linear-gradient(100deg,rgba(4,61,44,.84),rgba(7,105,76,.80) 42%,rgba(10,133,96,.78) 62%,rgba(5,74,54,.84));
+  border:1.5px solid rgba(212,175,55,.68)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name b,
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-range{
+  color:#fff8e1;-webkit-text-fill-color:#fff8e1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #view-home #prayer-list .prayer-row[data-detail="Tahajjud"] .p-name small{
+  color:#d8f5e6;-webkit-text-fill-color:#d8f5e6;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) nav#bottom-nav{
+  background:rgba(255,252,240,.48);
+  -webkit-backdrop-filter:blur(8px) saturate(1.08);backdrop-filter:blur(8px) saturate(1.08);
+  border:1px solid rgba(201,162,39,.55);
+  box-shadow:0 4px 16px rgba(90,70,20,.16),inset 0 1px 0 rgba(255,255,255,.65)}
+body.home-bg:is([data-home-bg="fajr"],[data-home-bg="morning"],[data-home-bg="dhuhr"],[data-home-bg="noon"],[data-home-bg="asr"],[data-home-bg="golden"]) #bottom-nav .nav-lbl{
+  color:#04382a;-webkit-text-fill-color:#04382a;font-weight:700;
+  text-shadow:0 1px 0 rgba(255,255,255,.9)}
