@@ -2686,7 +2686,7 @@ const GOLD_SVG = {
   prohibit:_gsvg(`<circle cx="12" cy="12" r="8.8"/><path d="M5.8 5.8l12.4 12.4"/>`),
   mosque:_gsvg(`<path d="M12 2.6v1.7M12 4.3c2.7 1.7 4.3 3.8 4.3 6.4H7.7c0-2.6 1.6-4.7 4.3-6.4Z"/><path d="M4.2 21v-7.6M19.8 21v-7.6M2.8 21h18.4M9.9 21v-3.1a2.1 2.1 0 0 1 4.2 0V21M4.2 10.6v2.8M19.8 10.6v2.8"/>`)
 };
-const _ic=n=>`<img class="glossy-ic" src="img/icon-${n}.webp" alt="">`;
+const _ic=n=>`<img class="glossy-ic" src="${(window.MD_ICONS&&window.MD_ICONS[n])||("img/icon-"+n+".webp")}" alt="">`; /* Fix #118: embedded icons, APK-safe */
 const PRAYER_ICONS = {Tahajjud:_ic('crescent'), Fajr:_ic('sunrise'), Dhuhr:_ic('sun'), Asr:_ic('cloud'), Maghrib:_ic('sunset'), Isha:_ic('crescent')};
 /* Fix #52 (28 Nov 2026, Muslims Day video): in the morning nafl
    window the circle name rotates ইশরাক → চাশত → দুহা → ইশরাক, ~2 s
