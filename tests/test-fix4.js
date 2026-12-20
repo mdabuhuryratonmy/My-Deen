@@ -4613,6 +4613,11 @@ check("Fix #119: unlock-durood OFF persists — dedicated mydeen_toggle prefs fi
   javaDuroodPlugin.includes('.putBoolean("durood_on_unlock", enabled).commit()') &&
   javaDuroodPlugin.includes('r.put("toggleOn", UnlockKeepAliveService.isDuroodOn(ctx))') &&
   javaUnlock.includes("if (!UnlockKeepAliveService.isDuroodOn(context)) return;"), "fix119");
+check("Fix #120: very light backing ONLY behind forbidden-times area (home pill + forbid section), glass elsewhere unchanged Fix #115",
+  css.includes("Fix #120") && css.slice(css.lastIndexOf("Fix #120")).includes(".opt.opt-forbidden") &&
+  css.slice(css.lastIndexOf("Fix #120")).includes("#forbid-section{background:rgba(255,255,255,.20)") &&
+  !css.slice(css.lastIndexOf("Fix #120")).includes(".prayer-row{") &&
+  !css.slice(css.lastIndexOf("Fix #120")).includes("bottom-nav"), "fix120");
 check("Fix #87 Build48: elegant thin frame no ladder, title above, tagline one line, hijri fallback, countdown/pills before location",
   css.includes("Fix #87") && css.includes("repeating-linear-gradient") && css.lastIndexOf("Fix #87")>css.lastIndexOf("repeating-linear-gradient") &&
   css.includes("background:none") && css.includes("white-space:nowrap") &&

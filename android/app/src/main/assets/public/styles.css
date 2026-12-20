@@ -2595,3 +2595,22 @@ body.home-bg .ring-hourglass svg.hg-ring-svg{display:block!important;position:ab
 .ring-hourglass .hg-ring-prog{fill:none;stroke:#c9930a;stroke-width:5;stroke-linecap:round;
   filter:drop-shadow(0 0 3px rgba(212,175,55,.80));transition:stroke-dashoffset .9s linear}
 .ring-hourglass{border-color:rgba(201,162,39,.30)}
+
+
+/* Fix #120 version 00 (Boss 20 Dec 16:52, corrected 16:53): very light
+   backing ONLY behind the forbidden-times area (home নিষিদ্ধ সময় pill +
+   সালাতের নিষিদ্ধ সময় section) so its text reads over the bright
+   background. Everywhere else glass stays exactly as Fix #115. */
+body.home-bg .optrow .opt.opt-forbidden{
+  background:rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(4px) saturate(1.08);backdrop-filter:blur(4px) saturate(1.08)}
+body.home-bg .opt-forbidden .opt-txt,body.home-bg .opt-forbidden .opt-txt b,
+body.home-bg .opt-forbidden .opt-txt small,body.home-bg .opt-forbidden .pill-chev{
+  text-shadow:0 1px 2px rgba(255,255,255,.92),0 0 9px rgba(255,255,255,.70)}
+#forbid-section{background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.50);
+  border-radius:18px;padding:12px 14px;
+  -webkit-backdrop-filter:blur(4px) saturate(1.08);backdrop-filter:blur(4px) saturate(1.08)}
+#forbid-section .forbid-title,#forbid-section p,#forbid-section .link-btn,
+#forbid-section .forbid-cell b,#forbid-section .forbid-cell span{
+  text-shadow:0 1px 2px rgba(255,255,255,.92),0 0 9px rgba(255,255,255,.70)}
+#forbid-section .forbid-cell{background:rgba(255,255,255,.28)}
