@@ -5025,3 +5025,8 @@ check("Fix #125: all sounds media/notification, silent/DND gate, no bypass/floor
       code.includes("RINGER_MODE_NORMAL") && code.includes("INTERRUPTION_FILTER_ALL") &&
       code.includes("USAGE_MEDIA") && code.includes("USAGE_NOTIFICATION") &&
       code.includes("CHANNEL_VERSION = 14"); })(), "silent/DND respected");
+check("Fix #126: night themes cream/gold text on dark glass + stack lifted evenly",
+  css.includes("Fix #126") && css.includes('[data-home-bg="isha"]') &&
+  css.includes('[data-home-bg="deepnight"]') && css.includes("color:#8ff0c0") &&
+  css.includes("rgba(6,28,38,.44)") && css.includes("body.home-bg #app{padding-top:1.12dvh}") &&
+  css.includes("body.home-bg .optrow{margin-top:.52dvh}"), "night readable + lift");
