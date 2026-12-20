@@ -2583,3 +2583,15 @@ nav#bottom-nav{background:rgba(240,248,252,.10);
 .ring-hourglass .hg-img{opacity:.88;filter:drop-shadow(0 2px 4px rgba(120,80,0,.30)) saturate(.96) brightness(1.06)}
 .ring-hourglass .hg-sand{fill:rgba(245,197,66,.32)}
 .ring-hourglass .hg-stream{stroke:rgba(217,165,20,.72)}
+
+/* Fix #117 version 00 (Boss 20 Dec 16:46): the circle around the
+   hourglass counts down too — gold ring fills zero→full (empty at
+   waqt start, complete circle when countdown ends), in sync with
+   the falling sand (bottom chamber fills). Supersedes Fix #111
+   hiding the ring. Light track so progress is clearly seen. */
+body.home-bg .ring-hourglass svg.hg-ring-svg{display:block!important;position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;transform:rotate(-90deg);overflow:visible;pointer-events:none}
+.ring-hourglass .hg-ring-track{fill:none;stroke:rgba(201,162,39,.28);stroke-width:5}
+.ring-hourglass .hg-ring-prog{fill:none;stroke:#c9930a;stroke-width:5;stroke-linecap:round;
+  filter:drop-shadow(0 0 3px rgba(212,175,55,.80));transition:stroke-dashoffset .9s linear}
+.ring-hourglass{border-color:rgba(201,162,39,.30)}

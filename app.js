@@ -2875,6 +2875,7 @@ function renderHomeRing(now=locNow()){
     const _rk=$("#ring-kicker"); if(_rk)_rk.innerHTML=Lb("পরবর্তী নামাজ","NEXT SALAH")+` <span class="kicker-ic">${GOLD_SVG.mosque}</span>`;
     const _ra=$("#ring-adhan"); if(_ra)_ra.textContent="Adhan Alert: "+(settings.azan?"ON":"OFF");
     const _p=$("#ring-prog"); if(_p){_p.style.strokeDasharray=String(RING_CIRCUMFERENCE);_p.style.strokeDashoffset=String(RING_CIRCUMFERENCE);_p.style.opacity="0";}
+    const _hg=$("#hg-ring-prog"); if(_hg){const C=2*Math.PI*46;_hg.style.strokeDasharray=String(C);_hg.style.strokeDashoffset=String(C);_hg.style.opacity="0";}
     return;
   }
   disc.classList.remove("hidden");
@@ -2915,12 +2916,16 @@ function renderHomeRing(now=locNow()){
     hgBottom.setAttribute("y", (28 - botH).toFixed(2));
     hgBottom.setAttribute("height", botH.toFixed(2));
     if (hgStream) hgStream.style.opacity = (st.frac > 0 && st.remainFrac > 0) ? "1" : "0";
-    /* Fix #109 (Boss 20 Dec): BOTH countdowns — sand falls AND the
-       circle ring around the hourglass empties with remainFrac. */
+    /* Fix #117 (Boss 20 Dec 16:46): BOTH countdowns fill zero→full —
+       sand falls (bottom chamber fills 0→full) AND the gold circle
+       ring around the hourglass fills from empty at waqt start to a
+       complete circle exactly when the countdown ends (frac 0→1),
+       same 1 s tick, starting at the top. */
     const hgRing = $("#hg-ring-prog");
     if (hgRing){ const C = 2*Math.PI*46;
       hgRing.style.strokeDasharray = String(C);
-      hgRing.style.strokeDashoffset = String(C * st.frac); }
+      hgRing.style.strokeDashoffset = String(C * (1 - st.frac));
+      hgRing.style.opacity = st.frac > 0 ? "1" : "0"; }
   }
   /* Fix #79: crescent removed — one moon (background) only */
 }
