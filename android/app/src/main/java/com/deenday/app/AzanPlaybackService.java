@@ -287,6 +287,7 @@ public class AzanPlaybackService extends Service {
         below handles transient loss (pause, resume on gain) and
         permanent loss (stop). */
     private void startAzan(int gen, ClipStart start) {
+        if (!SoundGate.shouldPlay(this)) { finishPlayback(gen); return; } // Fix #125 silent/DND: visual only
         try {
             audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             focusListener = focusChange -> {
@@ -336,9 +337,8 @@ public class AzanPlaybackService extends Service {
             // Dhikr clips (durood/istighfar) stay on USAGE_MEDIA:
             // Boss asked for the media buttons to control those.
             boolean alarmClip = true; // Fix #98: durood/istighfar also alarm stream (media vol/DND silenced them)
-            AlarmReceiver.ensureAlarmVolume(this);
             AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build();
             // Fix #43: retry focus (a transient holder may release it);
@@ -430,6 +430,7 @@ public class AzanPlaybackService extends Service {
         means no generation to check — the startForeground failure
         path, before any thread ran). */
     private void postSoundingFallback(ClipStart start, int gen) {
+        if (!SoundGate.shouldPlay(this)) return; // Fix #125
         try {
             // Fix #97: pre-azan clips get their sounding-channel
             // fallback too (before this, an FGS that started but a

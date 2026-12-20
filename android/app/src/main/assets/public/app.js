@@ -5045,7 +5045,11 @@ function previewWatchdogTick(){
   logAudioEvent(at.sound, Lb("৫ সেকেন্ডেও বাজেনি — আটকে আছে", "Still not playing after 5 s — stuck"));
   previewAttempt = null;
 }
+function phoneQuiet(){ /* Fix #125: silent/vibrate/DND = no automatic sound */
+  return !!(audioState && ((audioState.ringerMode && audioState.ringerMode!=="normal") || (audioState.dnd && audioState.dnd!=="off" && audioState.dnd!=="unknown")));
+}
 function playPreviewEl(a, sound, context){
+  if (context!=="preview" && phoneQuiet()) return false; // Fix #125
   if (!a || typeof a.play !== "function"){ logAudioEvent(sound, Lb("অডিও এলিমেন্ট পাওয়া যায়নি", "Audio element missing")); return false; }
   if (a.error) resetPreviewAudio(a);
   /* Never seek before metadata: on an unloaded element the seek queues
@@ -5151,6 +5155,7 @@ function beepPreview(ring){
   } catch(e){}
 }
 function speakText(text, lang){
+  if (phoneQuiet()) return; // Fix #125
   try {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();

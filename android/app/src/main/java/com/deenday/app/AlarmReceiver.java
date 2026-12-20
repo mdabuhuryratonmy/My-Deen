@@ -391,7 +391,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 case "istighfar": resId = R.raw.istighfar; break;
                 default: resId = R.raw.reminder; break;
             }
-            if (alarmUsage) ensureAlarmVolume(context);
+            if (!SoundGate.shouldPlay(context)) return false; // Fix #125 silent/DND
             try {
                 android.os.PowerManager pm = (android.os.PowerManager) context.getSystemService(Context.POWER_SERVICE);
                 if (pm != null) {
@@ -404,8 +404,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (fallbackPlayer != null) { try { fallbackPlayer.release(); } catch (Exception ignored) {} fallbackPlayer = null; }
             android.media.MediaPlayer mp = new android.media.MediaPlayer();
             mp.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                    .setUsage(alarmUsage ? android.media.AudioAttributes.USAGE_ALARM
-                                         : android.media.AudioAttributes.USAGE_MEDIA)
+                    .setUsage(android.media.AudioAttributes.USAGE_MEDIA) // Fix #125 media control
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             mp.setDataSource(context, android.net.Uri.parse("android.resource://" + context.getPackageName() + "/" + resId));
@@ -430,17 +429,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     /** Fix #97: an azan on the alarm stream is silent when the alarm
         volume is 0 — raise it to half (and leave it there, like a
         clock alarm the user set) so the azan is actually heard. */
-    static void ensureAlarmVolume(Context context) {
-        try {
-            android.media.AudioManager am =
-                    (android.media.AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null && am.getStreamVolume(android.media.AudioManager.STREAM_ALARM) < Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM) / 2)) {
-                int max = am.getStreamMaxVolume(android.media.AudioManager.STREAM_ALARM);
-                am.setStreamVolume(android.media.AudioManager.STREAM_ALARM,
-                        Math.max(1, max / 2), 0);
-            }
-        } catch (Exception ignored) {}
-    }
+    static void ensureAlarmVolume(Context context) { /* Fix #125: never raise any volume */ }
 
     /** The bundled clip for a pre-azan alarm type ("preazan-fajr" →
         "reminder_fajr", ...). A legacy "preazan-v2" alarm has no waqt
@@ -468,6 +457,7 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
 
     private void speakViaTts(Context context, String text) {
+        if (!SoundGate.shouldPlay(context)) return; // Fix #125 silent/DND
         final Object lock = new Object();
         final boolean[] done = { false };
         final TextToSpeech[] holder = new TextToSpeech[1];
@@ -497,7 +487,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 // so media-at-0 silenced the spoken waqt name.
                 try {
                     tts.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                            .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
                             .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build());
                 } catch (Exception ignored) {}

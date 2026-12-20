@@ -124,7 +124,7 @@ public final class AlarmScheduler {
        the service cannot start or fails before the azan audibly
        starts. The bump deletes + recreates every sounding channel
        (azan-v3 included) once on next open. */
-    public static final int CHANNEL_VERSION = 13; // Fix #98: dhikr v6 channels USAGE_ALARM; all sounding channels healed
+    public static final int CHANNEL_VERSION = 14; // Fix #125: sounding channels recreated USAGE_NOTIFICATION, no DND bypass
     private static final String KEY_CHANNEL_VERSION = "channel_version";
     /** Every channel that carries a sound. Deleting + recreating these
         — and only these — is what heals a backup-restored silent
@@ -658,14 +658,8 @@ public final class AlarmScheduler {
             // sound (muted / importance lowered / sound stripped by a
             // backup restore) — createChannel alone leaves an existing
             // channel untouched forever, so the fallback stayed silent.
-            try {
-                android.app.NotificationChannel _az3 = nm.getNotificationChannel("azan-v3");
-                if (_az3 != null && (_az3.getImportance() < NotificationManager.IMPORTANCE_HIGH || _az3.getSound() == null)) {
-                    nm.deleteNotificationChannel("azan-v3");
-                }
-            } catch (Exception ignored) {}
             createChannel(nm, ctx, "azan-v3", "Azan", "Prayer time azan (fallback if media playback cannot start)",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_ALARM); // Fix #91
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.azan, AudioAttributes.USAGE_NOTIFICATION); // Fix #91
             // Fix #38: silent azan channel — a "নিঃশব্দ" alarm posts here,
             // so no sound plays (before this it still rang on azan-v2).
             createChannel(nm, ctx, "azan-v2-silent", "Azan (silent)", "Prayer time alerts without sound",
@@ -684,7 +678,7 @@ public final class AlarmScheduler {
             // never updates an existing channel, so only a new channel
             // id fixes it. The old channel is deleted.
             createChannel(nm, ctx, "preazan-v2", "Pre-azan reminders", "Waqt announcement 5 and 2 minutes before each prayer",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             nm.deleteNotificationChannel("preazan");
             // Fix #59: per-waqt pre-azan channels — each waqt's T-5/T-2
             // reminders post on their own HIGH-importance channel whose
@@ -693,17 +687,17 @@ public final class AlarmScheduler {
             // Friday Dhuhr posts on preazan-jumuah. preazan-v2 above
             // stays for stale alarms until the JS re-sync replaces them.
             createChannel(nm, ctx, "preazan-fajr", "Pre-azan reminders (Fajr)", "Fajr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_fajr, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_fajr, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "preazan-dhuhr", "Pre-azan reminders (Dhuhr)", "Dhuhr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_dhuhr, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_dhuhr, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "preazan-asr", "Pre-azan reminders (Asr)", "Asr reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_asr, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_asr, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "preazan-maghrib", "Pre-azan reminders (Maghrib)", "Maghrib reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_maghrib, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_maghrib, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "preazan-isha", "Pre-azan reminders (Isha)", "Isha reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_isha, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_isha, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "preazan-jumuah", "Pre-azan reminders (Jumu'ah)", "Friday Jumu'ah reminder 5 and 2 minutes before prayer time",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_jumuah, AudioAttributes.USAGE_ALARM); // Fix #97
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder_jumuah, AudioAttributes.USAGE_NOTIFICATION); // Fix #97
             createChannel(nm, ctx, "tahajjud", "Tahajjud", "Tahajjud notification (no azan)",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
             createChannel(nm, ctx, "sehri", "Sehri", "Sehri alarm",
@@ -713,7 +707,7 @@ public final class AlarmScheduler {
             createChannel(nm, ctx, "forbidden", "Forbidden times", "Forbidden prayer time alerts",
                     NotificationManager.IMPORTANCE_DEFAULT, -1);
             createChannel(nm, ctx, "duha", "Duha", "Duha prayer alarm",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_ALARM);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.reminder, AudioAttributes.USAGE_NOTIFICATION);
             // Fix #60 (28 Nov 2026, audit): the sound picker finally
             // means what it says — a prayer with only Notification
             // selected posts on "prayer-reminder" (HIGH, reminder tone)
@@ -793,9 +787,9 @@ public final class AlarmScheduler {
             nm.deleteNotificationChannel("dhikr-durood-v5");
             nm.deleteNotificationChannel("dhikr-istighfar-v5");
             createChannel(nm, ctx, "dhikr-durood-v6", "Durood reminders", "Durood Sharif reminders",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood, AudioAttributes.USAGE_ALARM);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.durood, AudioAttributes.USAGE_NOTIFICATION);
             createChannel(nm, ctx, "dhikr-istighfar-v6", "Istighfar reminders", "Astaghfirullah reminders",
-                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar, AudioAttributes.USAGE_ALARM);
+                    NotificationManager.IMPORTANCE_HIGH, R.raw.istighfar, AudioAttributes.USAGE_NOTIFICATION);
             // Fix #33: silent variants of the dhikr channels — same HIGH
             // importance (the notification still pops up) but rawRes -1,
             // so no sound is set at all. The sound switch works by
@@ -817,16 +811,11 @@ public final class AlarmScheduler {
     private static void createChannel(NotificationManager nm, Context ctx,
             String id, String name, String description, int importance, int rawRes, int usage) {
         NotificationChannel existing = nm.getNotificationChannel(id);
-        if (existing != null) {
-            // Fix #98: heal muted/stripped sounding channel (ColorOS/backup)
-            if (rawRes > 0 && (existing.getImportance() < NotificationManager.IMPORTANCE_HIGH || existing.getSound() == null)) {
-                nm.deleteNotificationChannel(id);
-            } else return;
-        }
+        if (existing != null) return; // Fix #125: never override a muted channel
         NotificationChannel ch = new NotificationChannel(id, name, importance);
         ch.setDescription(description);
         ch.enableVibration(true);
-        try { if (rawRes > 0) ch.setBypassDnd(true); } catch (Exception ignored) {} // Fix #98
+        try { ch.setBypassDnd(false); } catch (Exception ignored) {} // Fix #125 never bypass DND
         if (rawRes > 0) {
             Uri soundUri = Uri.parse("android.resource://" + ctx.getPackageName() + "/" + rawRes);
             AudioAttributes attrs = new AudioAttributes.Builder()

@@ -62,6 +62,7 @@ public final class DuroodPlayer {
         by one — the "last play" timestamp stays honest, which is
         what the diagnostic relies on.) */
     public static boolean playOnce(Context context) {
+        if (!SoundGate.shouldPlay(context)) return false; // Fix #125 silent/DND
         // Fix #78 (17 Dec 2026, Boss's order): EVERY unlock plays the
         // durood — "যতবারই ফোনটা আনলক হবে ততবারই দরুদ শরীফ বাজবে".
         // The Fix #65 6-second dedup window swallowed quick lock→unlock
@@ -197,11 +198,10 @@ public final class DuroodPlayer {
         not the notification stream. Fallback is MediaPlayer.create()
         with the same media attributes. */
     public static MediaPlayer createPlayer(Context context) {
-        AlarmReceiver.ensureAlarmVolume(context); // Fix #98
         try {
             MediaPlayer mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
             Uri uri = Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.durood);
@@ -214,7 +214,7 @@ public final class DuroodPlayer {
                 MediaPlayer mp = MediaPlayer.create(context, R.raw.durood);
                 if (mp != null) {
                     mp.setAudioAttributes(new AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                             .build());
                     mp.setVolume(1.0f, 1.0f);
